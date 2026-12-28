@@ -50,7 +50,7 @@ export default async function SponsorsPage({ params }: PageProps<"/etkinlikler/[
                 </ul>
               )}
               <details>
-                <summary className="link min-h-11 cursor-pointer py-2" aria-label={`${s.name} için işlemler`}>Destek ekle veya düzenle</summary>
+                <summary className="link min-h-11 cursor-pointer py-2" aria-label={`Destek ekle veya düzenle: ${s.name}`}>Destek ekle veya düzenle</summary>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div className="panel">
                     <h3 className="mb-4 font-semibold">Destek ekle</h3>

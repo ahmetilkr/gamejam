@@ -1,0 +1,114 @@
+{
+  "tarih": "2026-12-28T18:08:50.428Z",
+  "esZamanliIstemci": 20,
+  "sonuclar": [
+    {
+      "sayfa": "Ana sayfa",
+      "tekP50": 5,
+      "tekP95": 7,
+      "yukP50": 59,
+      "yukP95": 73,
+      "istekSaniye": 331,
+      "kb": 17
+    },
+    {
+      "sayfa": "Etkinlik sayfası",
+      "tekP50": 8,
+      "tekP95": 10,
+      "yukP50": 104,
+      "yukP95": 120,
+      "istekSaniye": 192,
+      "kb": 24
+    },
+    {
+      "sayfa": "Başvuru formu",
+      "tekP50": 8,
+      "tekP95": 10,
+      "yukP50": 106,
+      "yukP95": 123,
+      "istekSaniye": 187,
+      "kb": 29
+    },
+    {
+      "sayfa": "Arşiv",
+      "tekP50": 6,
+      "tekP95": 8,
+      "yukP50": 65,
+      "yukP95": 77,
+      "istekSaniye": 304,
+      "kb": 14
+    },
+    {
+      "sayfa": "Arşivlenen etkinlik",
+      "tekP50": 11,
+      "tekP95": 15,
+      "yukP50": 140,
+      "yukP95": 164,
+      "istekSaniye": 144,
+      "kb": 43
+    },
+    {
+      "sayfa": "Oyun sayfası",
+      "tekP50": 9,
+      "tekP95": 23,
+      "yukP50": 87,
+      "yukP95": 102,
+      "istekSaniye": 227,
+      "kb": 14
+    },
+    {
+      "sayfa": "Küçültülmüş görsel",
+      "tekP50": 4,
+      "tekP95": 6,
+      "yukP50": 38,
+      "yukP95": 44,
+      "istekSaniye": 527,
+      "kb": 3
+    },
+    {
+      "sayfa": "Başvuru listesi (3000 kayıt)",
+      "tekP50": 35,
+      "tekP95": 152,
+      "yukP50": 734,
+      "yukP95": 933,
+      "istekSaniye": 26,
+      "kb": 64
+    },
+    {
+      "sayfa": "Başvuru listesi, Türkçe arama",
+      "tekP50": 14,
+      "tekP95": 45,
+      "yukP50": 133,
+      "yukP95": 158,
+      "istekSaniye": 150,
+      "kb": 64
+    },
+    {
+      "sayfa": "Devam özeti (6000 yoklama)",
+      "tekP50": 21,
+      "tekP95": 26,
+      "yukP50": 309,
+      "yukP95": 398,
+      "istekSaniye": 63,
+      "kb": 288
+    },
+    {
+      "sayfa": "Raporlar (3000 başvuru)",
+      "tekP50": 37,
+      "tekP95": 106,
+      "yukP50": 769,
+      "yukP95": 892,
+      "istekSaniye": 25,
+      "kb": 100
+    },
+    {
+      "sayfa": "Kullanıcı listesi",
+      "tekP50": 7,
+      "tekP95": 10,
+      "yukP50": 112,
+      "yukP95": 136,
+      "istekSaniye": 177,
+      "kb": 58
+    }
+  ]
+}

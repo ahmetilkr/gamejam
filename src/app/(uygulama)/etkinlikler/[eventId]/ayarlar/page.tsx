@@ -72,6 +72,10 @@ export default async function EventSettingsPage({ params }: PageProps<"/etkinlik
       <Group title="Medya">
         <CheckboxField label="Paylaşımlar organizatör onayından sonra görünür" name="mediaRequiresApproval" defaultChecked={s?.mediaRequiresApproval ?? true} />
       </Group>
+      <Group title="Kişisel veriler">
+        <Field label="Arşivden kaç ay sonra silinsin" name="personalDataRetentionMonths" {...number} min={1} max={120} defaultValue={s?.personalDataRetentionMonths ?? 24}
+          hint="Transkript, ad, telefon, e-posta ve form cevapları silinir. Öğrenci numarası ve sonuç kalır." />
+      </Group>
       {event.status !== "archived" && <SubmitButton pendingText="Kaydediliyor…">Ayarları kaydet</SubmitButton>}
     </ActionForm>
   );

@@ -16,7 +16,7 @@ async function Navigation() {
     ["/panel", "Etkinliklerim"],
     ["/bildirimler", unread ? `Bildirimler (${unread})` : "Bildirimler"],
     ...(managesAnyEvent(actor) ? [["/karsilastirma", "Karşılaştırma"]] : []),
-    ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"]] : []),
+    ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"], ["/yonetim/denetim", "Denetim"]] : []),
     ...(can(actor, "events.create") ? [["/yonetim/bolumler", "Bölümler"], ["/yonetim/e-postalar", "E-posta metinleri"]] : []),
     ["/belgelerim", "Belgelerim"],
     ["/profil", "Profil"],
@@ -26,7 +26,7 @@ async function Navigation() {
       <nav aria-label="Ana menü">
         <ul className="flex flex-wrap gap-x-5">
           {links.map(([href, label]) => (
-            <li key={href}><Link href={href} className="inline-flex min-h-11 items-center hover:underline">{label}</Link></li>
+            <li key={href}><Link href={href} prefetch={false} className="inline-flex min-h-11 items-center hover:underline">{label}</Link></li>
           ))}
         </ul>
       </nav>

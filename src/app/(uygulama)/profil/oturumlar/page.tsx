@@ -36,7 +36,7 @@ export default async function SessionsPage() {
               {session.id !== actor.sessionId && (
                 <ActionForm action={revokeSessionAction} className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="sessionId" value={session.id} />
-                  <SubmitButton variant="quiet" label={`${device} oturumunu kapat`}>Oturumu kapat</SubmitButton>
+                  <SubmitButton variant="quiet" label={`Oturumu kapat: ${device}`}>Oturumu kapat</SubmitButton>
                 </ActionForm>
               )}
             </li>

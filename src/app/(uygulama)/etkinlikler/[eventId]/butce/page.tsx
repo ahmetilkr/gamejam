@@ -44,7 +44,7 @@ export default async function BudgetPage({ params }: PageProps<"/etkinlikler/[ev
         </div>
         <p className="text-3xl font-bold tabular-nums">{formatMoney(income.actual - expense.actual)}</p>
         <p className="mb-6 text-muted">Gerçekleşen gelir ile gider farkı. Planlanan fark {formatMoney(income.planned - expense.planned)}.</p>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Maliyet raporu tablosu">
           <table className="w-full min-w-md">
             <thead><tr className="border-b border-rule text-left"><th className="py-2" scope="col">Kategori</th><th className="py-2 text-right" scope="col">Planlanan</th><th className="py-2 text-right" scope="col">Gerçekleşen</th></tr></thead>
             {(["income", "expense"] as const).map((direction) => {

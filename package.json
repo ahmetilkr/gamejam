@@ -1,6 +1,6 @@
 {
   "name": "gamejam",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "tsx scripts/dev.mts",
@@ -11,15 +11,20 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:report": "tsx scripts/test-report.mts",
     "test:e2e": "playwright test",
+    "backup": "tsx --env-file=.env scripts/backup.mts",
+    "restore": "tsx --env-file=.env scripts/restore.mts",
+    "measure": "tsx --env-file=.env scripts/measure.mts",
+    "docs": "tsx scripts/docs.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=.env scripts/migrate.mts dev",
     "db:migrate:test": "tsx --env-file=.env scripts/migrate.mts test",
     "db:seed": "tsx --env-file=.env scripts/seed.mts"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "6.0.1",
     "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/literata": "6.0.2",
     "@fontsource-variable/nunito": "6.0.1",
     "@fontsource-variable/space-grotesk": "6.0.1",
     "@node-rs/argon2": "2.2.2",
@@ -38,6 +43,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "22.20.8",
@@ -51,6 +57,7 @@
     "drizzle-kit": "0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "fflate": "^0.8.4",
     "jsqr": "1.4.0",
     "tailwindcss": "4.3.3",
     "tsx": "4.23.16",

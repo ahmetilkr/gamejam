@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { hashPassword } from "@/modules/auth/password";
 import * as s from "@/db/schema";
@@ -18,5 +20,6 @@ export default async function setup() {
   ]);
   await close();
   process.env.E2E_RUN = run;
+  process.env.E2E_STORAGE = path.join(tmpdir(), "gamejam-e2e-storage");
   process.env.E2E_PASSWORD = password;
 }

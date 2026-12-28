@@ -37,7 +37,7 @@ async function UserList({ actor, search, page: requested }: { actor: Actor; sear
                 {isActive && !user.isActivated && (
                   <ActionForm action={resendActivationAction} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="userId" value={user.id} />
-                    <SubmitButton variant="quiet" label={`${user.fullName} için bağlantıyı yeniden gönder`}>Bağlantıyı yenile</SubmitButton>
+                    <SubmitButton variant="quiet" label={`Bağlantıyı yenile: ${user.fullName}`}>Bağlantıyı yenile</SubmitButton>
                   </ActionForm>
                 )}
                 <ActionForm action={setUserStatusAction} className="flex flex-wrap items-center gap-2">

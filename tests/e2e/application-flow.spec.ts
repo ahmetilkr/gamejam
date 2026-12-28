@@ -55,7 +55,7 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   const desk = await (await browser.newContext()).newPage();
   desk.on("pageerror", (e) => errors.push(e.message));
   await signIn(desk, "organizator");
-  await desk.getByRole("link", { name: `${event.name} etkinliğini aç` }).click();
+  await desk.getByRole("link", { name: `Aç: ${event.name}` }).click();
   await desk.getByRole("link", { name: "Adaylar" }).click();
   await desk.getByRole("link", { name: "Başvurular" }).click();
   await desk.screenshot({ path: info.outputPath("basvurular.png"), fullPage: true });
@@ -73,7 +73,7 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   expect((await phone.request.get(`/etkinlikler/${event.id}/basvurular/disa-aktar`)).status()).toBe(404);
 
   await desk.getByRole("link", { name: "Kabul", exact: true }).click();
-  await desk.getByRole("button", { name: "Programcı listesini kur" }).click();
+  await desk.getByRole("button", { name: "Listeyi kur: Programcı" }).click();
   await expect(desk.getByText("1 aday sıralandı: 1 asil, 0 yedek.")).toBeVisible();
   await phone.goto("/basvurum");
   await expect(phone.getByRole("heading", { name: "Başvurun alındı" })).toBeVisible(); // duyurulmadan sonuç görünmez

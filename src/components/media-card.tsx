@@ -22,7 +22,7 @@ export function MediaCard({ post, showEvent = false }: { post: MediaPost; showEv
       {(post.isOwn || post.moderates) && <p className="text-sm font-medium">{MEDIA_STATUS_LABELS[post.status]}, {MEDIA_VISIBILITY_LABELS[post.visibility].toLocaleLowerCase("tr")}</p>}
       {post.isMember ? (
         <ActionForm action={toggleLikeAction} className="flex flex-wrap items-center gap-3">
-          {hidden}<SubmitButton variant={post.isLiked ? "primary" : "quiet"} label={post.isLiked ? `Beğeniyi geri al, ${post.likes} beğeni` : `Beğen, ${post.likes} beğeni`}>{post.isLiked ? "Beğendin" : "Beğen"} ({post.likes})</SubmitButton>
+          {hidden}<SubmitButton variant={post.isLiked ? "primary" : "quiet"} label={post.isLiked ? `Beğendin (${post.likes}), geri al` : undefined}>{post.isLiked ? "Beğendin" : "Beğen"} ({post.likes})</SubmitButton>
         </ActionForm>
       ) : post.likes > 0 && <p className="text-sm">{post.likes} beğeni</p>}
       {post.comments.length > 0 && (

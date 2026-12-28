@@ -199,9 +199,11 @@ describe("iş kuyruğu", () => {
     const handlers = { "application.remind": async ({ eventId }: { eventId: string }) => { runs.push(eventId); if (eventId === "bozuk") throw new Error("x"); } } as unknown as JobHandlers;
     const key = `test:${crypto.randomUUID()}`;
     await db.delete(s.jobs).where(sql`run_at <= now()`);
-    await enqueueJob(db, "application.remind", { eventId: "a" }, { key });
-    await enqueueJob(db, "application.remind", { eventId: "a" }, { key });
-    await enqueueJob(db, "application.remind", { eventId: "bozuk" }, { key: `${key}:2` });
+    // Kuyruk ortaktır; başka test dosyalarının aynı anda yazdığı işlerden önce sıraya girsinler.
+    const first = new Date("2020-01-01");
+    await enqueueJob(db, "application.remind", { eventId: "a" }, { key, runAt: first });
+    await enqueueJob(db, "application.remind", { eventId: "a" }, { key, runAt: first });
+    await enqueueJob(db, "application.remind", { eventId: "bozuk" }, { key: `${key}:2`, runAt: first });
     await enqueueJob(db, "application.remind", { eventId: "gelecek" }, { key: `${key}:3`, runAt: hours(5) });
     await Promise.all([runNextJob(db, handlers), runNextJob(db, handlers), runNextJob(db, handlers)]);
     expect(runs.sort()).toEqual(["a", "bozuk"]);

@@ -90,6 +90,7 @@ describe("materyal, soru ve değerlendirme", () => {
 
   test.each([
     ["klasör dışına çıkan yol", zipOf([["../../kotu.txt", "x"]])], ["program", zipOf([["kur.exe", "MZ"]])],
+    ["açılınca sınırı aşan dosya", zipOf([["buyuk.txt", "x"]], { claimedSize: 4_000_000_000 })],
     ["sembolik bağlantı", zipOf([["baglanti", "/etc/passwd"]], { mode: 0o120777 })], ["bozuk arşiv", Buffer.concat([Buffer.from("PK\u0003\u0004"), Buffer.alloc(200)])],
   ])("%s içeren arşiv reddedilir", async (_name, body) => {
     const admin = await adminActor(db);

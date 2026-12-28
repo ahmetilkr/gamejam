@@ -38,7 +38,7 @@ export default async function AdmissionsPage({ params }: PageProps<"/etkinlikler
                   <input type="hidden" name="eventId" value={eventId} />
                   <input type="hidden" name="category" value={category} />
                   <Field label="Yedek sayısı" name="waitlistSize" type="number" min={0} max={1000} defaultValue={quota?.capacity ?? 5} required />
-                  <SubmitButton variant="quiet" label={`${CATEGORY_LABELS[category]} listesini kur`}>Listeyi kur</SubmitButton>
+                  <SubmitButton variant="quiet" label={`Listeyi kur: ${CATEGORY_LABELS[category]}`}>Listeyi kur</SubmitButton>
                 </ActionForm>
               )}
               {list.length === 0 ? <p className="panel">Henüz liste kurulmadı.</p> : (

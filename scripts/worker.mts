@@ -7,6 +7,7 @@ import { createLocalStorage } from "../src/modules/files/storage";
 import { removeExpiredUploads } from "../src/modules/files/uploads";
 import { createJobHandlers } from "../src/modules/jobs/handlers";
 import { runNextJob } from "../src/modules/jobs/queue";
+import { removeExpiredPersonalData, removeOldSecurityRecords } from "../src/modules/privacy/retention";
 
 // Arka plan süreci: e-posta kuyruğu ve zamanlanmış işler. Birden fazla kopyası aynı anda çalışabilir.
 const env = parseEnv(process.env);
@@ -25,6 +26,8 @@ while (!isStopping) {
     while (!isStopping && (await deliverNextEmail(db, sender)));
     while (!isStopping && (await runNextJob(db, handlers)));
     if (Date.now() > nextCleanup) {
+      await removeExpiredPersonalData(db);
+      await removeOldSecurityRecords(db);
       await removeExpiredUploads(db, storage);
       nextCleanup = Date.now() + 10 * 60_000;
     }

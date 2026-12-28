@@ -1,0 +1,2 @@
+ALTER TABLE "event_settings" ADD COLUMN "personal_data_retention_months" smallint DEFAULT 24 NOT NULL;--> statement-breakpoint
+ALTER TABLE "event_settings" ADD CONSTRAINT "event_settings_retention_range" CHECK ("event_settings"."personal_data_retention_months" between 1 and 120);

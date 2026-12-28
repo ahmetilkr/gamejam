@@ -4,7 +4,8 @@ import type { HomeLayout, ThemeColors } from "@/db/schema/events";
 export const THEME_FONTS = {
   system: { label: "Sistem yazı tipi", css: "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif" },
   grotesk: { label: "Space Grotesk (teknik)", css: "\"Space Grotesk Variable\", sans-serif" },
-  fraunces: { label: "Fraunces (klasik)", css: "\"Fraunces Variable\", serif" },
+  /** Fraunces dosyasında "ş" bozuk çizildiği için Literata kullanılır; kayıtlı temalarda geçen anahtar değişmedi. */
+  fraunces: { label: "Literata (klasik)", css: "\"Literata Variable\", serif" },
   nunito: { label: "Nunito (yuvarlak)", css: "\"Nunito Variable\", sans-serif" },
   mono: { label: "JetBrains Mono (retro)", css: "\"JetBrains Mono Variable\", monospace" },
 } as const;
