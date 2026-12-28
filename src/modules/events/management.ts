@@ -8,6 +8,7 @@ import { slugify } from "@/lib/slug";
 import { writeAudit } from "../audit/audit-log";
 import { defaultFormFields } from "../applications/form-fields";
 import { authorize, type Actor } from "../auth/authorization";
+import { scheduleSubmissionReminders } from "../jam/jam";
 import { lockEditableEvent } from "./event-guard";
 
 export type PhaseType = (typeof eventPhases.$inferSelect)["type"];
@@ -38,7 +39,7 @@ async function copyConfiguration(tx: Transaction, sourceId: string, eventId: str
   const jury = await tx.select().from(juryCriteria).where(eq(juryCriteria.eventId, sourceId));
   const templates = await tx.select().from(emailTemplates).where(eq(emailTemplates.eventId, sourceId));
   if (!settings) throw new AppError("CONFLICT", "Kopyalanacak etkinliğin ayarları eksik.");
-  await tx.insert(eventSettings).values({ ...strip(settings), resultsAnnouncedAt: null, selectionAnnouncedAt: null });
+  await tx.insert(eventSettings).values({ ...strip(settings), resultsAnnouncedAt: null, selectionAnnouncedAt: null, juryDueAt: null, publicVoteStartsAt: null, publicVoteEndsAt: null });
   if (quotas.length) await tx.insert(eventQuotas).values(quotas.map((q) => ({ ...strip(q), filled: 0 })));
   // Tema kopyadır: yeni etkinlikte yapılan değişiklik eskisini etkilemez (26.20).
   await tx.insert(eventThemes).values(theme ? strip(theme) : { eventId });
@@ -119,6 +120,8 @@ export async function updateEventPhases(
       await tx.insert(eventPhases).values({ eventId, ...phase })
         .onConflictDoUpdate({ target: [eventPhases.eventId, eventPhases.type], set: { startsAt: phase.startsAt, endsAt: phase.endsAt } });
     }
+    const jam = ordered.find((p) => p.type === "jam");
+    if (jam) await scheduleSubmissionReminders(tx, eventId, jam.endsAt);
     await writeAudit(tx, {
       actorId: actor.userId, eventId, action: "event.phases_updated", targetTable: "event_phases",
       changes: Object.fromEntries(ordered.map((p) => [p.type, [p.startsAt.toISOString(), p.endsAt.toISOString()]])),

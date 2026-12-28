@@ -135,7 +135,7 @@ async function assertNoClash(tx: Transaction, training: { id: string; eventId: s
     .where(and(
       eq(trainingSessions.eventId, training.eventId), isNull(trainingSessions.cancelledAt), exceptId ? sql`${trainingSessions.id} <> ${exceptId}` : undefined,
       lt(trainingSessions.startsAt, end), sql`${trainingSessions.startsAt} + make_interval(mins => ${trainingSessions.plannedMinutes}) > ${input.startsAt}`,
-      sql`(lower(${trainingSessions.location}) = lower(${input.location}) or exists (select 1 from training_staff a join training_staff b on a.user_id = b.user_id
+      sql`(lower(${trainingSessions.location} collate "tr-x-icu") = lower(${input.location} collate "tr-x-icu") or exists (select 1 from training_staff a join training_staff b on a.user_id = b.user_id
         where a.training_id = ${trainings.id} and b.training_id = ${training.id}))`,
     )).limit(1);
   if (clash) throw new AppError("CONFLICT", `Aynı saatte aynı yerde veya aynı eğitmenle "${clash.title}" var (${formatDateTime(clash.startsAt)}).`);

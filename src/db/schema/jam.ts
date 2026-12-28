@@ -149,6 +149,9 @@ export const gameVersions = pgTable("game_versions", {
   submittedBy: uuid("submitted_by").notNull().references(() => users.id),
   submittedAt: timestamptz("submitted_at").notNull().defaultNow(),
   isHtml5: boolean("is_html5").notNull().default(false),
+  /** Arşiv içinde index.html'in bulunduğu klasör; kökteyse boştur. */
+  html5Root: text("html5_root"),
+  note: text("note"),
   isFinal: boolean("is_final").notNull().default(false),
   createdAt: createdAt(),
 }, (t) => [

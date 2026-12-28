@@ -10,6 +10,10 @@ export type JobPayloads = {
   "application.remind": { eventId: string };
   "session.remind": { sessionId: string };
   "attendance.warn": { sessionId: string };
+  "topic.reveal": { eventId: string };
+  "submission.remind": { eventId: string; hours: number };
+  "jury.remind": { eventId: string };
+  "results.announce": { eventId: string };
   "github.fetch": { applicationId: string };
 };
 export type JobType = keyof JobPayloads;

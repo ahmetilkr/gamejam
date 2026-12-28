@@ -18,6 +18,9 @@ export const quotaHeldOn = pgEnum("quota_held_on", ["invitation", "acceptance"])
 export const studentVerification = pgEnum("student_verification", ["organizer", "university_email"]);
 export const selectionTieBreaker = pgEnum("selection_tie_breaker", ["earliest_application", "higher_gpa"]);
 
+/** Eşit puanda bakılan ölçüt: en ağır kriterin ortalaması, halk oyu veya paylaşılan sıra. */
+export const juryTieBreaker = pgEnum("jury_tie_breaker", ["criterion", "public_votes", "shared"]);
+
 export const events = pgTable("events", {
   id: id(),
   name: text("name").notNull(),
@@ -69,7 +72,12 @@ export const eventSettings = pgTable("event_settings", {
   previousRejectionBonusPoints: score("previous_rejection_bonus_points").notNull().default("0"),
   invitationResponseHours: integer("invitation_response_hours").notNull(),
   selectionTieBreaker: selectionTieBreaker("selection_tie_breaker").notNull().default("earliest_application"),
+  /** Sonuçların açıklanma anı; gelecekteki bir tarih planlanan açıklamadır. */
   resultsAnnouncedAt: timestamptz("results_announced_at"),
+  juryDueAt: timestamptz("jury_due_at"),
+  juryTieBreaker: juryTieBreaker("jury_tie_breaker").notNull().default("criterion"),
+  publicVoteStartsAt: timestamptz("public_vote_starts_at"),
+  publicVoteEndsAt: timestamptz("public_vote_ends_at"),
   /** Dolana kadar başvuru sahibi seçim sonucunu göremez. */
   selectionAnnouncedAt: timestamptz("selection_announced_at"),
   quotaHeldOn: quotaHeldOn("quota_held_on").notNull().default("invitation"),
@@ -84,6 +92,7 @@ export const eventSettings = pgTable("event_settings", {
   check("event_settings_late_attendance_range", sql`${t.lateAttendancePercent} between 0 and 100`),
   check("event_settings_late_after_range", sql`${t.lateAfterMinutes} between 0 and 240`),
   check("event_settings_qr_seconds_range", sql`${t.qrValidSeconds} between 20 and 600`),
+  check("event_settings_vote_window_valid", sql`(${t.publicVoteStartsAt} is null) = (${t.publicVoteEndsAt} is null) and (${t.publicVoteEndsAt} is null or ${t.publicVoteEndsAt} > ${t.publicVoteStartsAt})`),
   check("event_settings_team_count_positive", sql`${t.teamCount} > 0`),
   check("event_settings_team_sizes_valid", sql`${t.programmersPerTeam} >= 0 and ${t.designersPerTeam} >= 0`),
   check("event_settings_rejection_bonus_valid", sql`${t.previousRejectionBonusPoints} >= 0`),

@@ -29,6 +29,11 @@ type Resources = {
   /** Eğitim verebilme; belirli bir eğitime atanmış olma ayrıca denetlenir. */
   "training.teach": { eventId: string };
   "payroll.manage": { eventId: string };
+  /** Takım, yarışma, oyun yayını, jüri ve sonuç yönetimi. */
+  "competition.manage": { eventId: string };
+  "support.answer": { eventId: string };
+  /** Yalnızca jüri; organizatör puan veremez. */
+  "jury.evaluate": { eventId: string };
   "event.role.manage": { eventId: string; role: EventRole };
   "session.revoke": { ownerId: string };
 };
@@ -52,6 +57,9 @@ const rules: { [P in Permission]: (actor: Actor, resource: Resources[P]) => bool
   "training.manage": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
   "training.teach": (actor, { eventId }) => hasRole(actor, eventId, "instructor", "assistant_instructor"),
   "payroll.manage": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
+  "competition.manage": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
+  "support.answer": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer", "instructor", "assistant_instructor"),
+  "jury.evaluate": (actor, { eventId }) => hasRole(actor, eventId, "jury"),
   "event.role.manage": (actor, { eventId, role }) => actor.isSystemAdmin
     || (hasRole(actor, eventId, "organizer") && ROLES_MANAGED_BY_ORGANIZER.includes(role)),
   "session.revoke": (actor, { ownerId }) => actor.userId === ownerId,

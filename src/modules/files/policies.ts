@@ -12,6 +12,7 @@ type Policy = {
   maxBytes: number;
   /** `public` dosyayı adresi bilen herkes açar; `private` dosyada okuma anında yetki denetlenir. */
   visibility: "public" | "private";
+  allowsPrograms?: boolean;
   canUpload: (actor: Actor | null, eventId: string) => boolean;
   /** Süre gibi veritabanına bakılan ek koşul. */
   assertOpen?: (db: Database, eventId: string) => Promise<unknown>;
@@ -27,6 +28,10 @@ export const FILE_POLICIES: Partial<Record<FilePurpose, Policy>> = {
     kinds: ["pdf", "office", "zip", "text", "mp4", "webm", ...IMAGE_KINDS], maxBytes: 200 * MB, visibility: "private",
     canUpload: (actor, eventId) => can(actor, "training.manage", { eventId }) || can(actor, "training.teach", { eventId }),
   },
+  team_logo: { ...image, visibility: "private", canUpload: (actor, eventId) => can(actor, "competition.manage", { eventId }) || can(actor, "event.participate", { eventId }) },
+  game_image: { ...image, visibility: "private", canUpload: (actor, eventId) => can(actor, "event.participate", { eventId }) },
+  /** Oyunun Windows sürümü program içerebilir; arşiv yapısı denetlenir, içindeki program denetlenmez. */
+  game_build: { kinds: ["zip"], maxBytes: 500 * MB, visibility: "private", allowsPrograms: true, canUpload: (actor, eventId) => can(actor, "event.participate", { eventId }) },
   theme_image: { ...image, visibility: "public", canUpload: eventManager },
 };
 
