@@ -2,3 +2,16 @@
 .env.*
 !.env.example
 node_modules
+
+# üretilen dosyalar
+/.next/
+/out/
+/build/
+/coverage/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# diğer
+.DS_Store
+*.pem
