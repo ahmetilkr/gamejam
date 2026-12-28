@@ -8,7 +8,7 @@ import { assertTestDatabaseName } from "../setup/test-database";
 
 describe("ortam değişkenleri", () => {
   it("geçersiz değeri adıyla bildirir, içeriğini yazmaz", () => {
-    const run = () => parseEnv({ DATABASE_URL: "mysql://u:cok-gizli@localhost/x" });
+    const run = () => parseEnv({ DATABASE_URL: "mysql://u:cok-gizli@localhost/x", APP_URL: "http://localhost:3000" });
     expect(run).toThrow(/DATABASE_URL/);
     expect(run).not.toThrow(/cok-gizli/);
   });
