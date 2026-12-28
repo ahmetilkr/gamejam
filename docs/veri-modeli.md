@@ -1,6 +1,6 @@
-# Veri Modeli (taslak 1)
+# Veri Modeli
 
-Durum: **taslak**. Kod ve migrasyon yazılmadı; onaydan sonra buradaki tablolar migrasyona çevrilir.
+Durum: **uygulandı** (87 tablo). Şema `src/db/schema/`, SQL migrasyonları `drizzle/` içindedir. Bu belgeyle şema uyuşmazsa şema doğrudur. Uygularken eklenenler 6. bölümdedir.
 Veritabanı: **PostgreSQL 18** (yerelde, normal Windows kurulumu). Parantez içindeki sayılar `agent.md` bölümleridir.
 
 ## 1. Temel kararlar
@@ -65,7 +65,7 @@ erDiagram
 |---|---|---|
 | `events` | ad, slug, yıl, açıklama, konum, iletişim, kurallar, status (taslak/yayın/arşiv), görünürlük, kopyalandığı etkinlik | * slug; aynı yılda birden çok etkinlik serbest |
 | `event_phases` | →events, tür (başvuru/eğitim/yarışma/sonuç), başlangıç, bitiş | * etkinlik + tür; bitiş > başlangıç |
-| `event_settings` | →events, devam eşiği, geç kalma kuralı, takım sayısı, takımdaki programcı/tasarımcı sayısı, sınıf ve önceki ret öncelik puanları, onay süresi, eşitlik kuralı, sonuç açıklama zamanı | etkinlik başına bir satır |
+| `event_settings` | →events, devam eşiği, geç kalmanın devam yüzdesi, takım sayısı, takımdaki programcı/tasarımcı sayısı, sınıf ve önceki ret öncelik puanları, onay süresi, eşitlik kuralı, sonuç açıklama zamanı; 5. bölümdeki varsayımların ayarları (`quota_held_on`, `student_verification`, `student_email_domains`, `public_vote_requires_login`) | etkinlik başına bir satır |
 | `event_quotas` | →events, kategori, kapasite, dolu | * etkinlik + kategori; 0 ≤ dolu ≤ kapasite |
 | `event_themes` | →events, logo, kapak, arka plan, renkler, yazı tipi, ana sayfa düzeni | etkinlik başına bir satır |
 | `event_faqs` | →events, soru, cevap, sıra | |
@@ -82,8 +82,8 @@ erDiagram
 | `selection_criteria` | →events, ad, en az, en çok, ağırlık | ağırlık > 0; toplamın 100 olması kayıtta denetlenir |
 | `application_reviews` | →applications, puanlayan →users, özel not | * başvuru + puanlayan |
 | `application_scores` | →application_reviews, →selection_criteria, puan | * değerlendirme + kriter |
-| `selection_decisions` | →applications, karar (asil/yedek/ret), sıra, manuel mi, gerekçe, karar veren | manuel ise gerekçe zorunlu; eski kararlar durur |
-| `invitations` | →applications, status, son tarih, cevap zamanı | başvuru başına tek açık davet |
+| `selection_decisions` | →applications, karar (asil/yedek/ret), sıra, manuel mi, gerekçe, karar veren, geçersiz kalma zamanı | manuel ise gerekçe zorunlu; eski kararlar durur; başvuru başına tek geçerli karar |
+| `invitations` | →applications, status, yer tutuyor mu, son tarih, cevap zamanı | başvuru başına tek açık davet; kapanan davet yer tutamaz |
 | `participants` | →events, →users, →applications, kategori, status, ayrılma zamanı | * etkinlik + kullanıcı; * başvuru |
 
 Önceki yıllarda reddedilenler, `applications` içinde aynı öğrenci numarasının eski ret kayıtlarından bulunur.
@@ -98,9 +98,9 @@ erDiagram
 | `training_materials` | →trainings, tür, başlık, →files veya bağlantı | |
 | `training_questions`, `training_answers` | soru: →trainings, →participants; cevap: →training_questions, →users | |
 | `training_feedback` | →trainings, →participants, puan, yorum | * eğitim + katılımcı |
-| `pay_rates` | →events, →users, görev, →trainings (boşsa genel tarife), saatlik ücret, geçerlilik başlangıcı | ücret ≥ 0 |
+| `pay_rates` | →events, →users, görev, →trainings (boşsa genel tarife), birim (saat/oturum), birim ücret, geçerlilik başlangıcı | ücret ≥ 0; * aynı kapsam + başlangıç |
 | `work_logs` | →training_sessions, →users, planlanan ve gerçekleşen dakika, onaylayan, onay zamanı | * oturum + kişi |
-| `earnings` | →work_logs, onaylı dakika, onay anındaki saatlik ücret, tutar, status (bekliyor/onaylandı/ödendi), ödeme tarihi, açıklama | * çalışma kaydı |
+| `earnings` | →work_logs, onaylı dakika, onay anındaki birim ve birim ücret, tutar, status (bekliyor/onaylandı/ödendi), ödeme tarihi, açıklama | * çalışma kaydı |
 | `earning_adjustments` | →earnings, dakika farkı, tutar farkı, gerekçe, yapan | yalnızca eklenir, değiştirilmez |
 | `attendance_qr_codes` | →training_sessions, token_hash, son geçerlilik | * token_hash |
 | `attendance_records` | →training_sessions, →participants, durum (var/geç/mazeretli/mazeretsiz), yöntem | * oturum + katılımcı |
@@ -110,7 +110,7 @@ erDiagram
 
 | Tablo | Önemli alanlar | Kısıt |
 |---|---|---|
-| `creative_input_types` | →events, tür (kavram/renk/cümle), adet, son tarih | |
+| `creative_input_types` | →events, tür (kavram/renk/cümle), adet, son tarih | * etkinlik + tür |
 | `creative_inputs` | →participants, →creative_input_types, sıra, değer | * katılımcı + tür + sıra |
 | `team_generations` | →events, kullanılan kurallar, rastgelelik tohumu, sonuç, status (ön izleme/uygulandı/iptal), oluşturan | etkinlikte tek uygulanmış sonuç |
 | `teams` | →events, →team_generations, ad, slug, logo, profil | * etkinlik + ad |
@@ -139,7 +139,7 @@ erDiagram
 | `jury_scores` | →jury_evaluations, →jury_criteria, puan | * değerlendirme + kriter |
 | `award_categories`, `awards` | ödül adı; →games, derece | * kategori + derece |
 | `event_results` | →events, →games, nihai puan, sıra, hesaplanma zamanı | * etkinlik + oyun |
-| `public_votes` | →events, →games, oy veren →users | * etkinlik + oy veren |
+| `public_votes` | →events, →games, oy veren anahtarı, oy veren →users (girişsiz oyda boş) | * etkinlik + oy veren anahtarı; * etkinlik + kullanıcı |
 
 ### İletişim, medya ve belge (14, 15, 16)
 
@@ -189,9 +189,25 @@ Eğitmen maliyeti bütçeye ayrıca yazılmaz, `earnings` ve `earning_adjustment
 | 26.16 Onaylı hakediş korunur | Ücret `earnings` içine kopyalanır, fark `earning_adjustments`'a yazılır |
 | 26.24 Eş zamanlı oylar | `public_votes` benzersizlik kısıtı |
 
-## 5. Bakmanı istediğim varsayımlar
+## 5. Varsayımlar ve değiştirilecekleri yer
 
 1. **Halk oylaması giriş ister** ve kişi başına etkinlikte tek oy vardır. Girişsiz oylama daha kolay katılım sağlar ama kötüye kullanımı engellemek zorlaşır.
 2. **Kontenjan davet gönderilince dolar**, reddedilince veya süresi geçince boşalır ve yedek çağrılır.
 3. **Öğrenci durumunu organizatör onaylar** (transkripte bakarak), üniversite e-postası ise bağlantıyla doğrulanır. OBS bağlantısı yoktur.
 4. **Ücret saatliktir** ve onaylanan dakikaya göre hesaplanır.
+
+| Varsayım | Ayar | Kuralın durduğu tek dosya |
+|---|---|---|
+| Halk oylaması | `event_settings.public_vote_requires_login` | `src/modules/voting/voter-identity.ts` |
+| Kontenjan | `event_settings.quota_held_on` (davet/kabul) | `src/modules/admissions/seats.ts` |
+| Öğrenci durumu | `event_settings.student_verification` (organizatör/üniversite e-postası) | `src/modules/applications/student-verification.ts` |
+| Ücret | `pay_rates.unit` (saat/oturum) | `src/modules/payroll/earning-amount.ts` |
+
+## 6. Uygularken eklenenler
+
+1. **Etkinlikler arası karışma engellendi.** Yalnızca `id` ile bağlanınca bir etkinliğin katılımcısı başka etkinliğin takımına yazılabiliyordu. Takım üyeliği, yoklama, oturum, yaratıcı girdi, oyun, puan, ödül, oy, albüm ve tahsis tablolarına `event_id` konup yabancı anahtar (`id`, `event_id`) çifti üzerinden kuruldu. Destek mesajı, eğitim sorusu, görev gibi alt tablolarda bu denetim iş mantığında yapılacak.
+2. **Geçerli karar ve yer tutan davet** açık alanlarla tutulur (`superseded_at`, `holds_seat`). Kontenjan ayarı sonradan değişse de doğru yer boşaltılır.
+3. **Geçmiş tabloları tetikleyiciyle korunur.** `earning_adjustments`, `attendance_changes` ve `audit_logs` satırları değiştirilemez, silinemez. Bu yüzden denetim kaydına kişisel veri yazılmamalıdır.
+4. **Varsayılanı olmayan ayarlar:** devam eşiği, geç kalma yüzdesi ve davet cevap süresi. PDF değer vermediği için etkinlik açılırken girilir.
+5. **Yabancı anahtarlarda otomatik silme yoktur.** Bağlı kaydı olan satır silinemez (temel karar 7).
+6. **Ağırlık toplamının 100 olması** tek satırda denetlenemez; seçim ve jüri modülleri yazılırken kayıt anında denetlenecek.

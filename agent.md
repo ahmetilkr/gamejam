@@ -32,7 +32,7 @@ PDF bunları belirtmiyor; öğretim elemanına sorulmalı veya birlikte karar ve
 - [x] 00.1 Teslim tarihi (ahmet biliyor, sorun değil)
 - [x] 00.2 Bireysel mi, takım mı olduğu (PDF "bireysel savunma" diyor, takım büyüklüğü yazmıyor) (ahmet biliyor, sorun değil)
 - [x] 00.3 Teslimin nereye yapılacağı (ahmet biliyor, sorun değil)
-- [ ] 00.4 Teknoloji seçimi: PDF'te TypeScript ve ilişkisel veritabanı var; çatı, veritabanı ürünü ve barındırma serbest
+- [x] 00.4 Teknoloji seçimi: PDF'te TypeScript ve ilişkisel veritabanı var; çatı, veritabanı ürünü ve barındırma serbest (Next.js + PostgreSQL + Drizzle; barındırma sonraya bırakıldı)
 - [ ] 00.5 E-posta gönderim servisi ve dosya depolama servisi
 
 ## Önerilen yapım sırası (öneri)
@@ -419,7 +419,7 @@ Mimari:
 - [ ] 21.2 Arayüz, iş mantığı ve veri erişimi ayrımı
 - [ ] 21.3 Tekrar kullanılabilir bileşenler
 - [ ] 21.4 Tutarlı klasör ve API düzeni
-- [ ] 21.5 TypeScript ile tip güvenliği
+- [x] 21.5 TypeScript ile tip güvenliği
 - [ ] 21.6 Merkezi hata yönetimi
 - [ ] 21.7 Geliştirme, test ve üretim ortamlarının ayrılması
 - [ ] 21.8 Uzun işlemlerin istekleri engellememesi
@@ -427,13 +427,13 @@ Mimari:
 - [ ] 21.10 Mimari seçimlerin gerekçelendirilmesi
 
 Veritabanı:
-- [ ] 21.11 İlişkisel veritabanı ve normalizasyon
+- [x] 21.11 İlişkisel veritabanı ve normalizasyon
 - [ ] 21.12 ER diyagramı
-- [ ] 21.13 Anahtarlar, indeksler ve bütünlük kısıtları
-- [ ] 21.14 Mükerrer kayıtların veritabanı seviyesinde engellenmesi
+- [x] 21.13 Anahtarlar, indeksler ve bütünlük kısıtları
+- [x] 21.14 Mükerrer kayıtların veritabanı seviyesinde engellenmesi
 - [ ] 21.15 Kritik işlemlerde transaction
 - [ ] 21.16 Kritik işlemlerde eş zamanlılık kontrolü
-- [ ] 21.17 Migrasyon
+- [x] 21.17 Migrasyon
 - [ ] 21.18 Örnek veri
 - [ ] 21.19 Yedekleme ve geri yükleme
 - [ ] 21.20 Geçmiş etkinliklerin veri bütünlüğü
