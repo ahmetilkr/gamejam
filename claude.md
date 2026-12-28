@@ -13,7 +13,7 @@ Bu dosya projenin haritasıdır. Bir görev veya düzeltme için önce buraya ba
 
 ## Şu anki durum
 
-Next.js + TypeScript projesi kuruldu, 87 tablo `gamejam_dev` ve `gamejam_test` veritabanlarında oluşturuldu. Giriş, oturum, şifre sıfırlama, yetki katmanı, kullanıcı yönetimi ve etkinlik ekibi ekranları çalışıyor. E-postalar yalnızca kuyruğa yazılıyor, gönderim servisi seçilmedi (00.5). Diğer modüllerin ekranları yok.
+Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.0.0 yayın adayı. İnternete açılmadı, GitHub deposu yok, e-posta servisi seçilmedi (00.5); e-postalar yerelde klasöre yazılıyor. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
 
 ## Dosya haritası
 
@@ -22,6 +22,11 @@ Next.js + TypeScript projesi kuruldu, 87 tablo `gamejam_dev` ve `gamejam_test` v
 | `agent.md` | PDF'ten çıkarılmış, kodlu ve tikli yapılacaklar listesi; puan tablosu ve değerlendirme kuralları | Göreve başlarken, bitince tik atarken |
 | `claude.md` | Bu harita ve çalışma kuralları | Her işin başında |
 | `docs/veri-modeli.md` | Tablolar, ilişkiler (ER diyagramı), kısıtlar, kritik senaryoların veritabanı çözümü, onaylanan kararlar | Tablo, migrasyon veya sorgu işlerinde |
+| `README.md`, `CHANGELOG.md` | Projenin tanıtımı ve sürüm notları | Yeni sürüm veya komut değişince |
+| `docs/kurulum.md`, `mimari.md`, `guvenlik.md`, `yedekleme.md`, `sinirliliklar.md` | Elle yazılan belgeler | Konusu değişince |
+| `docs/er-diyagrami.md`, `yetki-matrisi.md`, `api.md`, `performans-raporu.md` | `npm run docs` ile koddan üretilir (`scripts/docs.mts`) | Tablo, yetki veya işlem değişince komutu çalıştır |
+| `docs/test-raporu.md` | `npm run test:report` üretir (`scripts/test-report.mts`) | Aşama sonunda |
+| `docs/savunma-notlari.md` | Savunmada sorulacaklar ve canlı değişiklik provası (S.1–S.4) | Savunmaya hazırlanırken |
 | `.env` | Yerel bağlantı bilgileri ve şifreler (`DATABASE_URL`, `TEST_DATABASE_URL`, `POSTGRES_ADMIN_PASSWORD`); repoya girmez, içeriği hiçbir yere kopyalanmaz | Bağlantı sorunu olursa |
 | `.env.example` | `.env` için gerçek değer içermeyen şablon | Yeni bir ayar değişkeni eklenince |
 | `.gitignore` | Git'e girmeyecek dosyalar (`.env`, `.env.*`, `node_modules`, derleme çıktıları) | Yeni bir gizli veya üretilen dosya türü çıkınca |
@@ -32,7 +37,10 @@ Next.js + TypeScript projesi kuruldu, 87 tablo `gamejam_dev` ve `gamejam_test` v
 | `src/server/request.ts` | Çerez, oturumdaki kişi, sayfa yetkisi, IP ve CSRF denetimi | Yeni sayfa yazarken |
 | `src/server/action.ts` | Bütün yazma işlemlerinin geçtiği yer: `memberAction`, `publicAction` | Yeni işlem yazarken |
 | `src/modules/auth/authorization.ts` | Yetki kuralları; yazılmayan yetki reddedilir | Yeni yetki gerekince |
-| `scripts/seed.mts` | Demo etkinlik ve hesaplar (yalnızca yerel `_dev`) | Örnek veri işlerinde |
+| `src/proxy.ts`, `src/server/content-security-policy.ts`, `request-limit.ts` | İçerik güvenliği başlığı ve dakikalık istek sınırı | Yeni dış kaynak veya sınır gerekince |
+| `scripts/backup.mts`, `restore.mts`, `pg-tools.mts` | Yedek alma ve geri yükleme | Yedekleme işlerinde |
+| `scripts/measure.mts` | Performans ölçümü (test veritabanı) | Yavaşlık şüphesinde |
+| `scripts/seed.mts`, `demo-events.mts`, `demo-media.mts` | Demo hesaplar ve üç örnek etkinlik (yalnızca yerel `_dev`) | Örnek veri işlerinde |
 | `src/modules/<modül>/` | İş mantığı; arayüzden ve tablolardan ayrı | İş kuralı işlerinde |
 | `src/db/schema/` | Tablo tanımları, modül başına bir dosya; `_shared.ts` ortak sütunlar, `index.ts` hepsini toplar | Tablo veya kısıt değişince |
 | `src/db/client.ts` | Veritabanı bağlantısı (`getDb`) ve transaction tipi | Sorgu yazarken |
@@ -55,7 +63,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Modül | agent.md bölümü | Dosyalar |
 |---|---|---|
 | Kullanıcı ve yetki yönetimi | 01 | `src/modules/users/`, `src/modules/events/team-roles.ts`, `src/app/(uygulama)/` |
-| Etkinlik ve görsel tema | 02 | `src/modules/events/` (`management`, `configuration`, `theme-options`, `public-page`, `event-guard`), `src/app/(uygulama)/etkinlikler/[eventId]/`, `src/app/etkinlik/[slug]/`; test `tests/db/event-management.test.ts`, `tests/e2e/event-setup.spec.ts` |
+| Etkinlik ve görsel tema | 02 | `src/modules/events/` (`panel` role göre bekleyen işler, `management`, `configuration`, `theme-options`, `public-page`, `event-guard`), `src/app/(uygulama)/etkinlikler/[eventId]/`, `src/app/etkinlik/[slug]/`; test `tests/db/event-management.test.ts`, `tests/e2e/event-setup.spec.ts` |
 | Başvuru formu ve doğrulama | 03 | `src/modules/applications/` (`submission`, `form-fields`, `departments`, `application-period`), `src/app/etkinlik/[slug]/basvur/`, `src/app/basvurum/`; test `tests/db/applications.test.ts`, `tests/e2e/application-flow.spec.ts` |
 | Aday değerlendirme ve seçim | 04 | `src/modules/applications/` (`criteria`, `evaluation`, `github`), `src/modules/admissions/selection.ts`; ekranlar `etkinlikler/[eventId]/basvurular`, `kabul` |
 | Kabul ve katılım onayı | 05 | `src/modules/admissions/` (`invitations`, `seats`), `src/app/(uygulama)/panel/invitation-list.tsx`; test `tests/db/admissions.test.ts` |
@@ -77,11 +85,11 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Mimari, hata yönetimi, arka plan işleri | 21 | `src/env.ts`, `src/instrumentation.ts`, `src/lib/errors.ts` |
 | Veritabanı şeması, migrasyon, örnek veri | 21 | `docs/veri-modeli.md`, `src/db/`, `drizzle/`, `tests/db/` |
 | Kimlik doğrulama ve yetkilendirme | 22 | `src/modules/auth/`, `src/server/`, `src/app/(hesap)/`; testler `tests/db/authentication.test.ts`, `tests/db/authorization.test.ts`, `tests/db/last-admin.test.ts` |
-| Web/API güvenliği ve denetim kayıtları | 23 | `src/server/action.ts`, `src/server/request.ts`, `src/modules/audit/audit-log.ts`, `next.config.ts` (başlıklar) |
-| Dosya yükleme ve kişisel veri | 24 | `src/modules/files/` (`policies` izinler, `inspect` içerik denetimi, `archive` ZIP denetimi, `uploads` yükleme ve bağlama, `access` okuma yetkisi, `storage` depo arayüzü), `src/app/api/dosyalar/` |
+| Web/API güvenliği ve denetim kayıtları | 23 | `src/server/action.ts`, `src/server/request.ts`, `src/proxy.ts`, `src/modules/audit/` (`audit-log` yazma, `list` ekran `/yonetim/denetim`), `next.config.ts` (başlıklar); test `tests/unit/security.test.ts` |
+| Dosya yükleme ve kişisel veri | 24 | `src/modules/files/` (`policies` izinler, `inspect` içerik denetimi, `archive` ZIP denetimi, `uploads` yükleme ve bağlama, `access` okuma yetkisi, `storage` depo arayüzü, `scanner` antivirüs), `src/modules/privacy/retention.ts` saklama süresi, `src/app/api/dosyalar/`; test `tests/db/privacy.test.ts` |
 | Ortak arayüz bileşenleri ve tema | 25 | `src/components/`, `src/app/globals.css` |
-| Testler | 25, 26 | `tests/`, `vitest.config.mts` |
-| Belgeler ve canlıya alma | 27 | - |
+| Testler | 25, 26 | `tests/`, `vitest.config.mts`; `tests/e2e/quality.spec.ts` yetki, erişilebilirlik ve mobil taraması, `access-matrix.json` beklenen yetkiler |
+| Belgeler ve canlıya alma | 27 | `README.md`, `docs/` |
 
 ## Komutlar
 
@@ -95,6 +103,12 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Lint | `npm run lint` |
 | Testler (`gamejam_test` verisini siler, migrasyonları uygular) | `npm test` |
 | Tarayıcı testleri (derler, 3100 portunda test veritabanıyla çalışır, kurulu Edge'i kullanır; sunucu elle açıksa `E2E_REUSE=1` yeniden derlemez) | `npm run test:e2e` |
+| Bütün denetimler ve test raporu | `npm run test:report` |
+| Belgeleri koddan üret | `npm run docs` |
+| Yetki matrisini yenile (değişiklik bilerek yapıldıysa) | `$env:UPDATE_MATRIX=1; npx playwright test tests/e2e/quality.spec.ts` |
+| Performans ölç (test sunucusu 3100'de açıkken) | `npm run measure` |
+| Yedek al | `npm run backup` |
+| Yedeği geri yükle | `npm run restore -- <klasör> <veritabanı> <yeni dosya klasörü>` |
 | Üretim derlemesi ve çalıştırma | `npm run build`, sonra `npm start` |
 | Şema değişince migrasyon üret | `npm run db:generate -- --name=<ad>` |
 | Migrasyonları `gamejam_dev`'e uygula | `npm run db:migrate` |
@@ -166,4 +180,10 @@ Servis Windows açılınca kendiliğinden başlar.
 | Arşivde ekip ve takım üyelerinin yalnızca adı görünür | Kimin yaptığı bilinsin; numara, iletişim, not ortalaması ve ücret hiç kopyalanmaz (18.13) |
 | Rapor grafiği tablonun içinde tek renk çubuktur | Değer yazıyla da okunur; ek grafik paketi yok |
 | Excel dosyası `write-excel-file` ile yazılır | Küçük paket, açık bir güvenlik kaydı yok |
+| Her sayfa istek anında çizilir | İçerik güvenliği ilkesi her istekte yeni rastgele değer ister; görünüm seçimi de çerezden okunur |
+| `loading.tsx` kullanılmaz, basılan sekmede küçük bir işaret görünür | `loading.tsx` yanıtı 200 ile başlatır, yetkisiz sayfa 404 dönemez |
+| İstek sınırı IP başına dakikada 10.000 okuma, 600 yazma, 60 dışa aktarma | Yarışma salonunda 150 kişi aynı IP'yi paylaşabilir. Bellekte sayılır |
+| Antivirüs isteğe bağlı; bu bilgisayarda Defender. Tarayıcı çalışmazsa dosya reddedilir | Taranmamış dosya temiz sayılmaz |
+| Kişisel veri arşivden 24 ay sonra, güvenlik kaydı 30, e-posta metni 180 gün sonra silinir | Süre etkinlik ayarlarından değişir (24.13) |
+| Klasik tema yazı tipi Fraunces yerine Literata | Fraunces dosyasında "ş" bozuk |
 | Next.js `cacheComponents` kapalı | Açıkken yetkisiz sayfalar 404 yerine 200 dönüyor |

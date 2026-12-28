@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import "@fontsource-variable/fraunces/wght.css";
+import "@fontsource-variable/literata/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "@fontsource-variable/nunito/wght.css";
 import "@fontsource-variable/space-grotesk/wght.css";

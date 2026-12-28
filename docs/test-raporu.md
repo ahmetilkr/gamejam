@@ -2,17 +2,17 @@
 
 Bu dosyayı `npm run test:report` üretir; elle değiştirme. Test verisinin tamamı sentetiktir.
 
-Son çalıştırma: 28.12.2026 21:16:53, Node v22.15.0, win32
+Son çalıştırma: 28.12.2026 21:26:42, Node v22.15.0, win32
 
 | Denetim | Komut | Sonuç | Süre |
 |---|---|---|---|
-| Birim ve veritabanı testleri | `npx vitest run` | Geçti | 16 sn |
-| Tip denetimi | `npm run typecheck` | Geçti | 5 sn |
+| Birim ve veritabanı testleri | `npx vitest run` | Geçti | 15 sn |
+| Tip denetimi | `npm run typecheck` | Geçti | 6 sn |
 | Lint | `npm run lint` | Geçti | 19 sn |
 | Bağımlılık güvenlik denetimi (yayına giden paketler) | `npm audit --omit=dev` | Geçti | 2 sn |
-| Tarayıcı testleri (üretim derlemesiyle) | `npx playwright test --trace off` | Geçti | 88 sn |
+| Tarayıcı testleri (üretim derlemesiyle) | `npx playwright test --trace off` | Geçti | 73 sn |
 
-Birim ve veritabanı testleri: 195/195. Tarayıcı testleri: 12/12.
+Birim ve veritabanı testleri: 197/197. Tarayıcı testleri: 13/13.
 
 Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayrı dosyadadır: [performans raporu](performans-raporu.md).
 
@@ -265,6 +265,7 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | materyal, soru ve değerlendirme materyali yalnızca eğitimin ekibi ekler, yalnızca etkinliktekiler açar | Geçti |
 | materyal, soru ve değerlendirme klasör dışına çıkan yol içeren arşiv reddedilir | Geçti |
 | materyal, soru ve değerlendirme program içeren arşiv reddedilir | Geçti |
+| materyal, soru ve değerlendirme açılınca sınırı aşan dosya içeren arşiv reddedilir | Geçti |
 | materyal, soru ve değerlendirme sembolik bağlantı içeren arşiv reddedilir | Geçti |
 | materyal, soru ve değerlendirme bozuk arşiv içeren arşiv reddedilir | Geçti |
 | materyal, soru ve değerlendirme temiz arşiv kabul edilir | Geçti |
@@ -329,6 +330,7 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | içerik ilkesi satır içi betiğe izin vermez, çerçeveyi oyun sunucusuyla sınırlar | Geçti |
 | istek sınırı adres ve tür başına sayar, dakika dolunca sıfırlanır | Geçti |
 | zararlı bulunan, taranamayan ve programı olmayan dosya reddedilir | Geçti |
+| beklenmeyen hata kaydına sorgu değeri ve ileti yazılmaz (24.14) | Geçti |
 
 ### tests/unit/teams.test.ts
 
@@ -364,45 +366,46 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 
 | Test | Sonuç | Süre |
 |---|---|---|
-| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | Geçti | 7.8 sn |
-| form alanı, kriter ve e-posta metni ekrandan değişir | Geçti | 3.2 sn |
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | Geçti | 7.2 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | Geçti | 1.9 sn |
 
 ### tests/e2e/archive-reports.spec.ts
 
 | Test | Sonuç | Süre |
 |---|---|---|
-| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | Geçti | 6.1 sn |
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | Geçti | 6.0 sn |
 
 ### tests/e2e/camp.spec.ts
 
 | Test | Sonuç | Süre |
 |---|---|---|
-| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | Geçti | 9.1 sn |
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | Geçti | 8.4 sn |
 
 ### tests/e2e/event-setup.spec.ts
 
 | Test | Sonuç | Süre |
 |---|---|---|
-| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | Geçti | 6.4 sn |
-| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | Geçti | 1.2 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | Geçti | 7.2 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | Geçti | 1.1 sn |
 
 ### tests/e2e/jam.spec.ts
 
 | Test | Sonuç | Süre |
 |---|---|---|
-| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | Geçti | 13.7 sn |
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | Geçti | 10.3 sn |
 
 ### tests/e2e/quality.spec.ts
 
 | Test | Sonuç | Süre |
 |---|---|---|
-| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | Geçti | 11.0 sn |
-| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | Geçti | 42.7 sn |
-| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | Geçti | 1.0 sn |
-| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | Geçti | 0.9 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | Geçti | 8.9 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | Geçti | 29.7 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | Geçti | 0.6 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | Geçti | 0.8 sn |
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | Geçti | 0.4 sn |
 
 ### tests/e2e/resources.spec.ts
 
 | Test | Sonuç | Süre |
 |---|---|---|
-| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | Geçti | 12.2 sn |
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | Geçti | 10.7 sn |

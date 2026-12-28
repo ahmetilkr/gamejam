@@ -161,3 +161,16 @@ test("sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2)", 
     await db.update(s.events).set({ description: event.description }).where(eq(s.events.id, event.id));
   }
 });
+
+test("başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez", async ({ page, baseURL }) => {
+  await signIn(page, "organizator");
+  const url = `/api/dosyalar?amac=sponsor_logo&etkinlik=${params.eventId}&ad=logo.png`;
+  const count = () => db.$count(s.files);
+  const before = await count();
+  const send = async (headers: Record<string, string>) => (await page.request.post(url, { headers, data: Buffer.from("x") })).status();
+  expect(await send({ origin: "https://kotu.example.test" })).toBe(403);
+  expect(await send({ origin: baseURL!, "sec-fetch-site": "cross-site" })).toBe(403);
+  expect(await send({})).toBe(403); // kaynağını belirtmeyen istek de reddedilir
+  expect(await send({ origin: baseURL! })).toBe(422); // aynı siteden gelen, yalnızca içeriği yüzünden reddedilir
+  expect(await count()).toBe(before);
+});

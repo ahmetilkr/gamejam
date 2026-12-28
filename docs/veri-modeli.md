@@ -207,9 +207,21 @@ Durum: **onaylandı** (ahmet, 28 Aralık 2026).
 
 ## 6. Uygularken eklenenler
 
-1. **Etkinlikler arası karışma engellendi.** Yalnızca `id` ile bağlanınca bir etkinliğin katılımcısı başka etkinliğin takımına yazılabiliyordu. Takım üyeliği, yoklama, oturum, yaratıcı girdi, oyun, puan, ödül, oy, albüm ve tahsis tablolarına `event_id` konup yabancı anahtar (`id`, `event_id`) çifti üzerinden kuruldu. Destek mesajı, eğitim sorusu, görev gibi alt tablolarda bu denetim iş mantığında yapılacak.
+1. **Etkinlikler arası karışma engellendi.** Yalnızca `id` ile bağlanınca bir etkinliğin katılımcısı başka etkinliğin takımına yazılabiliyordu. Takım üyeliği, yoklama, oturum, yaratıcı girdi, oyun, puan, ödül, oy, albüm ve tahsis tablolarına `event_id` konup yabancı anahtar (`id`, `event_id`) çifti üzerinden kuruldu. Destek mesajı, eğitim sorusu, görev gibi alt tablolarda bu denetim iş mantığında yapılır.
 2. **Geçerli karar ve yer tutan davet** açık alanlarla tutulur (`superseded_at`, `holds_seat`). Kontenjan ayarı sonradan değişse de doğru yer boşaltılır.
 3. **Geçmiş tabloları tetikleyiciyle korunur.** `earning_adjustments`, `attendance_changes` ve `audit_logs` satırları değiştirilemez, silinemez. Bu yüzden denetim kaydına kişisel veri yazılmamalıdır.
 4. **Varsayılanı olmayan ayarlar:** devam eşiği, geç kalma yüzdesi ve davet cevap süresi. PDF değer vermediği için etkinlik açılırken girilir.
 5. **Yabancı anahtarlarda otomatik silme yoktur.** Bağlı kaydı olan satır silinemez (temel karar 7).
-6. **Ağırlık toplamının 100 olması** tek satırda denetlenemez; seçim ve jüri modülleri yazılırken kayıt anında denetlenecek.
+6. **Ağırlık toplamının 100 olması** tek satırda denetlenemez; seçim ve jüri modülleri kayıt anında denetler.
+7. **Sonraki migrasyonlar.** Tabloların bütün sütunları için [ER diyagramı](er-diyagrami.md) günceldir.
+
+| Migrasyon | Ne ekledi |
+|---|---|
+| `0002` | Oturumda son kullanım zamanı, deneme türü |
+| `0003` | Dosya yükleme amacı, belirteç ve bağlama |
+| `0004` | Sonuçların duyurulma zamanı, aydınlatma onayı, e-posta kaydında etkinlik ve şablon |
+| `0005` | Geç kalma ve QR süresi ayarları, oturum iptali, tekrar etmeyen bildirim |
+| `0006`, `0007` | Jüri son tarihi, eşitlik kuralı, halk oyu aralığı, oyunun depo adresi; oy denemesi türü |
+| `0008` | Belgede saklanan PDF dosyası kaldırıldı; medya onayı ve duyuru e-postası ayarları |
+| `0009` | Belgenin metin kopyası ve konu anahtarı, destek modüllerinin kısıtları |
+| `0010` | Kişisel verinin saklama süresi (`event_settings.personal_data_retention_months`) |

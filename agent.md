@@ -59,12 +59,12 @@ Güvenlik (22–24), test (25) ve yapılandırma (20) sona bırakılmaz; her mod
 Roller:
 - [x] 01.1 Sistem yöneticisi
 - [x] 01.2 Organizatör
-- [ ] 01.3 Eğitmen
-- [ ] 01.4 Yardımcı eğitmen
-- [ ] 01.5 Jüri
-- [ ] 01.6 Katılımcı
-- [ ] 01.7 Başvuru sahibi
-- [ ] 01.8 Ziyaretçi
+- [x] 01.3 Eğitmen
+- [x] 01.4 Yardımcı eğitmen
+- [x] 01.5 Jüri
+- [x] 01.6 Katılımcı
+- [x] 01.7 Başvuru sahibi
+- [x] 01.8 Ziyaretçi
 
 Yetki ve hesap:
 - [x] 01.9 Aynı kişide birden fazla rol
@@ -73,7 +73,7 @@ Yetki ve hesap:
 - [x] 01.12 Profil düzenleme
 - [x] 01.13 Hesap etkinleştirme ve pasifleştirme
 - [x] 01.14 Şifre değiştirme
-- [ ] 01.15 Şifre sıfırlama
+- [x] 01.15 Şifre sıfırlama
 
 ## 02 Etkinlik ve görsel tema
 
@@ -415,28 +415,28 @@ Aşağıdakiler kaynak kodunda sabitlenmeyecek, yönetim panelinden ayarlanabile
 ## 21 Yazılım mimarisi ve veritabanı
 
 Mimari:
-- [ ] 21.1 Modüler mimari
-- [ ] 21.2 Arayüz, iş mantığı ve veri erişimi ayrımı
-- [ ] 21.3 Tekrar kullanılabilir bileşenler
-- [ ] 21.4 Tutarlı klasör ve API düzeni
+- [x] 21.1 Modüler mimari
+- [x] 21.2 Arayüz, iş mantığı ve veri erişimi ayrımı
+- [x] 21.3 Tekrar kullanılabilir bileşenler
+- [x] 21.4 Tutarlı klasör ve API düzeni
 - [x] 21.5 TypeScript ile tip güvenliği
-- [ ] 21.6 Merkezi hata yönetimi
-- [ ] 21.7 Geliştirme, test ve üretim ortamlarının ayrılması
+- [x] 21.6 Merkezi hata yönetimi
+- [x] 21.7 Geliştirme, test ve üretim ortamlarının ayrılması
 - [x] 21.8 Uzun işlemlerin istekleri engellememesi
 - [x] 21.9 Harici servis kesintilerinin yönetimi
-- [ ] 21.10 Mimari seçimlerin gerekçelendirilmesi
+- [x] 21.10 Mimari seçimlerin gerekçelendirilmesi
 
 Veritabanı:
 - [x] 21.11 İlişkisel veritabanı ve normalizasyon
-- [ ] 21.12 ER diyagramı
+- [x] 21.12 ER diyagramı
 - [x] 21.13 Anahtarlar, indeksler ve bütünlük kısıtları
 - [x] 21.14 Mükerrer kayıtların veritabanı seviyesinde engellenmesi
 - [x] 21.15 Kritik işlemlerde transaction
 - [x] 21.16 Kritik işlemlerde eş zamanlılık kontrolü
 - [x] 21.17 Migrasyon
-- [ ] 21.18 Örnek veri
-- [ ] 21.19 Yedekleme ve geri yükleme
-- [ ] 21.20 Geçmiş etkinliklerin veri bütünlüğü
+- [x] 21.18 Örnek veri
+- [x] 21.19 Yedekleme ve geri yükleme
+- [x] 21.20 Geçmiş etkinliklerin veri bütünlüğü
 
 ## 22 Kimlik doğrulama ve yetkilendirme
 
@@ -448,25 +448,25 @@ Veritabanı:
 - [x] 22.6 Rol bazlı sunucu tarafı yetkilendirme
 - [x] 22.7 Etkinlik bazlı sunucu tarafı yetkilendirme
 - [x] 22.8 Kaynak sahipliği bazlı sunucu tarafı yetkilendirme
-- [ ] 22.9 Yetkisiz API erişimlerinin engellenmesi
+- [x] 22.9 Yetkisiz API erişimlerinin engellenmesi
 - [x] 22.10 Başarısız girişlere hız sınırlaması
 
 ## 23 Web ve API güvenliği
 
-- [ ] 23.1 SQL injection koruması
-- [ ] 23.2 XSS koruması
+- [x] 23.1 SQL injection koruması
+- [x] 23.2 XSS koruması
 - [x] 23.3 Uygun CSRF koruması
-- [ ] 23.4 IDOR/BOLA koruması
-- [ ] 23.5 İstemci tarafı veri doğrulaması
-- [ ] 23.6 Sunucu tarafı veri doğrulaması
-- [ ] 23.7 API hız sınırlaması
+- [x] 23.4 IDOR/BOLA koruması
+- [x] 23.5 İstemci tarafı veri doğrulaması
+- [x] 23.6 Sunucu tarafı veri doğrulaması
+- [x] 23.7 API hız sınırlaması
 - [ ] 23.8 HTTPS
-- [ ] 23.9 Güvenlik başlıkları
-- [ ] 23.10 Gizli anahtarların istemciye veya GitHub'a aktarılmaması
-- [ ] 23.11 Ortam değişkenleri
-- [ ] 23.12 Bağımlılık kontrolleri
-- [ ] 23.13 Güvenli hata mesajları
-- [ ] 23.14 Kritik işlem denetim kayıtları
+- [x] 23.9 Güvenlik başlıkları
+- [x] 23.10 Gizli anahtarların istemciye veya GitHub'a aktarılmaması
+- [x] 23.11 Ortam değişkenleri
+- [x] 23.12 Bağımlılık kontrolleri
+- [x] 23.13 Güvenli hata mesajları
+- [x] 23.14 Kritik işlem denetim kayıtları
 
 ## 24 Dosya ve kişisel veri güvenliği
 
@@ -475,23 +475,23 @@ Dosyalar:
 - [x] 24.2 Dosya içeriği kontrolü
 - [x] 24.3 Dosya boyutu kontrolü
 - [x] 24.4 Güvenli dosya adları
-- [ ] 24.5 Zararlı dosya kontrolü
+- [x] 24.5 Zararlı dosya kontrolü
 - [x] 24.6 Depolama kotaları
 - [x] 24.7 Özel ve genel dosyaların ayrılması
 - [x] 24.8 Transkript ve benzeri özel dosyalara yetki kontrollü erişim
-- [ ] 24.9 Oyun dosyalarının ana sunucuda çalıştırılmaması
-- [ ] 24.10 HTML5 oyunlarının oturum ve verilerden izolasyonu
+- [x] 24.9 Oyun dosyalarının ana sunucuda çalıştırılmaması
+- [x] 24.10 HTML5 oyunlarının oturum ve verilerden izolasyonu
 
 Kişisel veri:
-- [ ] 24.11 Öğrenci numarası, iletişim, transkript ve ücret verilerinin korunması
-- [ ] 24.12 Medya görünürlük izinleri
-- [ ] 24.13 Veri saklama ve silme politikaları
-- [ ] 24.14 Loglarda gizli bilgi bulunmaması
-- [ ] 24.15 Geliştirme ve testlerde gerçek öğrenci verisi yerine sentetik veri kullanılması
+- [x] 24.11 Öğrenci numarası, iletişim, transkript ve ücret verilerinin korunması
+- [x] 24.12 Medya görünürlük izinleri
+- [x] 24.13 Veri saklama ve silme politikaları
+- [x] 24.14 Loglarda gizli bilgi bulunmaması
+- [x] 24.15 Geliştirme ve testlerde gerçek öğrenci verisi yerine sentetik veri kullanılması
 
 PDF'teki güvenlik referansları:
-- [ ] 24.16 OWASP ASVS incelendi (asvs.owasp.org)
-- [ ] 24.17 OWASP Cheat Sheet Series incelendi (cheatsheetseries.owasp.org)
+- [x] 24.16 OWASP ASVS incelendi (asvs.owasp.org)
+- [x] 24.17 OWASP Cheat Sheet Series incelendi (cheatsheetseries.owasp.org)
 
 ---
 
@@ -500,42 +500,42 @@ PDF'teki güvenlik referansları:
 ## 25 UI/UX, performans ve test
 
 Arayüz:
-- [ ] 25.1 Modern ve özgün tasarım
-- [ ] 25.2 Mobil uyumlu tasarım
-- [ ] 25.3 Rol bazlı paneller
-- [ ] 25.4 Tutarlı bileşenler
-- [ ] 25.5 Açık/koyu tema
-- [ ] 25.6 Anlaşılır navigasyon
-- [ ] 25.7 Form, hata, başarı, yükleniyor ve boş durumları
-- [ ] 25.8 Kritik işlem onayları
-- [ ] 25.9 Klavye ile kullanım
-- [ ] 25.10 Yeterli kontrast
-- [ ] 25.11 Erişilebilir formlar
+- [x] 25.1 Modern ve özgün tasarım
+- [x] 25.2 Mobil uyumlu tasarım
+- [x] 25.3 Rol bazlı paneller
+- [x] 25.4 Tutarlı bileşenler
+- [x] 25.5 Açık/koyu tema
+- [x] 25.6 Anlaşılır navigasyon
+- [x] 25.7 Form, hata, başarı, yükleniyor ve boş durumları
+- [x] 25.8 Kritik işlem onayları
+- [x] 25.9 Klavye ile kullanım
+- [x] 25.10 Yeterli kontrast
+- [x] 25.11 Erişilebilir formlar
 - [x] 25.12 Mobil başvuru deneyimi
-- [ ] 25.13 Mobil yoklama deneyimi
+- [x] 25.13 Mobil yoklama deneyimi
 
 Performans:
-- [ ] 25.14 Sayfalama
-- [ ] 25.15 Sunucu tarafı filtre ve sıralama
-- [ ] 25.16 Sorgu optimizasyonu
-- [ ] 25.17 Önbellek
-- [ ] 25.18 Görsel optimizasyonu
-- [ ] 25.19 Dinamik yükleme
-- [ ] 25.20 Yükleme ilerlemesi
-- [ ] 25.21 Eş zamanlı başvuru/teslim testi
-- [ ] 25.22 Ölçümlü performans testi
+- [x] 25.14 Sayfalama
+- [x] 25.15 Sunucu tarafı filtre ve sıralama
+- [x] 25.16 Sorgu optimizasyonu
+- [x] 25.17 Önbellek
+- [x] 25.18 Görsel optimizasyonu
+- [x] 25.19 Dinamik yükleme
+- [x] 25.20 Yükleme ilerlemesi
+- [x] 25.21 Eş zamanlı başvuru/teslim testi
+- [x] 25.22 Ölçümlü performans testi
 
 Testler:
-- [ ] 25.23 Birim testleri
-- [ ] 25.24 Entegrasyon testleri
-- [ ] 25.25 Uçtan uca testler
-- [ ] 25.26 Yetki testleri
-- [ ] 25.27 İş kuralı testleri
-- [ ] 25.28 Doğrulama testleri
-- [ ] 25.29 Eş zamanlılık testleri
-- [ ] 25.30 Dosya güvenliği testleri
-- [ ] 25.31 Hata senaryosu testleri
-- [ ] 25.32 Tekrarlanabilir test raporları
+- [x] 25.23 Birim testleri
+- [x] 25.24 Entegrasyon testleri
+- [x] 25.25 Uçtan uca testler
+- [x] 25.26 Yetki testleri
+- [x] 25.27 İş kuralı testleri
+- [x] 25.28 Doğrulama testleri
+- [x] 25.29 Eş zamanlılık testleri
+- [x] 25.30 Dosya güvenliği testleri
+- [x] 25.31 Hata senaryosu testleri
+- [x] 25.32 Tekrarlanabilir test raporları
 
 ## 26 Kritik kabul testleri
 
@@ -579,43 +579,43 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 
 Git:
 - [ ] 27.1 GitHub deposu
-- [ ] 27.2 Anlamlı commit geçmişi
-- [ ] 27.3 Branch/merge kullanımı
-- [ ] 27.4 `.gitignore`
-- [ ] 27.5 Sürüm notları
-- [ ] 27.6 Depo içinde gizli bilgi bulunmaması
+- [x] 27.2 Anlamlı commit geçmişi
+- [x] 27.3 Branch/merge kullanımı
+- [x] 27.4 `.gitignore`
+- [x] 27.5 Sürüm notları
+- [x] 27.6 Depo içinde gizli bilgi bulunmaması
 
 Belgeler:
-- [ ] 27.7 README
+- [x] 27.7 README
 - [ ] 27.8 Kurulum/deploy
-- [ ] 27.9 Teknoloji gerekçeleri
-- [ ] 27.10 Mimari diyagramı
-- [ ] 27.11 ER diyagramı (21.12 ile aynı çıktı)
-- [ ] 27.12 Yetki matrisi
-- [ ] 27.13 API belgesi
-- [ ] 27.14 Tehdit analizi
-- [ ] 27.15 Test raporu
-- [ ] 27.16 Yedekleme belgesi
-- [ ] 27.17 Bilinen sınırlılıklar
+- [x] 27.9 Teknoloji gerekçeleri
+- [x] 27.10 Mimari diyagramı
+- [x] 27.11 ER diyagramı (21.12 ile aynı çıktı)
+- [x] 27.12 Yetki matrisi
+- [x] 27.13 API belgesi
+- [x] 27.14 Tehdit analizi
+- [x] 27.15 Test raporu
+- [x] 27.16 Yedekleme belgesi
+- [x] 27.17 Bilinen sınırlılıklar
 
 Canlıya alma:
 - [ ] 27.18 İnternetten HTTPS ile erişilebilen uygulama
 - [ ] 27.19 Üretim veritabanı
 - [ ] 27.20 Ortam ayarları
 - [ ] 27.21 Demo rol hesapları
-- [ ] 27.22 Örnek veri, migrasyon ve test kodları
+- [x] 27.22 Örnek veri, migrasyon ve test kodları
 
 En az üç örnek etkinlik:
-- [ ] 27.23 Başvurusu açık etkinlik
-- [ ] 27.24 Eğitim veya yarışma aşamasında etkinlik
-- [ ] 27.25 Tamamlanmış ve arşivlenmiş etkinlik
+- [x] 27.23 Başvurusu açık etkinlik
+- [x] 27.24 Eğitim veya yarışma aşamasında etkinlik
+- [x] 27.25 Tamamlanmış ve arşivlenmiş etkinlik
 
 Teslim paketi:
 - [ ] 27.26 Canlı URL
 - [ ] 27.27 GitHub URL
-- [ ] 27.28 Teknik belgeler
-- [ ] 27.29 Test raporu
-- [ ] 27.30 Güvenlik raporu
+- [x] 27.28 Teknik belgeler
+- [x] 27.29 Test raporu
+- [x] 27.30 Güvenlik raporu
 
 ---
 

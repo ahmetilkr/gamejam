@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+import { logUnexpectedError } from "@/lib/log-error";
 import { createCommandScanner } from "@/modules/files/scanner";
 import { contentSecurityPolicy } from "@/server/content-security-policy";
 import { createRequestLimiter, kindOf } from "@/server/request-limit";
@@ -70,4 +71,14 @@ test("zararlı bulunan, taranamayan ve programı olmayan dosya reddedilir", asyn
   await expect(run(2)).rejects.toThrow(/zararlı içerik/);
   await expect(run(1)).rejects.toThrow(/taranamıyor/);
   await expect(createCommandScanner({ program: "olmayan-program", args: () => [], infectedCode: 2 })("x")).rejects.toThrow(/taranamıyor/);
+});
+
+test("beklenmeyen hata kaydına sorgu değeri ve ileti yazılmaz (24.14)", () => {
+  const written = vi.spyOn(console, "error").mockImplementation(() => {});
+  const cause = Object.assign(new Error("Key (email)=(ada@example.test) exists"), { code: "23505", constraint: "users_email", detail: "gizli-ozet" });
+  logUnexpectedError("deneme", new Error("insert into users values ('gizli-ozet')", { cause }));
+  const text = JSON.stringify(written.mock.calls);
+  written.mockRestore();
+  expect(text).toContain("23505");
+  expect(text).not.toMatch(/ada@example|gizli-ozet|insert into/);
 });

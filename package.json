@@ -1,6 +1,6 @@
 {
   "name": "gamejam",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "tsx scripts/dev.mts",
@@ -23,8 +23,8 @@
     "db:seed": "tsx --env-file=.env scripts/seed.mts"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "6.0.1",
     "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/literata": "6.0.2",
     "@fontsource-variable/nunito": "6.0.1",
     "@fontsource-variable/space-grotesk": "6.0.1",
     "@node-rs/argon2": "2.2.2",
