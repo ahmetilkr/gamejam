@@ -6,8 +6,11 @@ import { EventTheme } from "@/components/event-theme";
 import { PublicHeader } from "@/components/public-header";
 import { StoredImage } from "@/components/stored-image";
 import { formatDateTime, PHASE_LABELS } from "@/lib/labels";
+import { getDb } from "@/db/client";
+import { getArchive } from "@/modules/archive/archive";
 import { isPhaseOpen, nextMilestone, type EventPage } from "@/modules/events/public-page";
 import { HOME_SECTIONS, resolveLayout, type HomeSection } from "@/modules/events/theme-options";
+import { ArchivePage } from "./archive-page";
 import { loadPage } from "./load-page";
 
 export async function generateMetadata({ params }: PageProps<"/etkinlik/[slug]">): Promise<Metadata> {
@@ -73,6 +76,10 @@ function sectionContent(page: EventPage): Record<HomeSection, React.ReactNode> {
 export default async function PublicEventPage({ params }: PageProps<"/etkinlik/[slug]">) {
   const page = await loadPage((await params).slug);
   if (!page) notFound();
+  if (page.event.status === "archived") {
+    const archive = await getArchive(getDb(), page.event.id);
+    if (archive) return <ArchivePage archive={archive} slug={page.event.slug} />;
+  }
   const { event, theme, phases } = page;
   const layout = resolveLayout(theme?.homeLayout ?? {});
   const now = new Date();

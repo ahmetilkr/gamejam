@@ -8,6 +8,7 @@ import { slugify } from "@/lib/slug";
 import { writeAudit } from "../audit/audit-log";
 import { defaultFormFields } from "../applications/form-fields";
 import { authorize, type Actor } from "../auth/authorization";
+import { saveArchive } from "../archive/archive";
 import { scheduleCertificates } from "../certificates/certificates";
 import { scheduleSubmissionReminders } from "../jam/jam";
 import { lockEditableEvent } from "./event-guard";
@@ -150,6 +151,7 @@ export async function setEventStatus(db: Database, actor: Actor, eventId: string
       throw new AppError("CONFLICT", "Başvuru alınmış etkinlik taslağa döndürülemez.");
     }
     await tx.update(events).set({ status }).where(eq(events.id, eventId));
+    if (status === "archived") await saveArchive(tx, eventId);
     await writeAudit(tx, {
       actorId: actor.userId, eventId, action: "event.status_changed", targetTable: "events", targetId: eventId,
       changes: { from: event.status, to: status },

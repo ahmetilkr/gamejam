@@ -37,6 +37,7 @@ export function eventNavigation(actor: Actor, eventId: string): NavigationItem[]
     ["Kaynaklar", "butce", "Bütçe", manages],
     ["Kaynaklar", "envanter", "Ekipman ve alan", manages],
     ["Kaynaklar", "gorevler", "Görevler", manages],
+    ["Raporlar", "raporlar", "Raporlar", manages],
     ["Ekip", "ekip", "Ekip", can(actor, "event.team.view", scope)],
   ];
   return items.filter(([, , , visible]) => visible).map(([group, segment, label]) => ({ group, label, href: `/etkinlikler/${eventId}/${segment}` }));
