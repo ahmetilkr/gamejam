@@ -216,84 +216,84 @@ Kurallar ve süreç:
 
 ## 09 Yaratıcı girdiler
 
-- [ ] 09.1 Katılımcıdan iki kavram alınması
-- [ ] 09.2 Katılımcıdan iki renk alınması (renk seçici ile)
-- [ ] 09.3 Katılımcıdan bir cümle alınması
-- [ ] 09.4 Girdi sayısı ve türlerinin yapılandırılabilmesi
-- [ ] 09.5 Son tarihe kadar düzenleme
-- [ ] 09.6 Eksik girdi takibi
-- [ ] 09.7 Takım oluşturulana kadar diğer katılımcılardan gizleme
-- [ ] 09.8 Takım oluştuktan sonra yalnızca ilgili takım içinde gösterme
+- [x] 09.1 Katılımcıdan iki kavram alınması
+- [x] 09.2 Katılımcıdan iki renk alınması (renk seçici ile)
+- [x] 09.3 Katılımcıdan bir cümle alınması
+- [x] 09.4 Girdi sayısı ve türlerinin yapılandırılabilmesi
+- [x] 09.5 Son tarihe kadar düzenleme
+- [x] 09.6 Eksik girdi takibi
+- [x] 09.7 Takım oluşturulana kadar diğer katılımcılardan gizleme
+- [x] 09.8 Takım oluştuktan sonra yalnızca ilgili takım içinde gösterme
 
 ## 10 Takım oluşturma
 
-- [ ] 10.1 Takım sayısının yapılandırılması
-- [ ] 10.2 Takım büyüklüğünün yapılandırılması
-- [ ] 10.3 Programcı/tasarımcı dağılımının yapılandırılması
-- [ ] 10.4 PDF'teki örneğin çalışması: 16 programcı + 8 tasarımcı, 8 takım, her takımda 2 programcı ve 1 tasarımcı
-- [ ] 10.5 Kurallara uygun, dengeli ve rastgele atama
-- [ ] 10.6 Sonuç ön izlemesi
-- [ ] 10.7 Yeniden oluşturma
-- [ ] 10.8 Gerekçeli manuel değişiklik
-- [ ] 10.9 Oluşturma geçmişi
-- [ ] 10.10 Katılımcı ayrıldığında takımın yeniden düzenlenebilmesi
-- [ ] 10.11 Takım adı ve logosu
-- [ ] 10.12 Takım profili ve üye listesi
-- [ ] 10.13 Takıma özel çalışma alanı
+- [x] 10.1 Takım sayısının yapılandırılması
+- [x] 10.2 Takım büyüklüğünün yapılandırılması
+- [x] 10.3 Programcı/tasarımcı dağılımının yapılandırılması
+- [x] 10.4 PDF'teki örneğin çalışması: 16 programcı + 8 tasarımcı, 8 takım, her takımda 2 programcı ve 1 tasarımcı
+- [x] 10.5 Kurallara uygun, dengeli ve rastgele atama
+- [x] 10.6 Sonuç ön izlemesi
+- [x] 10.7 Yeniden oluşturma
+- [x] 10.8 Gerekçeli manuel değişiklik
+- [x] 10.9 Oluşturma geçmişi
+- [x] 10.10 Katılımcı ayrıldığında takımın yeniden düzenlenebilmesi
+- [x] 10.11 Takım adı ve logosu
+- [x] 10.12 Takım profili ve üye listesi
+- [x] 10.13 Takıma özel çalışma alanı
 
 ## 11 Game Jam süreci
 
-- [ ] 11.1 Yarışma temasının belirlenen tarihte otomatik açıklanması
-- [ ] 11.2 Açıklanmadan önce temaya yetkisiz erişimin engellenmesi
-- [ ] 11.3 Yarışma kuralları
-- [ ] 11.4 Geri sayım
-- [ ] 11.5 Süre uzatma
-- [ ] 11.6 Takım görevleri ve görev paylaşımı
-- [ ] 11.7 Devlog
-- [ ] 11.8 GitHub depo bağlantısı
-- [ ] 11.9 Eğitmen/yardımcı eğitmenden destek talebi oluşturma
-- [ ] 11.10 Destek taleplerinin takibi
-- [ ] 11.11 Organizatörün geliştirme durumlarını izlemesi
-- [ ] 11.12 Organizatörün teslim durumlarını izlemesi
+- [x] 11.1 Yarışma temasının belirlenen tarihte otomatik açıklanması
+- [x] 11.2 Açıklanmadan önce temaya yetkisiz erişimin engellenmesi
+- [x] 11.3 Yarışma kuralları
+- [x] 11.4 Geri sayım
+- [x] 11.5 Süre uzatma
+- [x] 11.6 Takım görevleri ve görev paylaşımı
+- [x] 11.7 Devlog
+- [x] 11.8 GitHub depo bağlantısı
+- [x] 11.9 Eğitmen/yardımcı eğitmenden destek talebi oluşturma
+- [x] 11.10 Destek taleplerinin takibi
+- [x] 11.11 Organizatörün geliştirme durumlarını izlemesi
+- [x] 11.12 Organizatörün teslim durumlarını izlemesi
 
 ## 12 Oyun teslim ve yayınlama
 
 Oyun kaydı alanları:
-- [ ] 12.1 Ad, açıklama ve tür
-- [ ] 12.2 Motor ve teknolojiler
-- [ ] 12.3 Kapak ve ekran görüntüleri
-- [ ] 12.4 Tanıtım videosu
-- [ ] 12.5 Kaynak kodu/GitHub
-- [ ] 12.6 Oyun dosyası veya indirme bağlantısı
-- [ ] 12.7 Oynanış talimatları
-- [ ] 12.8 Üyeler ve görevleri
+- [x] 12.1 Ad, açıklama ve tür
+- [x] 12.2 Motor ve teknolojiler
+- [x] 12.3 Kapak ve ekran görüntüleri
+- [x] 12.4 Tanıtım videosu
+- [x] 12.5 Kaynak kodu/GitHub
+- [x] 12.6 Oyun dosyası veya indirme bağlantısı
+- [x] 12.7 Oynanış talimatları
+- [x] 12.8 Üyeler ve görevleri
 
 Teslim ve yayın:
-- [ ] 12.9 Sürümlü teslimler
-- [ ] 12.10 Teslim zamanı ve sürüm geçmişi
-- [ ] 12.11 Son tarih kontrolü
-- [ ] 12.12 Jüriye sunulacak sürümün kesinleştirilmesi
-- [ ] 12.13 Son tarih sonrası yetkisiz değişikliklerin engellenmesi
-- [ ] 12.14 Organizatör onayı ile yayınlama
-- [ ] 12.15 Kalıcı oyun sayfası
-- [ ] 12.16 Uygun HTML5 oyunlarının güvenli, izole ortamda tarayıcıdan oynanması
+- [x] 12.9 Sürümlü teslimler
+- [x] 12.10 Teslim zamanı ve sürüm geçmişi
+- [x] 12.11 Son tarih kontrolü
+- [x] 12.12 Jüriye sunulacak sürümün kesinleştirilmesi
+- [x] 12.13 Son tarih sonrası yetkisiz değişikliklerin engellenmesi
+- [x] 12.14 Organizatör onayı ile yayınlama
+- [x] 12.15 Kalıcı oyun sayfası
+- [x] 12.16 Uygun HTML5 oyunlarının güvenli, izole ortamda tarayıcıdan oynanması
 
 ## 13 Jüri değerlendirmesi
 
-- [ ] 13.1 Etkinlik bazlı jüri atama
-- [ ] 13.2 Dinamik kriterler
-- [ ] 13.3 Puan aralıkları ve ağırlıklar
-- [ ] 13.4 Bağımsız değerlendirme
-- [ ] 13.5 Taslak değerlendirme
-- [ ] 13.6 Yazılı geri bildirim
-- [ ] 13.7 Eksik değerlendirme takibi
-- [ ] 13.8 Onaylanan değerlendirmelerin korunması
-- [ ] 13.9 Nihai puan hesaplama
-- [ ] 13.10 Eşitlik kuralları
-- [ ] 13.11 Çoklu ödül kategorileri
-- [ ] 13.12 Sonuçların planlanan zamanda açıklanması
-- [ ] 13.13 Halkın favorisi oylaması
-- [ ] 13.14 Mükerrer ve kötüye kullanım amaçlı oyların engellenmesi
+- [x] 13.1 Etkinlik bazlı jüri atama
+- [x] 13.2 Dinamik kriterler
+- [x] 13.3 Puan aralıkları ve ağırlıklar
+- [x] 13.4 Bağımsız değerlendirme
+- [x] 13.5 Taslak değerlendirme
+- [x] 13.6 Yazılı geri bildirim
+- [x] 13.7 Eksik değerlendirme takibi
+- [x] 13.8 Onaylanan değerlendirmelerin korunması
+- [x] 13.9 Nihai puan hesaplama
+- [x] 13.10 Eşitlik kuralları
+- [x] 13.11 Çoklu ödül kategorileri
+- [x] 13.12 Sonuçların planlanan zamanda açıklanması
+- [x] 13.13 Halkın favorisi oylaması
+- [x] 13.14 Mükerrer ve kötüye kullanım amaçlı oyların engellenmesi
 
 ## 14 Duyuru ve bildirim
 
@@ -309,8 +309,8 @@ Hatırlatmalar:
 - [x] 14.8 Başvuru
 - [x] 14.9 Kabul onayı
 - [x] 14.10 Eğitim
-- [ ] 14.11 Oyun teslimi
-- [ ] 14.12 Jüri değerlendirmesi
+- [x] 14.11 Oyun teslimi
+- [x] 14.12 Jüri değerlendirmesi
 
 ## 15 Medya ve sosyal paylaşım
 
@@ -401,9 +401,9 @@ Aşağıdakiler kaynak kodunda sabitlenmeyecek, yönetim panelinden ayarlanabile
 - [x] 20.3 Başvuru alanları
 - [x] 20.4 Takım kuralları
 - [x] 20.5 Devam eşiği
-- [ ] 20.6 Yaratıcı girdi türleri
-- [ ] 20.7 Ücretler
-- [ ] 20.8 Jüri kriterleri
+- [x] 20.6 Yaratıcı girdi türleri
+- [x] 20.7 Ücretler
+- [x] 20.8 Jüri kriterleri
 - [ ] 20.9 Sertifika koşulları
 - [x] 20.10 Tarihler
 - [x] 20.11 Görsel temalar
@@ -555,14 +555,14 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 - [x] 26.09 Mükerrer yoklama reddedilir
 
 10–13
-- [ ] 26.10 Yetersiz tasarımcıda tutarsız takım üretilmez
-- [ ] 26.11 Yarışma teması erken okunamaz
-- [ ] 26.12 Ayrılan üyenin yetkileri güncellenir
-- [ ] 26.13 Süre sonrası teslim engellenir
+- [x] 26.10 Yetersiz tasarımcıda tutarsız takım üretilmez
+- [x] 26.11 Yarışma teması erken okunamaz
+- [x] 26.12 Ayrılan üyenin yetkileri güncellenir
+- [x] 26.13 Süre sonrası teslim engellenir
 
 14–18
-- [ ] 26.14 Başka jürinin puanı değiştirilemez
-- [ ] 26.15 Hatalı ağırlıklar reddedilir
+- [x] 26.14 Başka jürinin puanı değiştirilemez
+- [x] 26.15 Hatalı ağırlıklar reddedilir
 - [x] 26.16 Onaylı hakediş korunur
 - [x] 26.17 Süre düzeltmesi denetlenir
 - [x] 26.18 Başka kişinin ücreti okunamaz
@@ -572,8 +572,8 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 - [x] 26.20 Yeni görsel tema eskiyi etkilemez
 - [x] 26.21 GitHub kesintisinde sistem çalışır
 - [ ] 26.22 İptal belge geçersizdir
-- [ ] 26.23 HTML5 oyun izoledir
-- [ ] 26.24 Eş zamanlı oylar tutarlı kalır
+- [x] 26.23 HTML5 oyun izoledir
+- [x] 26.24 Eş zamanlı oylar tutarlı kalır
 
 ## 27 Git, dokümantasyon ve canlıya alma
 

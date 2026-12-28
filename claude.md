@@ -62,11 +62,11 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Eğitim kampı | 06 | `src/modules/trainings/` (`program` eğitim ve oturum, `content` materyal/soru/değerlendirme, `training-access` yetki); ekranlar `program`, `egitimler`; test `tests/db/trainings.test.ts`, `tests/e2e/camp.spec.ts` |
 | Eğitmen ücretleri ve hakediş | 07 | `src/modules/payroll/` (`payroll` tarife, onay, ödeme, düzeltme; `earning-amount` tutar hesabı); ekran `hakedis`; test `tests/db/payroll.test.ts` |
 | Yoklama ve devam | 08 | `src/modules/attendance/attendance.ts`; ekranlar `oturumlar/[sessionId]`, `devam`, `src/app/(uygulama)/yoklama/`; test `tests/db/attendance.test.ts` |
-| Yaratıcı girdiler | 09 | - |
-| Takım oluşturma | 10 | - |
-| Game Jam süreci | 11 | - |
-| Oyun teslim ve yayınlama | 12 | - |
-| Jüri değerlendirmesi | 13 | `src/modules/voting/voter-identity.ts` (yalnızca oy veren kimliği) |
+| Yaratıcı girdiler | 09 | `src/modules/teams/creative-inputs.ts`; ekran `girdiler`; test `tests/db/teams.test.ts` |
+| Takım oluşturma | 10 | `src/modules/teams/` (`generator` saf üretim algoritması, `generation` ön izleme/uygulama/taşıma, `workspace` çalışma alanı, `team-access` üyelik), `src/modules/participants/withdraw.ts` ayrılma; ekran `takimlar`; test `tests/unit/teams.test.ts`, `tests/db/teams.test.ts` |
+| Game Jam süreci | 11 | `src/modules/jam/` (`jam` tema/uzatma/izleme, `deadline` teslim zamanı, `support` destek); ekranlar `yarisma`, `destek`; test `tests/db/games.test.ts` |
+| Oyun teslim ve yayınlama | 12 | `src/modules/games/` (`games` teslim ve yayın, `html5` imzalı adres ve arşivden okuma, `game-server` ayrı kökendeki sunucu), `scripts/games-server.mts`; ekranlar `takimlar/[teamId]/oyun`, `src/app/oyun/`, `src/app/etkinlik/[slug]/oyunlar`; test `tests/e2e/jam.spec.ts` |
+| Jüri değerlendirmesi | 13 | `src/modules/jury/` (`jury-criteria`, `evaluations`, `results`), `src/modules/voting/`, `src/modules/users/registration.ts` izleyici hesabı; ekranlar `juri`, `degerlendirme`, `src/app/etkinlik/[slug]/sonuclar`, `src/app/(hesap)/kayit`; test `tests/db/jury.test.ts`, `tests/unit/ranking.test.ts` |
 | Duyuru, bildirim ve e-posta | 14 | `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP), `src/modules/jobs/`, `src/modules/notifications/notify.ts` uygulama içi bildirim, `src/app/(uygulama)/bildirimler/`, `scripts/worker.mts` |
 | Medya ve sosyal paylaşım | 15 | - |
 | Sertifika ve belgeler | 16 | - |
@@ -88,7 +88,8 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | İş | Komut |
 |---|---|
 | Paketleri kur | `npm install` |
-| Geliştirme sunucusu ve arka plan süreci (http://localhost:3000) | `npm run dev` |
+| Geliştirme sunucusu (http://localhost:3000), arka plan süreci ve oyun sunucusu (http://127.0.0.1:3001) | `npm run dev` |
+| Yalnızca HTML5 oyun sunucusu | `npm run games` |
 | Yalnızca arka plan süreci (e-posta kuyruğu, zamanlanmış işler) | `npm run worker` |
 | Tip kontrolü | `npm run typecheck` |
 | Lint | `npm run lint` |
@@ -147,4 +148,12 @@ Servis Windows açılınca kendiliğinden başlar.
 | Hakediş onaydaki tarifeyi kopyalar, düzeltme ayrı satır olur | 07.12, 07.13 |
 | Yoklama QR kodu 90 saniye geçerli, ekranda kendiliğinden yenilenir | Fotoğrafı başkasına gönderilse de işe yaramaz; süre ayarlardan değişir |
 | Aynı saatte aynı yere veya aynı eğitmene ikinci oturum verilmez | Program çakışmasın |
+| HTML5 oyun ayrı sunucuda (127.0.0.1:3001), imzalı ve 6 saat geçerli adresten, `allow-same-origin` olmadan çalışır | Oyun kodu oturuma ve siteye erişemez. Bedeli: oyun `localStorage` kullanamaz, ilerleme kaydedemez |
+| Oyun arşivi diske açılmaz, içinden okunur | Dosya yolu saldırısı ("zip slip") olmaz |
+| Son gönderilen sürüm kendiliğinden jüri sürümü olur | Takım seçmeyi unutsa da teslimi geçerli kalır |
+| Oyun, teslim süresi bitmeden yayınlanamaz | Diğer takımlar erken görmesin |
+| Takım üretimi tohumlu rastgele; artan kişiler en küçük takımlara gider | Aynı tohum aynı sonucu verir, takım boyları en çok bir kişi farklı olur |
+| Jüri yanlış gönderirse organizatör yalnızca yeniden açar, puanı değiştiremez | 13.8 |
+| Oy değiştirilemez, kişi kendi takımına oy veremez; izleyici `/kayit` sayfasından hesap açar | 13.14 |
+| Arama ve ad karşılaştırmasında `tr-x-icu` harf sırası | PostgreSQL'in varsayılanı I/ı harflerini eşleştirmiyor |
 | Next.js `cacheComponents` kapalı | Açıkken yetkisiz sayfalar 404 yerine 200 dönüyor |
