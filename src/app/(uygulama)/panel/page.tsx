@@ -6,6 +6,7 @@ import { EVENT_STATUS_LABELS, ROLE_LABELS } from "@/lib/labels";
 import { can } from "@/modules/auth/authorization";
 import { listAccessibleEvents } from "@/modules/events/team-roles";
 import { requireActor } from "@/server/request";
+import { InvitationList } from "./invitation-list";
 
 export const metadata: Metadata = { title: "Etkinliklerim" };
 
@@ -17,6 +18,7 @@ export default async function DashboardPage() {
       <PageHeader title={`Merhaba, ${actor.fullName}`}>
         {can(actor, "events.viewAll") ? "Sistem yöneticisi olarak bütün etkinlikleri görüyorsun." : "Rolünün olduğu etkinlikler."}
       </PageHeader>
+      <InvitationList actor={actor} />
       {can(actor, "events.create") && <Link href="/yonetim/etkinlik-ekle" className="button button-primary mb-6">Etkinlik ekle</Link>}
       {events.length === 0 ? (
         <p className="panel">Henüz bir etkinlikte rolün yok. Bir organizatör sana rol verince etkinlik burada görünür.</p>

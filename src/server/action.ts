@@ -2,7 +2,7 @@ import "server-only";
 import { redirect, unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import type { ActionState } from "@/lib/action-state";
-import { AppError } from "@/lib/errors";
+import { AppError, FieldErrors } from "@/lib/errors";
 import { logUnexpectedError } from "@/lib/log-error";
 import type { Actor } from "@/modules/auth/authorization";
 import { assertSameOrigin, getActor } from "./request";
@@ -38,6 +38,7 @@ function createAction<S extends z.ZodType, C>(
       return { status: "success", message: message ?? undefined };
     } catch (error) {
       unstable_rethrow(error); // redirect ve notFound hata değildir
+      if (error instanceof FieldErrors) return { status: "error", message: "İşaretli alanları düzelt.", fieldErrors: error.fields, values };
       if (error instanceof AppError) return { status: "error", message: error.message, values };
       logUnexpectedError("server action", error);
       return { status: "error", message: "Beklenmeyen bir hata oluştu. Biraz sonra tekrar dene.", values };

@@ -111,63 +111,63 @@ Etkinlik sayfası:
 ## 03 Başvuru formu ve doğrulama
 
 Zorunlu alanlar:
-- [ ] 03.1 Ad-soyad
-- [ ] 03.2 Öğrenci numarası
-- [ ] 03.3 Telefon
-- [ ] 03.4 E-posta
-- [ ] 03.5 Fakülte/yüksekokul
-- [ ] 03.6 Bölüm
-- [ ] 03.7 Sınıf
-- [ ] 03.8 Genel not ortalaması
-- [ ] 03.9 Kategori (programcı/tasarımcı)
-- [ ] 03.10 Transkript yükleme (en fazla 10 MB)
+- [x] 03.1 Ad-soyad
+- [x] 03.2 Öğrenci numarası
+- [x] 03.3 Telefon
+- [x] 03.4 E-posta
+- [x] 03.5 Fakülte/yüksekokul
+- [x] 03.6 Bölüm
+- [x] 03.7 Sınıf
+- [x] 03.8 Genel not ortalaması
+- [x] 03.9 Kategori (programcı/tasarımcı)
+- [x] 03.10 Transkript yükleme (en fazla 10 MB)
 
 İsteğe bağlı alanlar:
-- [ ] 03.11 GitHub
-- [ ] 03.12 Portfolyo
-- [ ] 03.13 Önceki oyun geliştirme deneyimi
-- [ ] 03.14 Bilinen teknoloji ve araçlar
-- [ ] 03.15 Katılım motivasyonu
+- [x] 03.11 GitHub
+- [x] 03.12 Portfolyo
+- [x] 03.13 Önceki oyun geliştirme deneyimi
+- [x] 03.14 Bilinen teknoloji ve araçlar
+- [x] 03.15 Katılım motivasyonu
 
 Kurallar ve süreç:
-- [ ] 03.16 Yalnızca BAÜN öğrencilerinin başvurabilmesi
-- [ ] 03.17 Üniversite e-postasının doğrulanması
-- [ ] 03.18 Öğrenci durumunun doğrulanması. **Dikkat:** OBS entegrasyonu varmış gibi varsayılmayacak
-- [ ] 03.19 Fakülte ve bölüm listeleri
-- [ ] 03.20 Dinamik alan ve zorunluluk ayarları
-- [ ] 03.21 Mükerrer başvurunun engellenmesi
-- [ ] 03.22 Başvuru süresi içinde güncelleme
-- [ ] 03.23 Başvuru sahibinin sonucunu takip edebilmesi
-- [ ] 03.24 Başvuru e-postası
+- [x] 03.16 Yalnızca BAÜN öğrencilerinin başvurabilmesi
+- [x] 03.17 Üniversite e-postasının doğrulanması
+- [x] 03.18 Öğrenci durumunun doğrulanması. **Dikkat:** OBS entegrasyonu varmış gibi varsayılmayacak
+- [x] 03.19 Fakülte ve bölüm listeleri
+- [x] 03.20 Dinamik alan ve zorunluluk ayarları
+- [x] 03.21 Mükerrer başvurunun engellenmesi
+- [x] 03.22 Başvuru süresi içinde güncelleme
+- [x] 03.23 Başvuru sahibinin sonucunu takip edebilmesi
+- [x] 03.24 Başvuru e-postası
 
 ## 04 Aday değerlendirme ve seçim
 
-- [ ] 04.1 Adayları filtreleme
-- [ ] 04.2 Transkript inceleme
-- [ ] 04.3 GitHub API ile değerlendirme
-- [ ] 04.4 Portfolyo değerlendirmesi
-- [ ] 04.5 Organizatörlerin birbirinden bağımsız puanları
-- [ ] 04.6 Organizatörlerin özel notları
-- [ ] 04.7 Dinamik kriterler ve ağırlıklar
-- [ ] 04.8 2. ve 3. sınıflara öncelik
-- [ ] 04.9 Önceki yıllarda reddedilenlerin tespiti
-- [ ] 04.10 Önceki yıllarda reddedilenlere öncelik
-- [ ] 04.11 Puan sıralaması
-- [ ] 04.12 Asil ve yedek listeler
-- [ ] 04.13 Gerekçeli manuel seçim
-- [ ] 04.14 Dışa aktarma
+- [x] 04.1 Adayları filtreleme
+- [x] 04.2 Transkript inceleme
+- [x] 04.3 GitHub API ile değerlendirme
+- [x] 04.4 Portfolyo değerlendirmesi
+- [x] 04.5 Organizatörlerin birbirinden bağımsız puanları
+- [x] 04.6 Organizatörlerin özel notları
+- [x] 04.7 Dinamik kriterler ve ağırlıklar
+- [x] 04.8 2. ve 3. sınıflara öncelik
+- [x] 04.9 Önceki yıllarda reddedilenlerin tespiti
+- [x] 04.10 Önceki yıllarda reddedilenlere öncelik
+- [x] 04.11 Puan sıralaması
+- [x] 04.12 Asil ve yedek listeler
+- [x] 04.13 Gerekçeli manuel seçim
+- [x] 04.14 Dışa aktarma
 
 ## 05 Kabul ve katılım onayı
 
-- [ ] 05.1 Kabul edilen öğrenciye otomatik hesap açılması
-- [ ] 05.2 Kabul e-postası
-- [ ] 05.3 İlk giriş yöntemi, ikisinden biri: tek kullanımlık geçici şifre (ilk girişte zorunlu değişiklik) **veya** süreli aktivasyon bağlantısı
-- [ ] 05.4 Öğrencinin katılımı onaylaması veya reddetmesi
-- [ ] 05.5 Onay son tarihi
-- [ ] 05.6 Süresi dolan davetlerin işlenmesi
-- [ ] 05.7 Boş kontenjan için yedek aday daveti
-- [ ] 05.8 E-posta gönderim durumunun takibi
-- [ ] 05.9 Başarısız gönderimlerin yeniden denenmesi
+- [x] 05.1 Kabul edilen öğrenciye otomatik hesap açılması
+- [x] 05.2 Kabul e-postası
+- [x] 05.3 İlk giriş yöntemi, ikisinden biri: tek kullanımlık geçici şifre (ilk girişte zorunlu değişiklik) **veya** süreli aktivasyon bağlantısı
+- [x] 05.4 Öğrencinin katılımı onaylaması veya reddetmesi
+- [x] 05.5 Onay son tarihi
+- [x] 05.6 Süresi dolan davetlerin işlenmesi
+- [x] 05.7 Boş kontenjan için yedek aday daveti
+- [x] 05.8 E-posta gönderim durumunun takibi
+- [x] 05.9 Başarısız gönderimlerin yeniden denenmesi
 
 ## 06 Eğitim kampı yönetimi
 
@@ -301,13 +301,13 @@ Teslim ve yayın:
 - [ ] 14.2 Rol bazlı duyurular
 - [ ] 14.3 Planlanmış yayın
 - [ ] 14.4 Uygulama içi bildirimler
-- [ ] 14.5 E-posta bildirimleri
+- [x] 14.5 E-posta bildirimleri
 - [ ] 14.6 Okunma durumu
-- [ ] 14.7 Yönetilebilir e-posta şablonları
+- [x] 14.7 Yönetilebilir e-posta şablonları
 
 Hatırlatmalar:
-- [ ] 14.8 Başvuru
-- [ ] 14.9 Kabul onayı
+- [x] 14.8 Başvuru
+- [x] 14.9 Kabul onayı
 - [ ] 14.10 Eğitim
 - [ ] 14.11 Oyun teslimi
 - [ ] 14.12 Jüri değerlendirmesi
@@ -398,7 +398,7 @@ Sunum ve çıktı:
 Aşağıdakiler kaynak kodunda sabitlenmeyecek, yönetim panelinden ayarlanabilecek:
 - [x] 20.1 Kontenjanlar
 - [x] 20.2 Öncelikler
-- [ ] 20.3 Başvuru alanları
+- [x] 20.3 Başvuru alanları
 - [x] 20.4 Takım kuralları
 - [x] 20.5 Devam eşiği
 - [ ] 20.6 Yaratıcı girdi türleri
@@ -422,8 +422,8 @@ Mimari:
 - [x] 21.5 TypeScript ile tip güvenliği
 - [ ] 21.6 Merkezi hata yönetimi
 - [ ] 21.7 Geliştirme, test ve üretim ortamlarının ayrılması
-- [ ] 21.8 Uzun işlemlerin istekleri engellememesi
-- [ ] 21.9 Harici servis kesintilerinin yönetimi
+- [x] 21.8 Uzun işlemlerin istekleri engellememesi
+- [x] 21.9 Harici servis kesintilerinin yönetimi
 - [ ] 21.10 Mimari seçimlerin gerekçelendirilmesi
 
 Veritabanı:
@@ -431,8 +431,8 @@ Veritabanı:
 - [ ] 21.12 ER diyagramı
 - [x] 21.13 Anahtarlar, indeksler ve bütünlük kısıtları
 - [x] 21.14 Mükerrer kayıtların veritabanı seviyesinde engellenmesi
-- [ ] 21.15 Kritik işlemlerde transaction
-- [ ] 21.16 Kritik işlemlerde eş zamanlılık kontrolü
+- [x] 21.15 Kritik işlemlerde transaction
+- [x] 21.16 Kritik işlemlerde eş zamanlılık kontrolü
 - [x] 21.17 Migrasyon
 - [ ] 21.18 Örnek veri
 - [ ] 21.19 Yedekleme ve geri yükleme
@@ -447,7 +447,7 @@ Veritabanı:
 - [x] 22.5 Süreli, tek kullanımlık sıfırlama/aktivasyon
 - [x] 22.6 Rol bazlı sunucu tarafı yetkilendirme
 - [x] 22.7 Etkinlik bazlı sunucu tarafı yetkilendirme
-- [ ] 22.8 Kaynak sahipliği bazlı sunucu tarafı yetkilendirme
+- [x] 22.8 Kaynak sahipliği bazlı sunucu tarafı yetkilendirme
 - [ ] 22.9 Yetkisiz API erişimlerinin engellenmesi
 - [x] 22.10 Başarısız girişlere hız sınırlaması
 
@@ -478,7 +478,7 @@ Dosyalar:
 - [ ] 24.5 Zararlı dosya kontrolü
 - [x] 24.6 Depolama kotaları
 - [x] 24.7 Özel ve genel dosyaların ayrılması
-- [ ] 24.8 Transkript ve benzeri özel dosyalara yetki kontrollü erişim
+- [x] 24.8 Transkript ve benzeri özel dosyalara yetki kontrollü erişim
 - [ ] 24.9 Oyun dosyalarının ana sunucuda çalıştırılmaması
 - [ ] 24.10 HTML5 oyunlarının oturum ve verilerden izolasyonu
 
@@ -511,7 +511,7 @@ Arayüz:
 - [ ] 25.9 Klavye ile kullanım
 - [ ] 25.10 Yeterli kontrast
 - [ ] 25.11 Erişilebilir formlar
-- [ ] 25.12 Mobil başvuru deneyimi
+- [x] 25.12 Mobil başvuru deneyimi
 - [ ] 25.13 Mobil yoklama deneyimi
 
 Performans:
@@ -542,14 +542,14 @@ Testler:
 PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasına göre eşleştirildi.
 
 01–04
-- [ ] 26.01 Mükerrer başvuru engellenir
-- [ ] 26.02 Son kontenjan için iki eş zamanlı kabul kotayı aşmaz
-- [ ] 26.03 Önceki ret tanınır
-- [ ] 26.04 E-posta hatasında kabul kaydı korunur ve tekrar gönderilir
+- [x] 26.01 Mükerrer başvuru engellenir
+- [x] 26.02 Son kontenjan için iki eş zamanlı kabul kotayı aşmaz
+- [x] 26.03 Önceki ret tanınır
+- [x] 26.04 E-posta hatasında kabul kaydı korunur ve tekrar gönderilir
 
 05–09
 - [x] 26.05 Geçici kimlik bilgisi yeniden kullanılamaz
-- [ ] 26.06 Başkasının transkriptine erişim engellenir
+- [x] 26.06 Başkasının transkriptine erişim engellenir
 - [x] 26.07 Yetkisiz etkinliğe erişim engellenir
 - [ ] 26.08 Süresi dolmuş QR reddedilir
 - [ ] 26.09 Mükerrer yoklama reddedilir
@@ -568,9 +568,9 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 - [ ] 26.18 Başka kişinin ücreti okunamaz
 
 19–24
-- [ ] 26.19 Zararlı/izinsiz dosya reddedilir
+- [x] 26.19 Zararlı/izinsiz dosya reddedilir
 - [x] 26.20 Yeni görsel tema eskiyi etkilemez
-- [ ] 26.21 GitHub kesintisinde sistem çalışır
+- [x] 26.21 GitHub kesintisinde sistem çalışır
 - [ ] 26.22 İptal belge geçersizdir
 - [ ] 26.23 HTML5 oyun izoledir
 - [ ] 26.24 Eş zamanlı oylar tutarlı kalır

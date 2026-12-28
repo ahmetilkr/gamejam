@@ -1,11 +1,13 @@
 "use client";
 
-import { createContext, Fragment, use, useActionState, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { createContext, Fragment, use, useActionState, useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { idleState, type ActionState } from "@/lib/action-state";
 import { showToast } from "./toaster";
 
 const FormState = createContext<ActionState>(idleState);
+/** Kendi alanını çizen bileşenler hatayı buradan okur. */
+export const useFieldError = (name: string) => use(FormState).fieldErrors?.[name];
 type Action = (previous: ActionState, formData: FormData) => Promise<ActionState>;
 
 export function ActionForm({ action, children, className = "grid gap-5", clearOnSuccess = false, keepMessage = false }: {
@@ -24,26 +26,64 @@ export function ActionForm({ action, children, className = "grid gap-5", clearOn
     }
     return result;
   }, idleState);
+  const [clientErrors, setClientErrors] = useState<Record<string, string> | null>(null);
+  /** Düzeltilen alanın hatası yeniden göndermeden kalkar. */
+  const [fixed, setFixed] = useState<string[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const messageRef = useRef<HTMLParagraphElement>(null);
 
+  /** Sunucudan önce tarayıcıda denetlenir; sunucu aynı kuralları yeniden uygular. */
+  function validate(event: FormEvent<HTMLFormElement>) {
+    setFixed([]);
+    const errors: Record<string, string> = {};
+    for (const element of event.currentTarget.elements) {
+      if (!(element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement)) continue;
+      const key = fieldKey(element);
+      if (key && !element.validity.valid) errors[key] ??= describeValidity(element);
+    }
+    if (event.currentTarget.querySelector("[data-uploading]")) errors._ = "";
+    if (!Object.keys(errors).length) return setClientErrors(null);
+    event.preventDefault();
+    setClientErrors(errors);
+  }
+  const isUploading = clientErrors !== null && "_" in clientErrors;
+  const latest: ActionState = clientErrors
+    ? { status: "error", message: isUploading ? "Dosya yüklemesi bitince tekrar gönder." : "İşaretli alanları düzelt.", fieldErrors: clientErrors } : state;
+  const remaining = Object.entries(latest.fieldErrors ?? {}).filter(([key]) => !fixed.includes(key));
+  const shown: ActionState = latest.fieldErrors && !remaining.length ? idleState : { ...latest, fieldErrors: Object.fromEntries(remaining) };
+  function markFixed({ target }: FormEvent<HTMLFormElement>) {
+    if (!latest.fieldErrors || !(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
+    const key = fieldKey(target);
+    if (target.validity.valid && key in latest.fieldErrors && !fixed.includes(key)) setFixed([...fixed, key]);
+  }
+
   // Hatada odak ilk hatalı alana, yoksa iletiye gider.
   useEffect(() => {
-    if (state.status !== "error") return;
+    if (state.status !== "error" && !clientErrors) return;
     const invalid = formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]");
     (invalid ?? messageRef.current)?.focus();
-  }, [state]);
+  }, [state, clientErrors]);
 
   return (
-    <FormState value={state}>
+    <FormState value={shown}>
       {/* React işlemden sonra formu ilk değerlerine döndürür; bu, seçilen değerleri ekranda yanlış gösterirdi. */}
-      <form ref={formRef} action={formAction} className={className} onReset={(event) => event.preventDefault()} noValidate>
+      <form ref={formRef} action={formAction} className={className} onReset={(event) => event.preventDefault()}
+        onSubmit={validate} onInput={markFixed} noValidate>
         <Fragment key={round}>{children}</Fragment>
-        {state.status === "error" && <p ref={messageRef} tabIndex={-1} role="alert" className="notice notice-error">{state.message}</p>}
+        {shown.status === "error" && <p ref={messageRef} tabIndex={-1} role="alert" className="notice notice-error">{shown.message}</p>}
         {keepMessage && state.status === "success" && <p role="status" className="notice notice-success">{state.message}</p>}
       </form>
     </FormState>
   );
+}
+
+const fieldKey = (element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => element.name || element.dataset.name || "";
+
+function describeValidity({ validity, validationMessage }: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
+  if (validity.valueMissing) return "Bu alan zorunlu.";
+  if (validity.typeMismatch) return "Geçerli bir değer yaz.";
+  if (validity.badInput) return "Sayı yaz.";
+  return validationMessage || "Geçerli bir değer yaz.";
 }
 
 type FieldProps = { label: string; name: string; hint?: string } & ComponentProps<"input">;
@@ -80,22 +120,28 @@ export function TextAreaField({ label, name, hint, defaultValue, rows = 5, ...re
   );
 }
 
-export function CheckboxField({ label, name, hint, defaultChecked, value = "on" }: { label: string; name: string; hint?: string; defaultChecked?: boolean; value?: string }) {
+export function CheckboxField({ label, name, hint, defaultChecked, value = "on", required }: {
+  label: ReactNode; name: string; hint?: string; defaultChecked?: boolean; value?: string; required?: boolean;
+}) {
   const id = useId();
+  const error = use(FormState).fieldErrors?.[name];
   return (
     <div className="grid gap-0.5">
       <label className="flex min-h-11 items-center gap-3 font-medium">
-        <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} className="size-5 accent-accent"
-          aria-describedby={hint ? `${id}-hint` : undefined} />
-        {label}
+        <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} required={required} className="size-5 shrink-0 accent-accent"
+          aria-invalid={error ? true : undefined} aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined} />
+        <span>{label}</span>
       </label>
       {hint && <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>}
+      {error && <p id={`${id}-error`} className="text-sm font-medium text-danger">{error}</p>}
     </div>
   );
 }
 
-export function SelectField({ label, name, options, defaultValue = "", placeholder = "Seç", hint }: {
-  label: string; name: string; options: { value: string; label: string }[]; defaultValue?: string;
+export type SelectOption = { value: string; label: string; group?: string };
+
+export function SelectField({ label, name, options, defaultValue = "", placeholder = "Seç", hint, required }: {
+  label: string; name: string; options: SelectOption[]; defaultValue?: string; required?: boolean;
   /** `null` ise boş seçenek gösterilmez. */
   placeholder?: string | null; hint?: string;
 }) {
@@ -106,10 +152,13 @@ export function SelectField({ label, name, options, defaultValue = "", placehold
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="font-medium">{label}</label>
-      <select key={selected} id={id} name={name} className="control" defaultValue={selected}
+      <select key={selected} id={id} name={name} className="control" defaultValue={selected} required={required}
         aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}>
         {placeholder !== null && <option value="">{placeholder}</option>}
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {Object.entries(Object.groupBy(options, (o) => o.group ?? "")).map(([group, list]) => {
+          const items = list!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>);
+          return group ? <optgroup key={group} label={group}>{items}</optgroup> : items;
+        })}
       </select>
       {hint && <p className="text-sm text-muted">{hint}</p>}
       {error && <p id={`${id}-error`} className="text-sm font-medium text-danger">{error}</p>}

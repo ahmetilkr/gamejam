@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { useFieldError } from "./form";
 
 type Props = {
   label: string;
@@ -21,6 +22,7 @@ export function FileField({ label, name, purpose, eventId, accept, hint, require
   const id = useId();
   const request = useRef<XMLHttpRequest | null>(null);
   const [state, setState] = useState<State>(idle);
+  const error = useFieldError(name);
 
   function upload(file: File | undefined) {
     request.current?.abort();
@@ -49,11 +51,12 @@ export function FileField({ label, name, purpose, eventId, accept, hint, require
   }
 
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-1.5" data-uploading={state.status === "uploading" ? "" : undefined}>
       <label htmlFor={id} className="font-medium">{label}</label>
-      <input id={id} type="file" accept={accept} className="control file:mr-3 file:font-semibold" required={required}
-        aria-invalid={state.status === "error" || undefined} aria-describedby={`${id}-state`} onChange={(e) => upload(e.target.files?.[0])} />
+      <input id={id} type="file" accept={accept} data-name={name} className="control file:mr-3 file:font-semibold" required={required}
+        aria-invalid={state.status === "error" || error ? true : undefined} aria-describedby={`${id}-state`} onChange={(e) => upload(e.target.files?.[0])} />
       <input type="hidden" name={name} value={state.token} />
+      {error && <p className="text-sm font-medium text-danger">{error}</p>}
       {hint && <p className="text-sm text-muted">{hint}</p>}
       {state.status === "uploading" && <progress className="w-full accent-accent" max={100} value={state.percent} aria-label={`${label} yükleme ilerlemesi`} />}
       <p id={`${id}-state`} role={state.status === "error" ? "alert" : "status"}

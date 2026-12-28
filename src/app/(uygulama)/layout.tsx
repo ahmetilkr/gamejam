@@ -12,6 +12,7 @@ async function Navigation() {
   const links = actor.mustChangePassword ? [] : [
     ["/panel", "Etkinliklerim"],
     ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"]] : []),
+    ...(can(actor, "events.create") ? [["/yonetim/bolumler", "Bölümler"], ["/yonetim/e-postalar", "E-posta metinleri"]] : []),
     ["/profil", "Profil"],
   ];
   return (

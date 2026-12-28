@@ -6,6 +6,7 @@ import {
 import { AppError } from "@/lib/errors";
 import { slugify } from "@/lib/slug";
 import { writeAudit } from "../audit/audit-log";
+import { defaultFormFields } from "../applications/form-fields";
 import { authorize, type Actor } from "../auth/authorization";
 import { lockEditableEvent } from "./event-guard";
 
@@ -36,7 +37,7 @@ async function copyConfiguration(tx: Transaction, sourceId: string, eventId: str
   const selection = await tx.select().from(selectionCriteria).where(eq(selectionCriteria.eventId, sourceId));
   const jury = await tx.select().from(juryCriteria).where(eq(juryCriteria.eventId, sourceId));
   if (!settings) throw new AppError("CONFLICT", "Kopyalanacak etkinliğin ayarları eksik.");
-  await tx.insert(eventSettings).values({ ...strip(settings), resultsAnnouncedAt: null });
+  await tx.insert(eventSettings).values({ ...strip(settings), resultsAnnouncedAt: null, selectionAnnouncedAt: null });
   if (quotas.length) await tx.insert(eventQuotas).values(quotas.map((q) => ({ ...strip(q), filled: 0 })));
   // Tema kopyadır: yeni etkinlikte yapılan değişiklik eskisini etkilemez (26.20).
   await tx.insert(eventThemes).values(theme ? strip(theme) : { eventId });
@@ -67,6 +68,7 @@ export async function createEvent(
     } else {
       await tx.insert(eventSettings).values({ eventId: event.id, ...input.settings });
       await tx.insert(eventThemes).values({ eventId: event.id });
+      await tx.insert(formFields).values(defaultFormFields(event.id));
     }
     await writeAudit(tx, {
       actorId: actor.userId, eventId: event.id, action: "event.created", targetTable: "events", targetId: event.id,

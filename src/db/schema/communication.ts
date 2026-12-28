@@ -50,6 +50,9 @@ export const emailTemplates = pgTable("email_templates", {
 
 export const emailOutbox = pgTable("email_outbox", {
   id: id(),
+  /** Etkinlikle ilgili iletide doludur; organizatör yalnızca kendi etkinliğinin iletilerini görür. */
+  eventId: uuid("event_id").references(() => events.id),
+  templateKey: text("template_key"),
   recipient: text("recipient").notNull(),
   subject: text("subject").notNull(),
   body: text("body").notNull(),
@@ -63,6 +66,7 @@ export const emailOutbox = pgTable("email_outbox", {
 }, (t) => [
   check("email_outbox_attempts_not_negative", sql`${t.attempts} >= 0`),
   check("email_outbox_sent_at_matches_status", sql`(${t.status} = 'sent') = (${t.sentAt} is not null)`),
+  index("email_outbox_event_created_at_idx").on(t.eventId, t.createdAt),
   index("email_outbox_status_next_attempt_idx").on(t.status, t.nextAttemptAt),
 ]);
 

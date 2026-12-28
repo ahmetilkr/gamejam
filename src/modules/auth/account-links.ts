@@ -5,6 +5,7 @@ import { normalizeEmail } from "@/lib/email-address";
 import { AppError } from "@/lib/errors";
 import { writeAudit } from "../audit/audit-log";
 import { queueEmail } from "../email/outbox";
+import { queueTemplateEmail } from "../email/templates";
 import { ACTIVATION_HOURS, PASSWORD_RESET_MINUTES } from "./config";
 import { assertAcceptablePassword, hashPassword } from "./password";
 import { clearFailures, registerAttempt } from "./rate-limit";
@@ -12,16 +13,8 @@ import { createSecretToken, hashSecretToken } from "./secret-token";
 import { revokeUserSessions } from "./sessions";
 
 const PURPOSES = {
-  account_activation: {
-    minutes: ACTIVATION_HOURS * 60,
-    subject: "Hesabını etkinleştir",
-    text: `Hesabın açıldı. Şifreni belirlemek için bağlantıyı aç. Bağlantı ${ACTIVATION_HOURS} saat geçerli ve bir kez kullanılabilir.`,
-  },
-  password_reset: {
-    minutes: PASSWORD_RESET_MINUTES,
-    subject: "Şifreni sıfırla",
-    text: `Yeni şifre belirlemek için bağlantıyı aç. Bağlantı ${PASSWORD_RESET_MINUTES} dakika geçerli ve bir kez kullanılabilir. Bu isteği sen yapmadıysan bir şey yapmana gerek yok.`,
-  },
+  account_activation: { minutes: ACTIVATION_HOURS * 60 },
+  password_reset: { minutes: PASSWORD_RESET_MINUTES },
 } as const;
 type Purpose = keyof typeof PURPOSES;
 const purposes = Object.keys(PURPOSES) as Purpose[];
@@ -36,20 +29,35 @@ const expireOpenTokens = (tx: Transaction, userId: string) =>
   tx.update(oneTimeTokens).set({ expiresAt: sql`now()` }).where(and(eq(oneTimeTokens.userId, userId), isUsable));
 
 /** Yeni bağlantı eskisini geçersiz kılar. Belirtecin kendisi yalnızca e-postada bulunur. */
-export async function sendAccountLink(
-  tx: Transaction, user: { id: string; email: string }, purpose: Purpose, appUrl: string,
+export async function createAccountLink(
+  tx: Transaction, userId: string, purpose: Purpose, appUrl: string, minutes: number = PURPOSES[purpose].minutes,
 ) {
-  const { minutes, subject, text } = PURPOSES[purpose];
   const token = createSecretToken();
-  await expireOpenTokens(tx, user.id);
+  await expireOpenTokens(tx, userId);
   const [row] = await tx.insert(oneTimeTokens).values({
-    userId: user.id, purpose, tokenHash: hashSecretToken(token),
+    userId, purpose, tokenHash: hashSecretToken(token),
     expiresAt: sql`now() + make_interval(mins => ${minutes})`,
   }).returning({ id: oneTimeTokens.id });
   const link = new URL("/sifre-belirle", appUrl);
   link.searchParams.set("token", token);
+  return { url: link.toString(), tokenId: row.id };
+}
+
+export async function sendAccountLink(
+  tx: Transaction, user: { id: string; email: string; fullName: string }, purpose: Purpose, appUrl: string,
+) {
+  const { url, tokenId } = await createAccountLink(tx, user.id, purpose, appUrl);
+  const idempotencyKey = `${purpose}:${tokenId}`;
+  if (purpose === "account_activation") {
+    await queueTemplateEmail(tx, {
+      key: "account_activation", eventId: null, recipient: user.email, idempotencyKey,
+      variables: { ad: user.fullName, baglanti: url, saat: String(ACTIVATION_HOURS) },
+    });
+    return;
+  }
   await queueEmail(tx, {
-    recipient: user.email, subject, body: `${text}\n\n${link}`, idempotencyKey: `${purpose}:${row.id}`,
+    recipient: user.email, subject: "Şifreni sıfırla", idempotencyKey,
+    body: `Yeni şifre belirlemek için bağlantıyı aç. Bağlantı ${PASSWORD_RESET_MINUTES} dakika geçerli ve bir kez kullanılabilir. Bu isteği sen yapmadıysan bir şey yapmana gerek yok.\n\n${url}`,
   });
 }
 
@@ -60,7 +68,7 @@ export const registerResetRequest = (db: Database, email: string, ip: string | n
 /** Hesap yoksa veya pasifse sessizce biter; çağıran her durumda aynı yanıtı verir. */
 export async function sendPasswordReset(db: Database, email: string, appUrl: string) {
   await db.transaction(async (tx) => {
-    const [user] = await tx.select({ id: users.id, email: users.email }).from(users)
+    const [user] = await tx.select({ id: users.id, email: users.email, fullName: users.fullName }).from(users)
       .where(and(sql`lower(${users.email}) = ${normalizeEmail(email)}`, eq(users.status, "active"))).for("update");
     if (!user) return;
     await sendAccountLink(tx, user, "password_reset", appUrl);

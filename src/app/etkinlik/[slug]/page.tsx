@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 import { Countdown } from "@/components/countdown";
 import { EventTheme } from "@/components/event-theme";
 import { PublicHeader } from "@/components/public-header";
 import { StoredImage } from "@/components/stored-image";
-import { getDb } from "@/db/client";
 import { formatDateTime, PHASE_LABELS } from "@/lib/labels";
-import { getEventPage, nextMilestone, type EventPage } from "@/modules/events/public-page";
+import { isPhaseOpen, nextMilestone, type EventPage } from "@/modules/events/public-page";
 import { HOME_SECTIONS, resolveLayout, type HomeSection } from "@/modules/events/theme-options";
-import { getActor } from "@/server/request";
-
-const loadPage = cache(async (slug: string) => getEventPage(getDb(), await getActor(), slug));
+import { loadPage } from "./load-page";
 
 export async function generateMetadata({ params }: PageProps<"/etkinlik/[slug]">): Promise<Metadata> {
   const page = await loadPage((await params).slug);
@@ -91,6 +87,12 @@ export default async function PublicEventPage({ params }: PageProps<"/etkinlik/[
       {milestone && (
         <Countdown target={milestone.at.toISOString()} serverNow={now.toISOString()}
           label={milestone.kind === "ends" ? `${PHASE_LABELS[milestone.type]} bitimine kalan` : `${PHASE_LABELS[milestone.type]} başlangıcına kalan`} />
+      )}
+      {event.status === "published" && isPhaseOpen(phases, "application", now) && (
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href={`/etkinlik/${event.slug}/basvur`} className="button button-primary px-8 text-lg">Başvur</Link>
+          <Link href="/basvurum" className="link inline-flex min-h-11 items-center">Başvurumu takip et</Link>
+        </div>
       )}
     </div>
   );
