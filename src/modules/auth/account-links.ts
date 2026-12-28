@@ -25,15 +25,18 @@ const isUsable = and(
 const invalidToken = () =>
   new AppError("INVALID_TOKEN", "Bağlantı geçersiz, süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.");
 
-const expireOpenTokens = (tx: Transaction, userId: string) =>
+const expireOpenLinks = (tx: Transaction, userId: string) =>
   tx.update(oneTimeTokens).set({ expiresAt: sql`now()` }).where(and(eq(oneTimeTokens.userId, userId), isUsable));
+/** Bağlantılarla birlikte kod bekleyen girişi de geçersiz kılar; şifre değişince veya hesap kapanınca çağrılır. */
+export const expireOpenTokens = (tx: Transaction, userId: string) =>
+  tx.update(oneTimeTokens).set({ expiresAt: sql`now()` }).where(and(eq(oneTimeTokens.userId, userId), isNull(oneTimeTokens.usedAt), gt(oneTimeTokens.expiresAt, sql`now()`)));
 
 /** Yeni bağlantı eskisini geçersiz kılar. Belirtecin kendisi yalnızca e-postada bulunur. */
 export async function createAccountLink(
   tx: Transaction, userId: string, purpose: Purpose, appUrl: string, minutes: number = PURPOSES[purpose].minutes,
 ) {
   const token = createSecretToken();
-  await expireOpenTokens(tx, userId);
+  await expireOpenLinks(tx, userId);
   const [row] = await tx.insert(oneTimeTokens).values({
     userId, purpose, tokenHash: hashSecretToken(token),
     expiresAt: sql`now() + make_interval(mins => ${minutes})`,
@@ -119,4 +122,3 @@ export async function notifyPasswordChanged(tx: Transaction, email: string) {
     body: "Hesabının şifresi değiştirildi. Bunu sen yapmadıysan hemen şifreni sıfırla ve organizatöre haber ver.",
   });
 }
-export { expireOpenTokens };

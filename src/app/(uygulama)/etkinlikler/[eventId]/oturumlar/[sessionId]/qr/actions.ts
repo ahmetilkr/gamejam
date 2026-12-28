@@ -6,6 +6,7 @@ import { getEnv } from "@/env";
 import { AppError } from "@/lib/errors";
 import { idField } from "@/lib/form-schemas";
 import { logUnexpectedError } from "@/lib/log-error";
+import { isRestricted } from "@/modules/auth/authorization";
 import { createQrCode } from "@/modules/attendance/attendance";
 import { assertSameOrigin, getActor } from "@/server/request";
 
@@ -16,7 +17,7 @@ export async function createQrAction(sessionId: string): Promise<QrResult> {
   try {
     await assertSameOrigin();
     const actor = await getActor();
-    if (!actor || actor.mustChangePassword || !idField.safeParse(sessionId).success) return { error: "Oturumun kapanmış. Yeniden giriş yap." };
+    if (!actor || isRestricted(actor) || !idField.safeParse(sessionId).success) return { error: "Oturumun kapanmış. Yeniden giriş yap." };
     const { token, validSeconds } = await createQrCode(getDb(), actor, sessionId);
     const svg = await QRCode.toString(new URL(`/yoklama/${token}`, getEnv().APP_URL).toString(), { type: "svg", errorCorrectionLevel: "M", margin: 2 });
     return { svg: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`, validSeconds };

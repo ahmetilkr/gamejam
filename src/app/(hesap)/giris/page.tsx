@@ -17,6 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
       {durum === "sifre-belirlendi" && (
         <p role="status" className="notice notice-success mb-5">Şifren belirlendi. Yeni şifrenle giriş yap.</p>
       )}
+      {durum === "sure-doldu" && <p role="status" className="notice mb-5">Giriş süren doldu. Şifrenle yeniden giriş yap.</p>}
       <ActionForm action={loginAction}>
         <Field label="E-posta" name="email" type="email" autoComplete="username" required />
         <Field label="Şifre" name="password" type="password" autoComplete="current-password" required />

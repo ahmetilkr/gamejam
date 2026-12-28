@@ -7,27 +7,41 @@ import { z } from "zod";
 import { getDb } from "@/db/client";
 import { getEnv } from "@/env";
 import { requiredText } from "@/lib/form-parts";
-import { emailField, passwordField } from "@/lib/form-schemas";
+import { codeField, emailField, passwordField } from "@/lib/form-schemas";
 import { logUnexpectedError } from "@/lib/log-error";
 import { registerResetRequest, sendPasswordReset, setPasswordWithLink } from "@/modules/auth/account-links";
-import { logIn } from "@/modules/auth/login";
+import { completeLogin, logIn, type LoginResult } from "@/modules/auth/login";
 import { endSession } from "@/modules/auth/sessions";
 import { registerSignUp, signUp } from "@/modules/users/registration";
 import { publicAction } from "@/server/action";
-import { clearSessionCookie, getClientInfo, readSessionToken, setSessionCookie } from "@/server/request";
+import { clearSessionCookie, getClientInfo, readChallengeToken, readSessionToken, setChallengeCookie, setSessionCookie } from "@/server/request";
+
+/** Tarayıcıdaki eski oturum ancak yeni giriş tamamlanınca kapanır. */
+async function enter({ token, mustChangePassword }: Extract<LoginResult, { step: "done" }>) {
+  const previous = await readSessionToken();
+  if (previous) await endSession(getDb(), previous);
+  await setSessionCookie(token);
+  revalidatePath("/", "layout");
+  redirect(mustChangePassword ? "/sifre-degistir" : "/panel");
+}
 
 export const loginAction = publicAction(
   z.object({ email: emailField, password: passwordField }),
   async (input) => {
-    const db = getDb();
-    const previous = await readSessionToken();
-    const { token, mustChangePassword } = await logIn(db, input, await getClientInfo());
-    if (previous) await endSession(db, previous);
-    await setSessionCookie(token);
-    revalidatePath("/", "layout");
-    redirect(mustChangePassword ? "/sifre-degistir" : "/panel");
+    const result = await logIn(getDb(), input, await getClientInfo());
+    if (result.step === "done") return enter(result);
+    await setChallengeCookie(result.challenge);
+    redirect("/giris/kod");
   },
 );
+
+export const verifyCodeAction = publicAction(z.object({ code: codeField }), async ({ code }) => {
+  const challenge = await readChallengeToken();
+  if (!challenge) redirect("/giris?durum=sure-doldu");
+  const result = await completeLogin(getDb(), { challenge, code }, await getClientInfo(), getEnv().TWO_FACTOR_KEY);
+  await setChallengeCookie(null);
+  await enter(result);
+});
 
 export const logoutAction = publicAction(z.object({}), async () => {
   const token = await readSessionToken();

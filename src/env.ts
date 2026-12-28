@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** `.env` içinde boş bırakılan satır yazılmamış sayılır. */
+const optionalText = z.string().trim().transform((v) => v || undefined).optional();
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -11,9 +14,15 @@ const envSchema = z.object({
   GAMES_URL: z.url({ protocol: /^https?$/ }).default("http://127.0.0.1:3001"),
   /** Oyun adreslerinin imza anahtarı. */
   GAMES_SECRET: z.string().min(32),
-  /** Boşsa e-posta dışarı gitmez, depo klasörüne dosya olarak yazılır. Örnek: smtps://kullanici:sifre@sunucu:465 */
-  SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
-  EMAIL_FROM: z.string().min(3).optional(),
+  /** Doğrulama uygulaması anahtarlarını şifreler: 32 rastgele bayt, base64url. Kaybolursa iki aşamalı girişler sıfırlanmak zorunda kalır. */
+  TWO_FACTOR_KEY: z.string().regex(/^[\w-]{43}$/),
+  /** Kullanıcı ve şifre boşken e-posta dışarı gitmez, depo klasörüne dosya olarak yazılır. */
+  SMTP_HOST: optionalText.transform((v) => v ?? "smtp.gmail.com"),
+  SMTP_PORT: optionalText.transform((v) => Number(v ?? 465)).pipe(z.number().int().min(1).max(65_535)),
+  SMTP_USER: optionalText.pipe(z.email().optional()),
+  SMTP_PASSWORD: optionalText,
+  /** Yazılmazsa gönderen SMTP_USER adresidir. */
+  EMAIL_FROM: optionalText,
   /** `off` yazılırsa GitHub'a hiç istek gitmez; değerlendirme elle sürer. */
   GITHUB_API_URL: z.union([z.literal("off"), z.url({ protocol: /^https?$/ })]).default("https://api.github.com"),
   GITHUB_TOKEN: z.string().min(1).optional(),
@@ -21,7 +30,7 @@ const envSchema = z.object({
   MALWARE_SCANNER: z.enum(["off", "defender", "clamav"]).default("off"),
   /** Bir adresten dakikada kabul edilen okuma isteği; yazılmazsa `request-limit.ts` içindeki değer. */
   READS_PER_MINUTE: z.coerce.number().int().positive().optional(),
-});
+}).refine((env) => Boolean(env.SMTP_USER) === Boolean(env.SMTP_PASSWORD), { path: ["SMTP_USER ve SMTP_PASSWORD (ikisi birlikte doldurulur)"] });
 
 export type Env = z.infer<typeof envSchema>;
 

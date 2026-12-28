@@ -11,7 +11,7 @@ const isServerRunning = process.env.E2E_REUSE === "1";
 
 const env = {
   DATABASE_URL: testDatabaseUrl(), APP_URL: url, STORAGE_DIR: path.join(tmpdir(), "gamejam-e2e-storage"),
-  GAMES_URL: `http://127.0.0.1:${PORT + 1}`, GAMES_SECRET: randomBytes(32).toString("base64url"),
+  GAMES_URL: `http://127.0.0.1:${PORT + 1}`, GAMES_SECRET: randomBytes(32).toString("base64url"), TWO_FACTOR_KEY: randomBytes(32).toString("base64url"),
 };
 
 // Üretim derlemesi test veritabanıyla ayrı portta açılır; 3000'deki uygulamaya dokunulmaz.

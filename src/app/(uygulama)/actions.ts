@@ -6,10 +6,12 @@ import { z } from "zod";
 import { getDb } from "@/db/client";
 import { eventRole } from "@/db/schema";
 import { getEnv } from "@/env";
-import { emailField, fullNameField, idField, passwordField } from "@/lib/form-schemas";
+import { codeField, emailField, fullNameField, idField, passwordField } from "@/lib/form-schemas";
 import { respondToInvitation } from "@/modules/admissions/invitations";
 import { changePassword } from "@/modules/auth/change-password";
 import { revokeOwnSessions, revokeSession } from "@/modules/auth/sessions";
+import { confirmTwoFactor, disableTwoFactor, renewRecoveryCodes, resetTwoFactor, setTwoFactorPolicy, startTwoFactor } from "@/modules/auth/two-factor";
+import { requiredText } from "@/lib/form-parts";
 import { grantEventRole, revokeEventRole } from "@/modules/events/team-roles";
 import { markRead } from "@/modules/notifications/notify";
 import { createUser, resendActivation, setUserStatus } from "@/modules/users/administration";
@@ -60,6 +62,40 @@ export const revokeSessionsAction = memberAction(
     return "Diğer oturumlar kapatıldı.";
   },
 );
+
+export const startTwoFactorAction = memberAction(z.object({ password: passwordField }), async ({ password }, actor) => {
+  await startTwoFactor(getDb(), actor, password, await getClientInfo(), getEnv().TWO_FACTOR_KEY);
+  refresh();
+  return "Şimdi kodu uygulamana ekle.";
+}, { allowTwoFactorSetup: true });
+
+/** Sayfa burada yenilenmez: kodlar yalnızca bu yanıtta vardır ve kullanıcı saklayana kadar ekranda kalmalıdır. */
+export const confirmTwoFactorAction = memberAction(z.object({ code: codeField }), async ({ code }, actor) => ({
+  recoveryCodes: await confirmTwoFactor(getDb(), actor, code, await getClientInfo(), getEnv().TWO_FACTOR_KEY),
+}), { allowTwoFactorSetup: true });
+
+const bothFactors = z.object({ password: passwordField, code: codeField });
+export const renewRecoveryCodesAction = memberAction(bothFactors, async (input, actor) => ({
+  recoveryCodes: await renewRecoveryCodes(getDb(), actor, input, await getClientInfo(), getEnv().TWO_FACTOR_KEY),
+}));
+
+export const disableTwoFactorAction = memberAction(bothFactors, async (input, actor) => {
+  await disableTwoFactor(getDb(), actor, input, await getClientInfo(), getEnv().TWO_FACTOR_KEY);
+  refresh();
+  return "İki aşamalı giriş kapatıldı.";
+});
+
+export const resetTwoFactorAction = memberAction(z.object({ userId: idField, reason: requiredText(10, 300) }), async (input, actor) => {
+  await resetTwoFactor(getDb(), actor, input);
+  refresh();
+  return "İki aşamalı giriş sıfırlandı, kişiye haber verildi.";
+});
+
+export const setTwoFactorPolicyAction = memberAction(z.object({ required: z.enum(["yes", "no"]) }), async ({ required }, actor) => {
+  await setTwoFactorPolicy(getDb(), actor, required === "yes");
+  refresh();
+  return required === "yes" ? "İki aşamalı giriş yönetici ve organizatörler için zorunlu." : "Zorunluluk kaldırıldı.";
+});
 
 export const createUserAction = memberAction(
   z.object({ fullName: fullNameField, email: emailField }),

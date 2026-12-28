@@ -1,6 +1,6 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
-import { users } from "@/db/schema";
+import { twoFactorCredentials, users } from "@/db/schema";
 import { normalizeEmail } from "@/lib/email-address";
 import { AppError } from "@/lib/errors";
 import { writeAudit } from "../audit/audit-log";
@@ -33,7 +33,8 @@ export async function listUsers(db: Database, actor: Actor, query: { search: str
   const rows = await db.select({
     id: users.id, fullName: users.fullName, email: users.email, status: users.status,
     isSystemAdmin: users.isSystemAdmin, isActivated: sql<boolean>`${users.passwordHash} is not null`,
-  }).from(users).where(where).orderBy(asc(users.fullName), asc(users.id))
+    hasTwoFactor: sql<boolean>`${twoFactorCredentials.confirmedAt} is not null`,
+  }).from(users).leftJoin(twoFactorCredentials, eq(twoFactorCredentials.userId, users.id)).where(where).orderBy(asc(users.fullName), asc(users.id))
     .limit(USERS_PER_PAGE).offset((page - 1) * USERS_PER_PAGE);
   return { rows, total, page, pageCount };
 }

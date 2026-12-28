@@ -5,7 +5,9 @@ import type { Actor, EventRole } from "../auth/authorization";
 import { queueTemplateEmail } from "../email/templates";
 
 type Notice = NotificationContent & {
-  type: string; eventId: string;
+  type: string;
+  /** Etkinliğe bağlı olmayan bildirimde `null`. */
+  eventId: string | null;
   /** Verilirse aynı olay kişiye ikinci kez bildirilmez. */
   key?: string;
   /** Verilirse e-posta da gider; bağlantıların kökü. */

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { applications, files, games, teams, trainingMaterials } from "@/db/schema";
 import { writeAudit } from "../audit/audit-log";
-import { can, type Actor } from "../auth/authorization";
+import { can, isRestricted, type Actor } from "../auth/authorization";
 import { canReadGameFile } from "../games/games";
 import { canReadMediaFile } from "../media/media";
 import type { FilePurpose } from "./policies";
@@ -13,7 +13,7 @@ type Reader = (db: Database, actor: Actor | null, file: StoredFile) => Promise<b
 const readers: Partial<Record<FilePurpose, Reader>> = {
   /** Transkripti yalnızca etkinliğin organizatörleri ve başvurunun sahibi açar; organizatörün açışı kaydedilir. */
   transcript: async (db, actor, file) => {
-    if (!actor || actor.mustChangePassword) return false;
+    if (!actor || isRestricted(actor)) return false;
     const [application] = await db.select().from(applications).where(eq(applications.transcriptFileId, file.id));
     if (!application) return false;
     if (can(actor, "applications.review", { eventId: application.eventId })) {

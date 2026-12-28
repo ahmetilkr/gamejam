@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { getDb } from "@/db/client";
-import { can, managesAnyEvent } from "@/modules/auth/authorization";
+import { can, isRestricted, managesAnyEvent } from "@/modules/auth/authorization";
 import { countUnread } from "@/modules/notifications/notify";
 import { getActor } from "@/server/request";
 import { logoutAction } from "../(hesap)/actions";
@@ -12,11 +12,11 @@ async function Navigation() {
   const actor = await getActor();
   if (!actor) return null;
   const unread = await countUnread(getDb(), actor);
-  const links = actor.mustChangePassword ? [] : [
+  const links = isRestricted(actor) ? [] : [
     ["/panel", "Etkinliklerim"],
     ["/bildirimler", unread ? `Bildirimler (${unread})` : "Bildirimler"],
     ...(managesAnyEvent(actor) ? [["/karsilastirma", "Karşılaştırma"]] : []),
-    ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"], ["/yonetim/denetim", "Denetim"]] : []),
+    ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"], ["/yonetim/guvenlik", "Güvenlik"], ["/yonetim/denetim", "Denetim"]] : []),
     ...(can(actor, "events.create") ? [["/yonetim/bolumler", "Bölümler"], ["/yonetim/e-postalar", "E-posta metinleri"]] : []),
     ["/belgelerim", "Belgelerim"],
     ["/profil", "Profil"],

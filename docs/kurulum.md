@@ -34,7 +34,10 @@ Değerler sunucu açılırken `src/env.ts` içinde doğrulanır; eksik veya hata
 | `GAMES_SECRET` | Evet | Oyun adreslerinin imza anahtarı, en az 32 karakter |
 | `GAMES_URL` | Hayır | Oyun sunucusunun adresi. Uygulamadan farklı bir köken olmalıdır |
 | `STORAGE_DIR` | Hayır | Yüklenen dosyaların klasörü, varsayılan `./storage` |
-| `SMTP_URL`, `EMAIL_FROM` | Hayır | Yazılmazsa e-posta klasöre yazılır |
+| `SMTP_USER`, `SMTP_PASSWORD` | Hayır | Gönderen e-posta hesabı ve uygulama şifresi. İkisi boşken e-posta klasöre yazılır |
+| `SMTP_HOST`, `SMTP_PORT` | Hayır | Varsayılan `smtp.gmail.com` ve `465` |
+| `EMAIL_FROM` | Hayır | Görünen gönderen; yazılmazsa `Game Jam Yönetim` ve hesabın adresi |
+| `TWO_FACTOR_KEY` | Evet | İki aşamalı giriş anahtarlarını şifreler; 32 rastgele bayt, base64url |
 | `GITHUB_API_URL`, `GITHUB_TOKEN` | Hayır | `off` yazılırsa GitHub'a hiç istek gitmez |
 | `MALWARE_SCANNER` | Hayır | `defender`, `clamav` veya `off` (varsayılan) |
 | `READS_PER_MINUTE` | Hayır | Bir IP'nin dakikadaki okuma sınırı |
