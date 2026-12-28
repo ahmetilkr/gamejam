@@ -1,0 +1,27 @@
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { defineConfig, devices } from "@playwright/test";
+import { testDatabaseUrl } from "./tests/setup/test-database";
+
+const PORT = 3100;
+const url = `http://localhost:${PORT}`;
+
+// Üretim derlemesi test veritabanıyla ayrı portta açılır; 3000'deki uygulamaya dokunulmaz.
+export default defineConfig({
+  testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
+  outputDir: "test-results",
+  workers: 4,
+  timeout: 45_000,
+  forbidOnly: true,
+  // Tarayıcı indirilmez; bilgisayardaki Microsoft Edge kullanılır.
+  use: { baseURL: url, channel: "msedge", actionTimeout: 8_000, navigationTimeout: 20_000, locale: "tr-TR", timezoneId: "Europe/Istanbul" },
+  projects: [{ name: "masaustu", use: { ...devices["Desktop Edge"], channel: "msedge" } }],
+  webServer: {
+    command: `npm run build && npx next start -H localhost -p ${PORT}`,
+    url: `${url}/giris`,
+    timeout: 180_000,
+    reuseExistingServer: false,
+    env: { DATABASE_URL: testDatabaseUrl(), APP_URL: url, STORAGE_DIR: path.join(tmpdir(), "gamejam-e2e-storage") },
+  },
+});
