@@ -1,12 +1,13 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
-import { connection } from "next/server";
+import { ColorSchemePicker } from "@/components/color-scheme-picker";
 import { PublicHeader } from "@/components/public-header";
 import { StoredImage } from "@/components/stored-image";
 import { getDb } from "@/db/client";
+import { COLOR_SCHEME_COOKIE, readColorScheme } from "@/lib/color-scheme";
 import { listPublicEvents } from "@/modules/events/public-page";
 
 export default async function HomePage() {
-  await connection();
   const events = await listPublicEvents(getDb());
   return (
     <>
@@ -27,6 +28,7 @@ export default async function HomePage() {
           </ul>
         )}
       </main>
+      <footer className="mx-auto w-full max-w-5xl px-5 pb-10"><ColorSchemePicker current={readColorScheme((await cookies()).get(COLOR_SCHEME_COOKIE)?.value)} /></footer>
     </>
   );
 }

@@ -17,6 +17,10 @@ const envSchema = z.object({
   /** `off` yazılırsa GitHub'a hiç istek gitmez; değerlendirme elle sürer. */
   GITHUB_API_URL: z.union([z.literal("off"), z.url({ protocol: /^https?$/ })]).default("https://api.github.com"),
   GITHUB_TOKEN: z.string().min(1).optional(),
+  /** Yüklenen dosyayı tarayan antivirüs. `off` iken yalnızca tür ve yapı denetimi yapılır. */
+  MALWARE_SCANNER: z.enum(["off", "defender", "clamav"]).default("off"),
+  /** Bir adresten dakikada kabul edilen okuma isteği; yazılmazsa `request-limit.ts` içindeki değer. */
+  READS_PER_MINUTE: z.coerce.number().int().positive().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

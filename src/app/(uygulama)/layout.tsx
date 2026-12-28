@@ -16,7 +16,7 @@ async function Navigation() {
     ["/panel", "Etkinliklerim"],
     ["/bildirimler", unread ? `Bildirimler (${unread})` : "Bildirimler"],
     ...(managesAnyEvent(actor) ? [["/karsilastirma", "Karşılaştırma"]] : []),
-    ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"]] : []),
+    ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"], ["/yonetim/denetim", "Denetim"]] : []),
     ...(can(actor, "events.create") ? [["/yonetim/bolumler", "Bölümler"], ["/yonetim/e-postalar", "E-posta metinleri"]] : []),
     ["/belgelerim", "Belgelerim"],
     ["/profil", "Profil"],

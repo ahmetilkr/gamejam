@@ -84,7 +84,7 @@ export const updateSettingsAction = memberAction(
   z.object({
     eventId: idField, programmerCapacity: count(10000), designerCapacity: count(10000),
     attendanceThresholdPercent: percent, lateAttendancePercent: percent, invitationResponseHours: count(720).min(1, "En az 1 saat."),
-    lateAfterMinutes: count(240), qrValidSeconds: count(600).min(20, "En az 20 saniye."),
+    lateAfterMinutes: count(240), personalDataRetentionMonths: count(120).min(1, "En az 1 ay."), qrValidSeconds: count(600).min(20, "En az 20 saniye."),
     teamCount: optionalCount(1, 1000), programmersPerTeam: optionalCount(0, 50), designersPerTeam: optionalCount(0, 50),
     grade1: points, grade2: points, grade3: points, grade4: points, previousRejectionBonusPoints: points,
     selectionTieBreaker: z.enum(selectionTieBreaker.enumValues), quotaHeldOn: z.enum(quotaHeldOn.enumValues),

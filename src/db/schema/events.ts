@@ -88,6 +88,8 @@ export const eventSettings = pgTable("event_settings", {
   publicVoteRequiresLogin: boolean("public_vote_requires_login").notNull().default(true),
   /** Açıksa katılımcı paylaşımı organizatör onaylayınca görünür. */
   mediaRequiresApproval: boolean("media_requires_approval").notNull().default(true),
+  /** Etkinlik arşivlendikten kaç ay sonra başvurulardaki kişisel veriler silinir. */
+  personalDataRetentionMonths: smallint("personal_data_retention_months").notNull().default(24),
   createdAt: createdAt(),
 }, (t) => [
   check("event_settings_attendance_threshold_range", sql`${t.attendanceThresholdPercent} between 0 and 100`),
@@ -95,6 +97,7 @@ export const eventSettings = pgTable("event_settings", {
   check("event_settings_late_after_range", sql`${t.lateAfterMinutes} between 0 and 240`),
   check("event_settings_qr_seconds_range", sql`${t.qrValidSeconds} between 20 and 600`),
   check("event_settings_vote_window_valid", sql`(${t.publicVoteStartsAt} is null) = (${t.publicVoteEndsAt} is null) and (${t.publicVoteEndsAt} is null or ${t.publicVoteEndsAt} > ${t.publicVoteStartsAt})`),
+  check("event_settings_retention_range", sql`${t.personalDataRetentionMonths} between 1 and 120`),
   check("event_settings_team_count_positive", sql`${t.teamCount} > 0`),
   check("event_settings_team_sizes_valid", sql`${t.programmersPerTeam} >= 0 and ${t.designersPerTeam} >= 0`),
   check("event_settings_rejection_bonus_valid", sql`${t.previousRejectionBonusPoints} >= 0`),

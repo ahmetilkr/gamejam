@@ -14,6 +14,7 @@ import { assertPassiveArchive, inspectArchive } from "./archive";
 import { assertPassivePdf, detectKind, IMAGE_KINDS, safeDisplayName } from "./inspect";
 import { IMAGE_WIDTHS, variantKey } from "./image-variants";
 import { CLAIM_HOURS, EVENT_STORAGE_LIMIT, FILE_POLICIES, MAX_UNCLAIMED_FILES, type FilePurpose } from "./policies";
+import type { MalwareScanner } from "./scanner";
 import type { FileStorage } from "./storage";
 
 type Upload = { purpose: FilePurpose; eventId: string; name: string; body: AsyncIterable<Uint8Array> };
@@ -32,7 +33,7 @@ export async function normalizeImage(input: Buffer) {
  * Dosyayı akış halinde geçici yere yazar, denetler ve kalıcı yere taşır. Dönen belirteç, dosyayı bir kayda
  * bağlamak için gerekir; dosya kimliği tek başına yetmez, böylece başkasının dosyası kayda eklenemez.
  */
-export async function receiveUpload(db: Database, storage: FileStorage, actor: Actor | null, upload: Upload) {
+export async function receiveUpload(db: Database, storage: FileStorage, actor: Actor | null, upload: Upload, scan: MalwareScanner = async () => {}) {
   const policy = FILE_POLICIES[upload.purpose];
   if (!policy?.canUpload(actor, upload.eventId)) throw new AppError("FORBIDDEN", "Bu dosyayı yükleme yetkin yok.");
   await policy.assertOpen?.(db, upload.eventId);
@@ -62,6 +63,7 @@ export async function receiveUpload(db: Database, storage: FileStorage, actor: A
     const { kind, mime } = detectKind(name, await readHead(temporary), policy.kinds);
     if (kind === "pdf") assertPassivePdf(await readFile(temporary));
     if (kind === "zip" || kind === "office") await (policy.allowsPrograms ? inspectArchive(temporary) : assertPassiveArchive(temporary));
+    await scan(temporary);
 
     const storageKey = `${upload.purpose}/${key.slice(0, 2)}/${key}`;
     let stored = { sizeBytes: size, sha256: hash.digest("hex"), mimeType: mime };

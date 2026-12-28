@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "@fontsource-variable/fraunces/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "@fontsource-variable/nunito/wght.css";
 import "@fontsource-variable/space-grotesk/wght.css";
 import "./globals.css";
 import { Toaster } from "@/components/toaster";
+import { COLOR_SCHEME_COOKIE, readColorScheme } from "@/lib/color-scheme";
 
 export const metadata: Metadata = {
   title: { default: "Game Jam Yönetim Platformu", template: "%s | Game Jam Yönetim" },
   description: "Oyun geliştirme kampı ve game jam yönetim platformu",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Çerez okunduğu için bütün sayfalar istek anında çizilir; betiklere o isteğe özel değer ancak böyle yazılabilir (src/proxy.ts).
+  const colorScheme = readColorScheme((await cookies()).get(COLOR_SCHEME_COOKIE)?.value);
   return (
-    <html lang="tr" className="h-full antialiased">
+    <html lang="tr" className="h-full antialiased" style={{ colorScheme }}>
       <body className="flex min-h-full flex-col">{children}<Toaster /></body>
     </html>
   );

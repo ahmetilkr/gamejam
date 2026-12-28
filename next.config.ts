@@ -1,11 +1,13 @@
 import type { NextConfig } from "next";
 
 const securityHeaders = [
-  // Sayfa başka siteye gömülemez, formlar yalnızca bu siteye gönderilir. Betik kaynağı kısıtı henüz yok.
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'" },
+  // İçerik güvenliği ilkesi her istekte yeniden üretilir: src/proxy.ts
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Tek kullanımlık bağlantı başka siteye sızmaz. "no-referrer" kullanılmaz: Origin'i boşaltıp CSRF denetimini bozar.
   { key: "Referrer-Policy", value: "same-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
 const nextConfig: NextConfig = {

@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { filePurpose } from "@/db/schema";
+import { getEnv } from "@/env";
 import { AppError, type AppErrorCode } from "@/lib/errors";
 import { logUnexpectedError } from "@/lib/log-error";
+import { createMalwareScanner } from "@/modules/files/scanner";
 import { getStorage } from "@/modules/files/storage";
 import { receiveUpload } from "@/modules/files/uploads";
 import { registerAttempt } from "@/modules/auth/rate-limit";
@@ -25,7 +27,7 @@ export async function POST(request: Request) {
     const { amac, etkinlik, ad } = parsed.data;
     const stored = await receiveUpload(getDb(), getStorage(), actor, {
       purpose: amac, eventId: etkinlik, name: ad, body: request.body as unknown as AsyncIterable<Uint8Array>,
-    });
+    }, createMalwareScanner(getEnv().MALWARE_SCANNER));
     return Response.json({ token: stored.token, name: stored.name, sizeBytes: stored.sizeBytes }, { status: 201 });
   } catch (error) {
     if (error instanceof AppError) return Response.json({ message: error.message }, { status: STATUS[error.code] ?? 400 });
