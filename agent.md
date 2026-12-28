@@ -57,8 +57,8 @@ Güvenlik (22–24), test (25) ve yapılandırma (20) sona bırakılmaz; her mod
 ## 01 Kullanıcı ve yetki yönetimi
 
 Roller:
-- [ ] 01.1 Sistem yöneticisi
-- [ ] 01.2 Organizatör
+- [x] 01.1 Sistem yöneticisi
+- [x] 01.2 Organizatör
 - [ ] 01.3 Eğitmen
 - [ ] 01.4 Yardımcı eğitmen
 - [ ] 01.5 Jüri
@@ -67,12 +67,12 @@ Roller:
 - [ ] 01.8 Ziyaretçi
 
 Yetki ve hesap:
-- [ ] 01.9 Aynı kişide birden fazla rol
-- [ ] 01.10 Etkinlik bazlı yetkiler
-- [ ] 01.11 Bir etkinliğe birden fazla organizatör atanması
-- [ ] 01.12 Profil düzenleme
-- [ ] 01.13 Hesap etkinleştirme ve pasifleştirme
-- [ ] 01.14 Şifre değiştirme
+- [x] 01.9 Aynı kişide birden fazla rol
+- [x] 01.10 Etkinlik bazlı yetkiler
+- [x] 01.11 Bir etkinliğe birden fazla organizatör atanması
+- [x] 01.12 Profil düzenleme
+- [x] 01.13 Hesap etkinleştirme ve pasifleştirme
+- [x] 01.14 Şifre değiştirme
 - [ ] 01.15 Şifre sıfırlama
 
 ## 02 Etkinlik ve görsel tema
@@ -440,22 +440,22 @@ Veritabanı:
 
 ## 22 Kimlik doğrulama ve yetkilendirme
 
-- [ ] 22.1 Güvenli kimlik doğrulama
-- [ ] 22.2 Oturum yönetimi
-- [ ] 22.3 Oturum iptali
-- [ ] 22.4 Güvenli parola özeti veya güvenilir kimlik servisi
-- [ ] 22.5 Süreli, tek kullanımlık sıfırlama/aktivasyon
-- [ ] 22.6 Rol bazlı sunucu tarafı yetkilendirme
-- [ ] 22.7 Etkinlik bazlı sunucu tarafı yetkilendirme
+- [x] 22.1 Güvenli kimlik doğrulama
+- [x] 22.2 Oturum yönetimi
+- [x] 22.3 Oturum iptali
+- [x] 22.4 Güvenli parola özeti veya güvenilir kimlik servisi
+- [x] 22.5 Süreli, tek kullanımlık sıfırlama/aktivasyon
+- [x] 22.6 Rol bazlı sunucu tarafı yetkilendirme
+- [x] 22.7 Etkinlik bazlı sunucu tarafı yetkilendirme
 - [ ] 22.8 Kaynak sahipliği bazlı sunucu tarafı yetkilendirme
 - [ ] 22.9 Yetkisiz API erişimlerinin engellenmesi
-- [ ] 22.10 Başarısız girişlere hız sınırlaması
+- [x] 22.10 Başarısız girişlere hız sınırlaması
 
 ## 23 Web ve API güvenliği
 
 - [ ] 23.1 SQL injection koruması
 - [ ] 23.2 XSS koruması
-- [ ] 23.3 Uygun CSRF koruması
+- [x] 23.3 Uygun CSRF koruması
 - [ ] 23.4 IDOR/BOLA koruması
 - [ ] 23.5 İstemci tarafı veri doğrulaması
 - [ ] 23.6 Sunucu tarafı veri doğrulaması
@@ -548,9 +548,9 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 - [ ] 26.04 E-posta hatasında kabul kaydı korunur ve tekrar gönderilir
 
 05–09
-- [ ] 26.05 Geçici kimlik bilgisi yeniden kullanılamaz
+- [x] 26.05 Geçici kimlik bilgisi yeniden kullanılamaz
 - [ ] 26.06 Başkasının transkriptine erişim engellenir
-- [ ] 26.07 Yetkisiz etkinliğe erişim engellenir
+- [x] 26.07 Yetkisiz etkinliğe erişim engellenir
 - [ ] 26.08 Süresi dolmuş QR reddedilir
 - [ ] 26.09 Mükerrer yoklama reddedilir
 

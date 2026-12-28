@@ -55,9 +55,9 @@ erDiagram
 |---|---|---|
 | `users` | email, password_hash, full_name, phone, avatar, status (aktif/pasif), is_system_admin, must_change_password | * küçük harfli email |
 | `event_roles` | →users, →events, role (organizatör, eğitmen, yardımcı eğitmen, jüri, katılımcı), revoked_at | * kullanıcı + etkinlik + rol |
-| `sessions` | →users, token_hash, expires_at, revoked_at | * token_hash |
+| `sessions` | →users, token_hash, expires_at, son kullanım, revoked_at, ip, cihaz bilgisi | * token_hash; 12 saat toplam, 60 dakika boşta kalma sınırı kodda |
 | `one_time_tokens` | →users veya →applications, amaç (aktivasyon, sıfırlama, başvuru erişimi, e-posta doğrulama), token_hash, expires_at, used_at | * token_hash; iki sahipten tam biri dolu |
-| `login_attempts` | email, ip, başarılı mı, zaman | hız sınırı için indeks |
+| `login_attempts` | tür (giriş, sıfırlama isteği, şifre değiştirme), email, ip, başarılı mı, zaman | hız sınırı için indeks |
 
 ### Etkinlik ve ayarlar (02, 20)
 
@@ -189,14 +189,16 @@ Eğitmen maliyeti bütçeye ayrıca yazılmaz, `earnings` ve `earning_adjustment
 | 26.16 Onaylı hakediş korunur | Ücret `earnings` içine kopyalanır, fark `earning_adjustments`'a yazılır |
 | 26.24 Eş zamanlı oylar | `public_votes` benzersizlik kısıtı |
 
-## 5. Varsayımlar ve değiştirilecekleri yer
+## 5. Kararlar ve değiştirilecekleri yer
+
+Durum: **onaylandı** (ahmet, 28 Aralık 2026).
 
 1. **Halk oylaması giriş ister** ve kişi başına etkinlikte tek oy vardır. Girişsiz oylama daha kolay katılım sağlar ama kötüye kullanımı engellemek zorlaşır.
 2. **Kontenjan davet gönderilince dolar**, reddedilince veya süresi geçince boşalır ve yedek çağrılır.
 3. **Öğrenci durumunu organizatör onaylar** (transkripte bakarak), üniversite e-postası ise bağlantıyla doğrulanır. OBS bağlantısı yoktur.
 4. **Ücret saatliktir** ve onaylanan dakikaya göre hesaplanır.
 
-| Varsayım | Ayar | Kuralın durduğu tek dosya |
+| Karar | Ayar | Kuralın durduğu tek dosya |
 |---|---|---|
 | Halk oylaması | `event_settings.public_vote_requires_login` | `src/modules/voting/voter-identity.ts` |
 | Kontenjan | `event_settings.quota_held_on` (davet/kabul) | `src/modules/admissions/seats.ts` |
