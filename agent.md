@@ -357,41 +357,41 @@ Hatırlatmalar:
 
 ## 18 Etkinlik arşivi
 
-- [ ] 18.1 Tamamlanan her etkinliğin kendi görsel temasını koruyan kalıcı sayfası
-- [ ] 18.2 Açıklama ve tarihler
-- [ ] 18.3 Katılımcı/takımlar
-- [ ] 18.4 Organizatörler, eğitmen/yardımcılar ve jüri
-- [ ] 18.5 Sponsorlar
-- [ ] 18.6 Eğitim programı ve yarışma teması
-- [ ] 18.7 Oyunlar
-- [ ] 18.8 Kazananlar, ödüller ve sonuçlar
-- [ ] 18.9 Fotoğraflar ve videolar
-- [ ] 18.10 İstatistikler
-- [ ] 18.11 Yıllara göre arama ve filtreleme
-- [ ] 18.12 Yeni etkinliklerin geçmiş kayıtları değiştirmemesi
-- [ ] 18.13 Gizli ve kişisel verilerin genel arşivde yayımlanmaması
+- [x] 18.1 Tamamlanan her etkinliğin kendi görsel temasını koruyan kalıcı sayfası
+- [x] 18.2 Açıklama ve tarihler
+- [x] 18.3 Katılımcı/takımlar
+- [x] 18.4 Organizatörler, eğitmen/yardımcılar ve jüri
+- [x] 18.5 Sponsorlar
+- [x] 18.6 Eğitim programı ve yarışma teması
+- [x] 18.7 Oyunlar
+- [x] 18.8 Kazananlar, ödüller ve sonuçlar
+- [x] 18.9 Fotoğraflar ve videolar
+- [x] 18.10 İstatistikler
+- [x] 18.11 Yıllara göre arama ve filtreleme
+- [x] 18.12 Yeni etkinliklerin geçmiş kayıtları değiştirmemesi
+- [x] 18.13 Gizli ve kişisel verilerin genel arşivde yayımlanmaması
 
 ## 19 Yönetim paneli ve istatistikler
 
 Raporlar:
-- [ ] 19.1 Başvuru
-- [ ] 19.2 Kabul/ret
-- [ ] 19.3 Fakülte/bölüm/sınıf
-- [ ] 19.4 Programcı/tasarımcı
-- [ ] 19.5 Tekrar başvuru
-- [ ] 19.6 Devam
-- [ ] 19.7 Eğitim saati
-- [ ] 19.8 Eğitmen hakedişleri
-- [ ] 19.9 Takım teslimleri
-- [ ] 19.10 Jüri ilerlemesi
-- [ ] 19.11 Sonuçlar
-- [ ] 19.12 Bütçe
-- [ ] 19.13 Yıllar arası karşılaştırmalar
+- [x] 19.1 Başvuru
+- [x] 19.2 Kabul/ret
+- [x] 19.3 Fakülte/bölüm/sınıf
+- [x] 19.4 Programcı/tasarımcı
+- [x] 19.5 Tekrar başvuru
+- [x] 19.6 Devam
+- [x] 19.7 Eğitim saati
+- [x] 19.8 Eğitmen hakedişleri
+- [x] 19.9 Takım teslimleri
+- [x] 19.10 Jüri ilerlemesi
+- [x] 19.11 Sonuçlar
+- [x] 19.12 Bütçe
+- [x] 19.13 Yıllar arası karşılaştırmalar
 
 Sunum ve çıktı:
-- [ ] 19.14 Grafik, tablo ve filtreler
-- [ ] 19.15 Excel/CSV çıktısı
-- [ ] 19.16 Uygun raporlar için PDF çıktısı
+- [x] 19.14 Grafik, tablo ve filtreler
+- [x] 19.15 Excel/CSV çıktısı
+- [x] 19.16 Uygun raporlar için PDF çıktısı
 
 ## 20 Yapılandırma ilkesi
 

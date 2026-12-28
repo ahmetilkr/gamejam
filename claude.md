@@ -71,8 +71,8 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Medya ve sosyal paylaşım | 15 | `src/modules/media/media.ts` (görünürlük kuralı `visibleTo` içinde tek yerde), `src/components/media-card.tsx`; ekranlar `medya`, `medya/denetim`, `src/app/duvar`, `src/app/galeri`, `src/app/etkinlik/[slug]/medya`; test `tests/db/announcements-media.test.ts` |
 | Sertifika ve belgeler | 16 | `src/modules/certificates/` (`certificates` koşul, düzenleme, iptal, doğrulama; `certificate-pdf` çizim), `src/lib/pdf.ts`; ekranlar `sertifikalar`, `src/app/(uygulama)/belgelerim`, `src/app/belge`; test `tests/db/certificates.test.ts` |
 | Sponsor, kaynak ve bütçe | 17 | `src/modules/resources/` (`sponsors`, `budget` maliyet raporu ve ikram, `inventory` ekipman, alan, ayırma, organizatör görevleri); ekranlar `sponsorlar`, `butce`, `envanter`, `gorevler`; test `tests/db/resources.test.ts`, `tests/e2e/resources.spec.ts` |
-| Etkinlik arşivi | 18 | - |
-| Yönetim paneli ve raporlar | 19 | - |
+| Etkinlik arşivi | 18 | `src/modules/archive/archive.ts` (arşivlenirken özet ve tema kaydı, arama); ekranlar `src/app/arsiv`, `src/app/etkinlik/[slug]/archive-page.tsx`; test `tests/db/archive-reports.test.ts`, `tests/e2e/archive-reports.spec.ts` |
+| Yönetim paneli ve raporlar | 19 | `src/modules/reports/` (`reports` sorgular ve karşılaştırma, `export` CSV/Excel/PDF, `format` hücre yazımı), `src/components/report-table.tsx` çubuklu tablo, `src/server/report-response.ts`; ekranlar `raporlar`, `src/app/(uygulama)/karsilastirma` |
 | Yapılandırma ayarları | 20 | `src/modules/events/configuration.ts`, etkinlik menüsündeki Ayarlar, Tarihler, Tema sayfaları |
 | Mimari, hata yönetimi, arka plan işleri | 21 | `src/env.ts`, `src/instrumentation.ts`, `src/lib/errors.ts` |
 | Veritabanı şeması, migrasyon, örnek veri | 21 | `docs/veri-modeli.md`, `src/db/`, `drizzle/`, `tests/db/` |
@@ -162,4 +162,8 @@ Servis Windows açılınca kendiliğinden başlar.
 | Eğitmen ücreti, nakdi sponsorluk ve ikram bütçeye kendi kayıtlarından gelir | Aynı tutar iki kez sayılmaz; ayni destek ayrı gösterilir |
 | Kapasitesi yazılmamış çalışma alanı aynı saatte tek takıma verilir | Çakışma olmasın |
 | Arama ve ad karşılaştırmasında `tr-x-icu` harf sırası | PostgreSQL'in varsayılanı I/ı harflerini eşleştirmiyor |
+| Etkinlik arşivlenirken özet ve tema `event_archives` tablosuna kopyalanır; arşiv sayfası buradan çizilir | Sonraki değişiklikler geçmişi etkilemez (18.12). Yeniden arşivlenirse özet yenilenir |
+| Arşivde ekip ve takım üyelerinin yalnızca adı görünür | Kimin yaptığı bilinsin; numara, iletişim, not ortalaması ve ücret hiç kopyalanmaz (18.13) |
+| Rapor grafiği tablonun içinde tek renk çubuktur | Değer yazıyla da okunur; ek grafik paketi yok |
+| Excel dosyası `write-excel-file` ile yazılır | Küçük paket, açık bir güvenlik kaydı yok |
 | Next.js `cacheComponents` kapalı | Açıkken yetkisiz sayfalar 404 yerine 200 dönüyor |
