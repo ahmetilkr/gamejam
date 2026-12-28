@@ -3,7 +3,13 @@ export type AppErrorCode =
   | "QUOTA_FULL"
   | "QUOTA_EMPTY"
   | "LOGIN_REQUIRED"
-  | "INVALID_INPUT";
+  | "INVALID_INPUT"
+  | "INVALID_CREDENTIALS"
+  | "INVALID_TOKEN"
+  | "TOO_MANY_ATTEMPTS"
+  | "FORBIDDEN"
+  | "CONFLICT"
+  | "LAST_ADMIN";
 
 /** İş kuralı ihlali. Beklenmeyen hatalardan bu sınıfla ayrılır. */
 export class AppError extends Error {

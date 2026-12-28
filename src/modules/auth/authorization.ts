@@ -1,0 +1,54 @@
+import type { eventRoles } from "@/db/schema";
+import { AppError } from "@/lib/errors";
+
+export type EventRole = (typeof eventRoles.$inferSelect)["role"];
+
+/** İsteği yapan kişi. Her istekte veritabanından okunur; iptal edilmiş roller içinde bulunmaz. */
+export type Actor = {
+  userId: string;
+  sessionId: string;
+  fullName: string;
+  email: string;
+  isSystemAdmin: boolean;
+  mustChangePassword: boolean;
+  roles: { eventId: string; role: EventRole }[];
+};
+
+/** Her yetkinin hangi kaynağa bakarak verildiği. */
+type Resources = {
+  "users.manage": void;
+  "events.viewAll": void;
+  "event.view": { eventId: string };
+  "event.team.view": { eventId: string };
+  "event.role.manage": { eventId: string; role: EventRole };
+  "session.revoke": { ownerId: string };
+};
+export type Permission = keyof Resources;
+
+/** Organizatör kendi düzeyinde veya katılımcı düzeyinde yetki dağıtamaz. */
+const ROLES_MANAGED_BY_ORGANIZER: readonly EventRole[] = ["instructor", "assistant_instructor", "jury"];
+
+const hasRole = (actor: Actor, eventId: string, ...roles: EventRole[]) =>
+  actor.roles.some((r) => r.eventId === eventId && (roles.length === 0 || roles.includes(r.role)));
+
+const rules: { [P in Permission]: (actor: Actor, resource: Resources[P]) => boolean } = {
+  "users.manage": (actor) => actor.isSystemAdmin,
+  "events.viewAll": (actor) => actor.isSystemAdmin,
+  "event.view": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId),
+  "event.team.view": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
+  "event.role.manage": (actor, { eventId, role }) => actor.isSystemAdmin
+    || (hasRole(actor, eventId, "organizer") && ROLES_MANAGED_BY_ORGANIZER.includes(role)),
+  "session.revoke": (actor, { ownerId }) => actor.userId === ownerId,
+};
+
+type Args<P extends Permission> = Resources[P] extends void ? [] : [resource: Resources[P]];
+
+/** Tanımlı bir kural açıkça izin vermiyorsa sonuç rettir. */
+export function can<P extends Permission>(actor: Actor | null, permission: P, ...args: Args<P>): boolean {
+  if (!actor || actor.mustChangePassword || !Object.hasOwn(rules, permission)) return false;
+  return rules[permission](actor, args[0] as Resources[P]) === true;
+}
+
+export function authorize<P extends Permission>(actor: Actor | null, permission: P, ...args: Args<P>) {
+  if (!can(actor, permission, ...args)) throw new AppError("FORBIDDEN", "Bu işlem için yetkin yok.");
+}

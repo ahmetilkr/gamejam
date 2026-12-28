@@ -15,6 +15,13 @@
       "when": 1798469440331,
       "tag": "0001_append_only_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798469862833,
+      "tag": "0002_session_activity_and_attempt_kind",
+      "breakpoints": true
     }
   ]
 }

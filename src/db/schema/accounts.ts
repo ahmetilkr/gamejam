@@ -15,6 +15,8 @@ export const tokenPurpose = pgEnum("token_purpose", [
   "account_activation", "password_reset", "application_access", "email_verification",
 ]);
 
+export const attemptKind = pgEnum("attempt_kind", ["login", "password_reset", "password_change"]);
+
 export const users = pgTable("users", {
   id: id(),
   email: text("email").notNull(),
@@ -49,7 +51,11 @@ export const sessions = pgTable("sessions", {
   userId: uuid("user_id").notNull().references(() => users.id),
   tokenHash: text("token_hash").notNull().unique(),
   expiresAt: timestamptz("expires_at").notNull(),
+  /** Boşta kalma süresi buradan hesaplanır. */
+  lastSeenAt: timestamptz("last_seen_at").notNull().defaultNow(),
   revokedAt: timestamptz("revoked_at"),
+  ip: inet("ip"),
+  userAgent: text("user_agent"),
   createdAt: createdAt(),
 }, (t) => [index("sessions_user_id_idx").on(t.userId)]);
 
@@ -70,11 +76,12 @@ export const oneTimeTokens = pgTable("one_time_tokens", {
 
 export const loginAttempts = pgTable("login_attempts", {
   id: id(),
+  kind: attemptKind("kind").notNull().default("login"),
   email: text("email").notNull(),
   ip: inet("ip"),
   succeeded: boolean("succeeded").notNull(),
   createdAt: createdAt(),
 }, (t) => [
-  index("login_attempts_email_created_at_idx").on(sql`lower(${t.email})`, t.createdAt),
-  index("login_attempts_ip_created_at_idx").on(t.ip, t.createdAt),
+  index("login_attempts_kind_email_created_at_idx").on(t.kind, sql`lower(${t.email})`, t.createdAt),
+  index("login_attempts_kind_ip_created_at_idx").on(t.kind, t.ip, t.createdAt),
 ]);
