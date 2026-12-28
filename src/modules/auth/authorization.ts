@@ -73,6 +73,9 @@ export function can<P extends Permission>(actor: Actor | null, permission: P, ..
   return rules[permission](actor, args[0] as Resources[P]) === true;
 }
 
+/** En az bir etkinliği yönetiyor mu; hangi etkinlikleri göreceği sorguda ayrıca süzülür. */
+export const managesAnyEvent = (actor: Actor) => can(actor, "events.viewAll") || actor.roles.some((r) => can(actor, "event.manage", { eventId: r.eventId }));
+
 export function authorize<P extends Permission>(actor: Actor | null, permission: P, ...args: Args<P>) {
   if (!can(actor, permission, ...args)) throw new AppError("FORBIDDEN", "Bu işlem için yetkin yok.");
 }
