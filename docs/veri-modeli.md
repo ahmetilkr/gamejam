@@ -1,0 +1,197 @@
+# Veri Modeli (taslak 1)
+
+Durum: **taslak**. Kod ve migrasyon yazılmadı; onaydan sonra buradaki tablolar migrasyona çevrilir.
+Veritabanı: **PostgreSQL 18** (yerelde, normal Windows kurulumu). Parantez içindeki sayılar `agent.md` bölümleridir.
+
+## 1. Temel kararlar
+
+1. **Her şey etkinliğe bağlı.** Neredeyse her tabloda `event_id` vardır veya bir üst tablodan gelir. Yeni etkinlik eskisinin satırlarına dokunmaz (02, 18).
+2. **Rol kullanıcıda değil, etkinlikte durur.** `event_roles` sayesinde aynı kişi bir etkinlikte katılımcı, diğerinde eğitmen olabilir. Yalnızca sistem yöneticiliği `users` üzerindedir. Ziyaretçi, giriş yapmamış kişidir (01).
+3. **Başvuru hesap gerektirmez.** PDF'e göre hesap kabul edilince otomatik açılır. Başvuru sahibi, e-postasına gelen süreli bağlantıyla başvurusunu günceller ve sonucunu görür (03, 05).
+4. **Mükerrer kayıt veritabanında engellenir.** Yalnızca koda güvenilmez, benzersizlik kısıtı konur (21.14).
+5. **Para ve puan geçmişi kopyalanarak saklanır.** Onay anındaki ücret `earnings` içine yazılır; tarife sonradan değişse de eski hakediş değişmez (07.12).
+6. **Ayarlar tablodadır.** Kontenjan, devam eşiği, kriter ve ağırlıklar kodda sabit değildir (20).
+7. **Silmek yerine durum değiştirilir.** Takımdan ayrılma, belge iptali ve rol kaldırma tarih alanıyla tutulur. Kişisel verinin silinmesi ayrı bir işlemdir (24.13).
+
+Ortak kurallar: birincil anahtar `id` (uuid), zamanlar `timestamptz`, para `numeric(12,2)`, her tabloda `created_at`.
+
+## 2. Ana ilişkiler
+
+```mermaid
+erDiagram
+    users ||--o{ event_roles : "rol alir"
+    events ||--o{ event_roles : "rol tanimlar"
+    events ||--|| event_themes : "gorsel tema"
+    events ||--o{ event_quotas : "kontenjan"
+    events ||--o{ applications : "basvuru"
+    applications ||--o{ application_reviews : "bagimsiz puan"
+    applications ||--o{ invitations : "davet"
+    applications |o--o| participants : "katilimci olur"
+    users ||--o{ participants : "hesap"
+    events ||--o{ trainings : "egitim"
+    trainings ||--o{ training_sessions : "oturum"
+    training_sessions ||--o{ attendance_records : "yoklama"
+    participants ||--o{ attendance_records : "devam"
+    training_sessions ||--o{ work_logs : "calisma suresi"
+    work_logs ||--o| earnings : "hakedis"
+    participants ||--o{ creative_inputs : "yaratici girdi"
+    events ||--o{ teams : "takim"
+    teams ||--o{ team_members : "uyelik"
+    participants ||--o{ team_members : "uye"
+    teams ||--o| games : "oyun"
+    games ||--o{ game_versions : "surum"
+    games ||--o{ jury_evaluations : "juri"
+    games ||--o{ public_votes : "halk oyu"
+    events ||--o{ certificates : "belge"
+```
+
+## 3. Tablolar
+
+`*` zorunlu benzersizliği (UNIQUE), `→` yabancı anahtarı gösterir.
+
+### Hesap ve yetki (01, 22)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `users` | email, password_hash, full_name, phone, avatar, status (aktif/pasif), is_system_admin, must_change_password | * küçük harfli email |
+| `event_roles` | →users, →events, role (organizatör, eğitmen, yardımcı eğitmen, jüri, katılımcı), revoked_at | * kullanıcı + etkinlik + rol |
+| `sessions` | →users, token_hash, expires_at, revoked_at | * token_hash |
+| `one_time_tokens` | →users veya →applications, amaç (aktivasyon, sıfırlama, başvuru erişimi, e-posta doğrulama), token_hash, expires_at, used_at | * token_hash; iki sahipten tam biri dolu |
+| `login_attempts` | email, ip, başarılı mı, zaman | hız sınırı için indeks |
+
+### Etkinlik ve ayarlar (02, 20)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `events` | ad, slug, yıl, açıklama, konum, iletişim, kurallar, status (taslak/yayın/arşiv), görünürlük, kopyalandığı etkinlik | * slug; aynı yılda birden çok etkinlik serbest |
+| `event_phases` | →events, tür (başvuru/eğitim/yarışma/sonuç), başlangıç, bitiş | * etkinlik + tür; bitiş > başlangıç |
+| `event_settings` | →events, devam eşiği, geç kalma kuralı, takım sayısı, takımdaki programcı/tasarımcı sayısı, sınıf ve önceki ret öncelik puanları, onay süresi, eşitlik kuralı, sonuç açıklama zamanı | etkinlik başına bir satır |
+| `event_quotas` | →events, kategori, kapasite, dolu | * etkinlik + kategori; 0 ≤ dolu ≤ kapasite |
+| `event_themes` | →events, logo, kapak, arka plan, renkler, yazı tipi, ana sayfa düzeni | etkinlik başına bir satır |
+| `event_faqs` | →events, soru, cevap, sıra | |
+
+### Başvuru ve seçim (03, 04, 05)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `faculties`, `departments` | ad; bölüm →faculties | * fakülte + bölüm adı |
+| `form_fields` | →events, anahtar, etiket, tür, zorunlu mu, görünür mü, sıra, seçenekler | * etkinlik + anahtar |
+| `applications` | →events, ad-soyad, öğrenci no, telefon, e-posta, →departments, sınıf, ortalama, kategori, transkript →files, GitHub, portfolyo, deneyim, araçlar, motivasyon, e-posta doğrulama zamanı, öğrenci durumunu doğrulayan ve zamanı, status | * etkinlik + öğrenci no; * etkinlik + e-posta |
+| `application_answers` | →applications, →form_fields, değer | * başvuru + alan |
+| `github_snapshots` | →applications, veri, alınma zamanı, durum | GitHub kesilirse son kopya kullanılır |
+| `selection_criteria` | →events, ad, en az, en çok, ağırlık | ağırlık > 0; toplamın 100 olması kayıtta denetlenir |
+| `application_reviews` | →applications, puanlayan →users, özel not | * başvuru + puanlayan |
+| `application_scores` | →application_reviews, →selection_criteria, puan | * değerlendirme + kriter |
+| `selection_decisions` | →applications, karar (asil/yedek/ret), sıra, manuel mi, gerekçe, karar veren | manuel ise gerekçe zorunlu; eski kararlar durur |
+| `invitations` | →applications, status, son tarih, cevap zamanı | başvuru başına tek açık davet |
+| `participants` | →events, →users, →applications, kategori, status, ayrılma zamanı | * etkinlik + kullanıcı; * başvuru |
+
+Önceki yıllarda reddedilenler, `applications` içinde aynı öğrenci numarasının eski ret kayıtlarından bulunur.
+
+### Eğitim, ücret ve yoklama (06, 07, 08)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `trainings` | →events, başlık, açıklama | |
+| `training_sessions` | →trainings, başlangıç, planlanan dakika, konum | dakika > 0 |
+| `training_staff` | →trainings, →users, görev (eğitmen/yardımcı) | * eğitim + kişi |
+| `training_materials` | →trainings, tür, başlık, →files veya bağlantı | |
+| `training_questions`, `training_answers` | soru: →trainings, →participants; cevap: →training_questions, →users | |
+| `training_feedback` | →trainings, →participants, puan, yorum | * eğitim + katılımcı |
+| `pay_rates` | →events, →users, görev, →trainings (boşsa genel tarife), saatlik ücret, geçerlilik başlangıcı | ücret ≥ 0 |
+| `work_logs` | →training_sessions, →users, planlanan ve gerçekleşen dakika, onaylayan, onay zamanı | * oturum + kişi |
+| `earnings` | →work_logs, onaylı dakika, onay anındaki saatlik ücret, tutar, status (bekliyor/onaylandı/ödendi), ödeme tarihi, açıklama | * çalışma kaydı |
+| `earning_adjustments` | →earnings, dakika farkı, tutar farkı, gerekçe, yapan | yalnızca eklenir, değiştirilmez |
+| `attendance_qr_codes` | →training_sessions, token_hash, son geçerlilik | * token_hash |
+| `attendance_records` | →training_sessions, →participants, durum (var/geç/mazeretli/mazeretsiz), yöntem | * oturum + katılımcı |
+| `attendance_changes` | →attendance_records, eski ve yeni durum, gerekçe, yapan | yalnızca eklenir |
+
+### Yaratıcı girdi ve takım (09, 10)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `creative_input_types` | →events, tür (kavram/renk/cümle), adet, son tarih | |
+| `creative_inputs` | →participants, →creative_input_types, sıra, değer | * katılımcı + tür + sıra |
+| `team_generations` | →events, kullanılan kurallar, rastgelelik tohumu, sonuç, status (ön izleme/uygulandı/iptal), oluşturan | etkinlikte tek uygulanmış sonuç |
+| `teams` | →events, →team_generations, ad, slug, logo, profil | * etkinlik + ad |
+| `team_members` | →teams, →participants, katılma, ayrılma | katılımcı başına tek aktif üyelik |
+| `team_changes` | →teams, →participants, işlem, gerekçe, yapan | gerekçe zorunlu |
+
+### Game Jam ve oyun (11, 12)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `jam_topics` | →events, yarışma teması, açıklanma zamanı | etkinlik başına bir; erken sızmaması için `events` dışında |
+| `deadline_extensions` | →events, →teams (boşsa herkes), yeni son tarih, gerekçe | |
+| `team_tasks` | →teams, başlık, atanan, status | |
+| `devlogs` | →teams, yazan, içerik | |
+| `support_requests`, `support_messages` | →teams, konu, status, ilgilenen; mesajlar | |
+| `games` | →teams, ad, slug, açıklama, tür, motor, teknolojiler, kapak, video, repo, oynanış, status, yayınlayan | * takım; * slug |
+| `game_media`, `game_credits` | ekran görüntüleri; üye ve görevi | |
+| `game_versions` | →games, sürüm no, →files veya bağlantı, teslim zamanı, HTML5 mi, kesin mi | * oyun + sürüm no; oyun başına tek kesin sürüm |
+
+### Jüri ve sonuç (13)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `jury_criteria` | →events, ad, en az, en çok, ağırlık | `selection_criteria` ile aynı kurallar |
+| `jury_evaluations` | →games, jüri →users, status (taslak/onaylı), geri bildirim, onay zamanı | * oyun + jüri |
+| `jury_scores` | →jury_evaluations, →jury_criteria, puan | * değerlendirme + kriter |
+| `award_categories`, `awards` | ödül adı; →games, derece | * kategori + derece |
+| `event_results` | →events, →games, nihai puan, sıra, hesaplanma zamanı | * etkinlik + oyun |
+| `public_votes` | →events, →games, oy veren →users | * etkinlik + oy veren |
+
+### İletişim, medya ve belge (14, 15, 16)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `announcements`, `announcement_roles` | →events, başlık, içerik, yayın zamanı; hedef roller | * duyuru + rol |
+| `notifications` | →users, tür, içerik, okunma zamanı | |
+| `email_templates` | →events (boşsa genel), anahtar, konu, gövde | * etkinlik + anahtar |
+| `email_outbox` | alıcı, konu, gövde, status, deneme sayısı, son hata, sonraki deneme, tekrar anahtarı | * tekrar anahtarı |
+| `jobs` | tür, veri, çalışma zamanı, status, tekrar anahtarı | * tekrar anahtarı |
+| `albums`, `media_posts`, `media_items` | →events, paylaşan, açıklama, görünürlük, moderasyon durumu; dosyalar | |
+| `media_likes`, `media_comments`, `media_tags`, `media_reports` | →media_posts ve →users; etikette kişi veya takım | * gönderi + beğenen |
+| `certificate_templates` | →events, tür, tasarım, koşullar | * etkinlik + tür |
+| `certificates` | →events, →users, tür, belge no, doğrulama kodu, PDF →files, iptal zamanı ve nedeni | * belge no; * doğrulama kodu |
+
+### Sponsor, bütçe ve arşiv (17, 18)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `sponsors`, `sponsor_supports` | →events, ad, logo, bağlantı, kategori; nakdi/ayni destek ve değeri | |
+| `budget_categories`, `budget_entries` | →events; gelir/gider, planlanan ve gerçekleşen tutar, tarih | tutar ≥ 0 |
+| `equipment`, `workspaces`, `allocations` | envanter; çalışma alanı; →teams tahsisi, başlangıç, bitiş | |
+| `meal_plans` | →events, tarih, öğün, kişi sayısı, maliyet | |
+| `organizer_tasks` | →events, başlık, atanan, son tarih, status | |
+| `event_archives` | →events, yayımlanan özet, tema kopyası, arşivlenme zamanı | etkinlik başına bir; kişisel veri içermez |
+
+Eğitmen maliyeti bütçeye ayrıca yazılmaz, `earnings` ve `earning_adjustments` toplamından okunur. Böylece iki yerde farklı rakam oluşmaz.
+
+### Ortak (23, 24)
+
+| Tablo | Önemli alanlar | Kısıt |
+|---|---|---|
+| `files` | depolama anahtarı, özgün ad, yükleyen, tür, boyut, özet (sha256), özel/genel, tarama durumu | * depolama anahtarı |
+| `audit_logs` | yapan, →events, işlem, hedef tablo ve kayıt, değişiklik özeti, zaman | yalnızca eklenir; gizli veri yazılmaz |
+
+## 4. Kritik senaryolar nasıl korunuyor
+
+| Kabul testi | Veritabanındaki çözüm |
+|---|---|
+| 26.01 Mükerrer başvuru | `applications` benzersizlik kısıtı |
+| 26.02 Son kontenjana iki eş zamanlı kabul | `event_quotas` satırı transaction içinde kilitlenir; `dolu ≤ kapasite` kısıtı ikinci güvencedir |
+| 26.04 E-posta hatasında kabul korunur | Kabul ile `email_outbox` satırı aynı transaction'da yazılır, gönderim sonra yapılır |
+| 26.05 Geçici bilgi yeniden kullanılamaz | `used_at` yalnızca boşken doldurulabilir |
+| 26.09 Mükerrer yoklama | `attendance_records` benzersizlik kısıtı |
+| 26.11 Tema erken okunamaz | `jam_topics` ayrı tablo; sunucu saatine göre okunur |
+| 26.12 Ayrılan üyenin yetkisi | `team_members.ayrılma` ve `event_roles.revoked_at` birlikte güncellenir |
+| 26.16 Onaylı hakediş korunur | Ücret `earnings` içine kopyalanır, fark `earning_adjustments`'a yazılır |
+| 26.24 Eş zamanlı oylar | `public_votes` benzersizlik kısıtı |
+
+## 5. Bakmanı istediğim varsayımlar
+
+1. **Halk oylaması giriş ister** ve kişi başına etkinlikte tek oy vardır. Girişsiz oylama daha kolay katılım sağlar ama kötüye kullanımı engellemek zorlaşır.
+2. **Kontenjan davet gönderilince dolar**, reddedilince veya süresi geçince boşalır ve yedek çağrılır.
+3. **Öğrenci durumunu organizatör onaylar** (transkripte bakarak), üniversite e-postası ise bağlantıyla doğrulanır. OBS bağlantısı yoktur.
+4. **Ücret saatliktir** ve onaylanan dakikaya göre hesaplanır.
