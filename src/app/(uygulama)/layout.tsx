@@ -17,6 +17,7 @@ async function Navigation() {
     ["/bildirimler", unread ? `Bildirimler (${unread})` : "Bildirimler"],
     ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"]] : []),
     ...(can(actor, "events.create") ? [["/yonetim/bolumler", "Bölümler"], ["/yonetim/e-postalar", "E-posta metinleri"]] : []),
+    ["/belgelerim", "Belgelerim"],
     ["/profil", "Profil"],
   ];
   return (

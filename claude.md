@@ -67,10 +67,10 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Game Jam süreci | 11 | `src/modules/jam/` (`jam` tema/uzatma/izleme, `deadline` teslim zamanı, `support` destek); ekranlar `yarisma`, `destek`; test `tests/db/games.test.ts` |
 | Oyun teslim ve yayınlama | 12 | `src/modules/games/` (`games` teslim ve yayın, `html5` imzalı adres ve arşivden okuma, `game-server` ayrı kökendeki sunucu), `scripts/games-server.mts`; ekranlar `takimlar/[teamId]/oyun`, `src/app/oyun/`, `src/app/etkinlik/[slug]/oyunlar`; test `tests/e2e/jam.spec.ts` |
 | Jüri değerlendirmesi | 13 | `src/modules/jury/` (`jury-criteria`, `evaluations`, `results`), `src/modules/voting/`, `src/modules/users/registration.ts` izleyici hesabı; ekranlar `juri`, `degerlendirme`, `src/app/etkinlik/[slug]/sonuclar`, `src/app/(hesap)/kayit`; test `tests/db/jury.test.ts`, `tests/unit/ranking.test.ts` |
-| Duyuru, bildirim ve e-posta | 14 | `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP), `src/modules/jobs/`, `src/modules/notifications/notify.ts` uygulama içi bildirim, `src/app/(uygulama)/bildirimler/`, `scripts/worker.mts` |
-| Medya ve sosyal paylaşım | 15 | - |
-| Sertifika ve belgeler | 16 | - |
-| Sponsor, kaynak ve bütçe | 17 | - |
+| Duyuru, bildirim ve e-posta | 14 | `src/modules/announcements/`, ekran `duyurular`; `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP), `src/modules/jobs/`, `src/modules/notifications/notify.ts` uygulama içi bildirim, `src/app/(uygulama)/bildirimler/`, `scripts/worker.mts` |
+| Medya ve sosyal paylaşım | 15 | `src/modules/media/media.ts` (görünürlük kuralı `visibleTo` içinde tek yerde), `src/components/media-card.tsx`; ekranlar `medya`, `medya/denetim`, `src/app/duvar`, `src/app/galeri`, `src/app/etkinlik/[slug]/medya`; test `tests/db/announcements-media.test.ts` |
+| Sertifika ve belgeler | 16 | `src/modules/certificates/` (`certificates` koşul, düzenleme, iptal, doğrulama; `certificate-pdf` çizim), `src/lib/pdf.ts`; ekranlar `sertifikalar`, `src/app/(uygulama)/belgelerim`, `src/app/belge`; test `tests/db/certificates.test.ts` |
+| Sponsor, kaynak ve bütçe | 17 | `src/modules/resources/` (`sponsors`, `budget` maliyet raporu ve ikram, `inventory` ekipman, alan, ayırma, organizatör görevleri); ekranlar `sponsorlar`, `butce`, `envanter`, `gorevler`; test `tests/db/resources.test.ts`, `tests/e2e/resources.spec.ts` |
 | Etkinlik arşivi | 18 | - |
 | Yönetim paneli ve raporlar | 19 | - |
 | Yapılandırma ayarları | 20 | `src/modules/events/configuration.ts`, etkinlik menüsündeki Ayarlar, Tarihler, Tema sayfaları |
@@ -94,7 +94,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Tip kontrolü | `npm run typecheck` |
 | Lint | `npm run lint` |
 | Testler (`gamejam_test` verisini siler, migrasyonları uygular) | `npm test` |
-| Tarayıcı testleri (derler, 3100 portunda test veritabanıyla çalışır, kurulu Edge'i kullanır) | `npm run test:e2e` |
+| Tarayıcı testleri (derler, 3100 portunda test veritabanıyla çalışır, kurulu Edge'i kullanır; sunucu elle açıksa `E2E_REUSE=1` yeniden derlemez) | `npm run test:e2e` |
 | Üretim derlemesi ve çalıştırma | `npm run build`, sonra `npm start` |
 | Şema değişince migrasyon üret | `npm run db:generate -- --name=<ad>` |
 | Migrasyonları `gamejam_dev`'e uygula | `npm run db:migrate` |
@@ -155,5 +155,11 @@ Servis Windows açılınca kendiliğinden başlar.
 | Takım üretimi tohumlu rastgele; artan kişiler en küçük takımlara gider | Aynı tohum aynı sonucu verir, takım boyları en çok bir kişi farklı olur |
 | Jüri yanlış gönderirse organizatör yalnızca yeniden açar, puanı değiştiremez | 13.8 |
 | Oy değiştirilemez, kişi kendi takımına oy veremez; izleyici `/kayit` sayfasından hesap açar | 13.14 |
+| Katılımcı paylaşımı onaydan sonra görünür; ziyaretçi paylaşanın adını, yorumları ve etiketli kişileri görmez | Ayarlardan onay kapatılabilir; kişisel veri açığa çıkmaz |
+| Belgenin metni düzenlendiği an kopyalanır, PDF istek anında bu metinden çizilir | Ad veya şablon değişse de eski belge değişmez; dosya saklanmaz. İptal hemen geçerli olur, yerine yeni numarayla belge düzenlenir |
+| Belge yazı tipi DejaVu, PDFKit ile gömülür | Türkçe harfler; açık lisans |
+| Yayınlanan duyuru değiştirilemez, yalnızca silinir | Bildirimi ve e-postası gitmiş metin sonradan değişmesin |
+| Eğitmen ücreti, nakdi sponsorluk ve ikram bütçeye kendi kayıtlarından gelir | Aynı tutar iki kez sayılmaz; ayni destek ayrı gösterilir |
+| Kapasitesi yazılmamış çalışma alanı aynı saatte tek takıma verilir | Çakışma olmasın |
 | Arama ve ad karşılaştırmasında `tr-x-icu` harf sırası | PostgreSQL'in varsayılanı I/ı harflerini eşleştirmiyor |
 | Next.js `cacheComponents` kapalı | Açıkken yetkisiz sayfalar 404 yerine 200 dönüyor |

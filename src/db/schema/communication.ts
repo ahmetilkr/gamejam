@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  check, index, integer, jsonb, pgEnum, pgTable, text, unique, uuid,
+  boolean, check, index, integer, jsonb, pgEnum, pgTable, text, unique, uuid,
 } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz } from "./_shared";
 import { eventRole, users } from "./accounts";
@@ -11,12 +11,14 @@ export type NotificationContent = { title: string; body: string; href?: string }
 export const emailStatus = pgEnum("email_status", ["pending", "sending", "sent", "failed"]);
 export const jobStatus = pgEnum("job_status", ["pending", "running", "succeeded", "failed"]);
 
+/** `publishAt` gelecekteyse planlanmıştır; okuma anında sunucu saatiyle denetlenir. */
 export const announcements = pgTable("announcements", {
   id: id(),
   eventId: uuid("event_id").notNull().references(() => events.id),
   title: text("title").notNull(),
   body: text("body").notNull(),
-  publishAt: timestamptz("publish_at"),
+  publishAt: timestamptz("publish_at").notNull(),
+  sendsEmail: boolean("sends_email").notNull().default(false),
   createdBy: uuid("created_by").notNull().references(() => users.id),
   createdAt: createdAt(),
 }, (t) => [

@@ -32,6 +32,8 @@ export const FILE_POLICIES: Partial<Record<FilePurpose, Policy>> = {
   game_image: { ...image, visibility: "private", canUpload: (actor, eventId) => can(actor, "event.participate", { eventId }) },
   /** Oyunun Windows sürümü program içerebilir; arşiv yapısı denetlenir, içindeki program denetlenmez. */
   game_build: { kinds: ["zip"], maxBytes: 500 * MB, visibility: "private", allowsPrograms: true, canUpload: (actor, eventId) => can(actor, "event.participate", { eventId }) },
+  sponsor_logo: { ...image, visibility: "public", canUpload: eventManager },
+  media: { kinds: ["mp4", "webm", ...IMAGE_KINDS], maxBytes: 200 * MB, visibility: "private", canUpload: (actor, eventId) => can(actor, "event.view", { eventId }) },
   theme_image: { ...image, visibility: "public", canUpload: eventManager },
 };
 

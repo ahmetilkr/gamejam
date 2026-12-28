@@ -1,13 +1,14 @@
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import type { Database, Transaction } from "@/db/client";
 import {
-  applications, emailTemplates, eventFaqs, eventPhases, eventQuotas, events, eventSettings, eventThemes, formFields, juryCriteria, selectionCriteria,
+  applications, certificateTemplates, emailTemplates, eventFaqs, eventPhases, eventQuotas, events, eventSettings, eventThemes, formFields, juryCriteria, selectionCriteria,
 } from "@/db/schema";
 import { AppError } from "@/lib/errors";
 import { slugify } from "@/lib/slug";
 import { writeAudit } from "../audit/audit-log";
 import { defaultFormFields } from "../applications/form-fields";
 import { authorize, type Actor } from "../auth/authorization";
+import { scheduleCertificates } from "../certificates/certificates";
 import { scheduleSubmissionReminders } from "../jam/jam";
 import { lockEditableEvent } from "./event-guard";
 
@@ -38,6 +39,7 @@ async function copyConfiguration(tx: Transaction, sourceId: string, eventId: str
   const selection = await tx.select().from(selectionCriteria).where(eq(selectionCriteria.eventId, sourceId));
   const jury = await tx.select().from(juryCriteria).where(eq(juryCriteria.eventId, sourceId));
   const templates = await tx.select().from(emailTemplates).where(eq(emailTemplates.eventId, sourceId));
+  const certificates = await tx.select().from(certificateTemplates).where(eq(certificateTemplates.eventId, sourceId));
   if (!settings) throw new AppError("CONFLICT", "Kopyalanacak etkinliğin ayarları eksik.");
   await tx.insert(eventSettings).values({ ...strip(settings), resultsAnnouncedAt: null, selectionAnnouncedAt: null, juryDueAt: null, publicVoteStartsAt: null, publicVoteEndsAt: null });
   if (quotas.length) await tx.insert(eventQuotas).values(quotas.map((q) => ({ ...strip(q), filled: 0 })));
@@ -47,6 +49,7 @@ async function copyConfiguration(tx: Transaction, sourceId: string, eventId: str
   if (fields.length) await tx.insert(formFields).values(fields.map(strip));
   if (selection.length) await tx.insert(selectionCriteria).values(selection.map(strip));
   if (templates.length) await tx.insert(emailTemplates).values(templates.map((t) => ({ ...strip({ ...t, eventId: sourceId }), eventId })));
+  if (certificates.length) await tx.insert(certificateTemplates).values(certificates.map(strip));
   if (jury.length) await tx.insert(juryCriteria).values(jury.map(strip));
 }
 
@@ -122,6 +125,7 @@ export async function updateEventPhases(
     }
     const jam = ordered.find((p) => p.type === "jam");
     if (jam) await scheduleSubmissionReminders(tx, eventId, jam.endsAt);
+    await scheduleCertificates(tx, eventId);
     await writeAudit(tx, {
       actorId: actor.userId, eventId, action: "event.phases_updated", targetTable: "event_phases",
       changes: Object.fromEntries(ordered.map((p) => [p.type, [p.startsAt.toISOString(), p.endsAt.toISOString()]])),

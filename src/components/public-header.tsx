@@ -7,7 +7,11 @@ export async function PublicHeader() {
     <div className="border-b border-rule bg-surface">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 px-5 py-2">
         <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-accent">Game Jam</Link>
-        <Link href={actor ? "/panel" : "/giris"} className="inline-flex min-h-11 items-center hover:underline">{actor ? "Panelim" : "Giriş yap"}</Link>
+        <nav aria-label="Site" className="flex flex-wrap gap-x-5">
+          <Link href="/galeri" className="inline-flex min-h-11 items-center hover:underline">Galeri</Link>
+          <Link href="/belge" className="inline-flex min-h-11 items-center hover:underline">Belge doğrula</Link>
+          <Link href={actor ? "/panel" : "/giris"} className="inline-flex min-h-11 items-center hover:underline">{actor ? "Panelim" : "Giriş yap"}</Link>
+        </nav>
       </div>
     </div>
   );

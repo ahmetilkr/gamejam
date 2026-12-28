@@ -14,6 +14,8 @@ export type JobPayloads = {
   "submission.remind": { eventId: string; hours: number };
   "jury.remind": { eventId: string };
   "results.announce": { eventId: string };
+  "announcement.publish": { announcementId: string };
+  "certificates.issue": { eventId: string };
   "github.fetch": { applicationId: string };
 };
 export type JobType = keyof JobPayloads;

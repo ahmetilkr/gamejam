@@ -92,12 +92,12 @@ export const updateSettingsAction = memberAction(
     studentEmailDomains: z.string().transform((v) => [...new Set(v.toLowerCase().split(/[\s,;]+/).map((d) => d.replace(/^@/, "")).filter(Boolean))])
       .pipe(z.array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, "Alan adları balikesir.edu.tr biçiminde olmalı.")).min(1, "En az bir alan adı yaz.").max(20)),
     juryTieBreaker: z.enum(juryTieBreaker.enumValues),
-    publicVoteRequiresLogin: z.literal("on").optional(),
+    publicVoteRequiresLogin: z.literal("on").optional(), mediaRequiresApproval: z.literal("on").optional(),
   }),
-  async ({ eventId, programmerCapacity, designerCapacity, grade1, grade2, grade3, grade4, publicVoteRequiresLogin, ...settings }, actor) => {
+  async ({ eventId, programmerCapacity, designerCapacity, grade1, grade2, grade3, grade4, publicVoteRequiresLogin, mediaRequiresApproval, ...settings }, actor) => {
     const grades = Object.entries({ 1: grade1, 2: grade2, 3: grade3, 4: grade4 }).map(([grade, value]) => [grade, Number(value)] as const);
     await updateEventSettings(getDb(), actor, eventId, {
-      settings: { ...settings, publicVoteRequiresLogin: Boolean(publicVoteRequiresLogin), gradeBonusPoints: Object.fromEntries(grades.filter(([, p]) => p > 0)) },
+      settings: { ...settings, publicVoteRequiresLogin: Boolean(publicVoteRequiresLogin), mediaRequiresApproval: Boolean(mediaRequiresApproval), gradeBonusPoints: Object.fromEntries(grades.filter(([, p]) => p > 0)) },
       capacities: { programmer: programmerCapacity, designer: designerCapacity },
     });
     refreshEvent();

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
-import { eventFaqs, eventPhases, eventRoles, events, eventSettings, eventThemes, games, sponsors, users } from "@/db/schema";
+import { eventFaqs, eventPhases, eventRoles, events, eventSettings, eventThemes, games, mediaPosts, sponsors, users } from "@/db/schema";
 import { can, type Actor, type EventRole } from "../auth/authorization";
 
 export type EventRow = typeof events.$inferSelect;
@@ -14,7 +14,7 @@ export function canViewEventPage(actor: Actor | null, event: Pick<EventRow, "id"
 export async function getEventPage(db: Database, actor: Actor | null, slug: string) {
   const [event] = await db.select().from(events).where(eq(events.slug, slug));
   if (!event || !canViewEventPage(actor, event)) return null;
-  const [phases, [theme], faqs, staff, sponsorRows, publishedGames, announced] = await Promise.all([
+  const [phases, [theme], faqs, staff, sponsorRows, publishedGames, announced, sharedMedia] = await Promise.all([
     db.select().from(eventPhases).where(eq(eventPhases.eventId, event.id)).orderBy(asc(eventPhases.startsAt)),
     db.select().from(eventThemes).where(eq(eventThemes.eventId, event.id)),
     db.select().from(eventFaqs).where(eq(eventFaqs.eventId, event.id)).orderBy(asc(eventFaqs.position), asc(eventFaqs.createdAt)),
@@ -25,10 +25,11 @@ export async function getEventPage(db: Database, actor: Actor | null, slug: stri
       .from(sponsors).where(eq(sponsors.eventId, event.id)).orderBy(asc(sponsors.category), asc(sponsors.name)),
     db.$count(games, and(eq(games.eventId, event.id), eq(games.status, "published"))),
     db.$count(eventSettings, and(eq(eventSettings.eventId, event.id), sql`${eventSettings.resultsAnnouncedAt} <= now()`)),
+    db.$count(mediaPosts, and(eq(mediaPosts.eventId, event.id), eq(mediaPosts.visibility, "public"), eq(mediaPosts.moderationStatus, "approved"))),
   ]);
   const people = (...roles: EventRole[]) => [...new Set(staff.filter((s) => roles.includes(s.role)).map((s) => s.fullName))];
   return {
-    hasGames: publishedGames > 0, hasResults: announced > 0, event, phases, theme, faqs, sponsors: sponsorRows,
+    hasGames: publishedGames > 0, hasMedia: sharedMedia > 0, hasResults: announced > 0, event, phases, theme, faqs, sponsors: sponsorRows,
     organizers: people("organizer"), instructors: people("instructor", "assistant_instructor"), jury: people("jury"),
     canManage: can(actor, "event.manage", { eventId: event.id }),
   };
