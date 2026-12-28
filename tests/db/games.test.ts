@@ -1,14 +1,16 @@
 import type { AddressInfo } from "node:net";
 import { eq } from "drizzle-orm";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import * as s from "@/db/schema";
 import { findReadableFile } from "@/modules/files/access";
 import { receiveUpload } from "@/modules/files/uploads";
 import { createGameServer } from "@/modules/games/game-server";
-import { chooseFinalVersion, getGamePage, getTeamGame, saveGameDetails, setGamePublished, submitVersion } from "@/modules/games/games";
+import { addScreenshot, chooseFinalVersion, getGamePage, getTeamGame, removeScreenshot, saveGameDetails, setGamePublished, submitVersion } from "@/modules/games/games";
 import { createPlayUrl, findHtml5Root } from "@/modules/games/html5";
 import { announceTopic, extendDeadline, getJamProgress, getJamTopic, remindSubmissions, saveJamTopic } from "@/modules/jam/jam";
 import { listSupportRequests, openSupportRequest, replySupport, resolveSupport } from "@/modules/jam/support";
+import { updateTeam } from "@/modules/teams/workspace";
 import { adminActor, APP_URL, hours, once, temporaryStorage } from "../setup/application-fixtures";
 import { roleActor } from "../setup/auth-fixtures";
 import { notificationsOf } from "../setup/camp-fixtures";
@@ -114,6 +116,27 @@ describe("teslim", () => {
     await setGamePublished(db, admin, game.id, false);
     expect(await getGamePage(db, null, game.slug)).toBeNull();
   });
+});
+
+test("ekran görüntüsü ve logo yalnızca yetkilinin okuyabildiği dosyadır; silinen görsel erişilemez", async () => {
+  const admin = await adminActor(db);
+  const { event, teams: [a, b] } = await jam(db, admin);
+  const image = await sharp({ create: { width: 64, height: 36, channels: 3, background: "#123456" } }).png().toBuffer();
+  const upload = (purpose: "game_image" | "team_logo") => receiveUpload(db, disk.storage, a.actor, { purpose, eventId: event.id, name: "gorsel.png", body: once(image) });
+  const [shot, logo] = [await upload("game_image"), await upload("team_logo")];
+  await expect(addScreenshot(db, a.actor, a.team.id, { token: shot.token, caption: null })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  await saveGameDetails(db, a.actor, a.team.id, gameDetails());
+  await addScreenshot(db, a.actor, a.team.id, { token: shot.token, caption: "Bölüm 1" });
+  await updateTeam(db, a.actor, a.team.id, { name: "Takım 1", profile: null, repositoryUrl: null, logoToken: logo.token, removeLogo: false });
+  const { media: [media] } = (await getTeamGame(db, a.actor, a.team.id))!;
+  expect(media.caption).toBe("Bölüm 1");
+  expect(await findReadableFile(db, a.actor, shot.fileId)).not.toBeNull();
+  for (const actor of [null, b.actor]) expect(await findReadableFile(db, actor, shot.fileId)).toBeNull();
+  expect(await findReadableFile(db, b.actor, logo.fileId)).not.toBeNull();
+  expect(await findReadableFile(db, null, logo.fileId)).toBeNull();
+  await expect(removeScreenshot(db, b.actor, a.team.id, media.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  await removeScreenshot(db, a.actor, a.team.id, media.id);
+  expect(await findReadableFile(db, a.actor, shot.fileId)).toBeNull();
 });
 
 describe("HTML5 oyun sunucusu", () => {

@@ -56,6 +56,7 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   desk.on("pageerror", (e) => errors.push(e.message));
   await signIn(desk, "organizator");
   await desk.getByRole("link", { name: `${event.name} etkinliğini aç` }).click();
+  await desk.getByRole("link", { name: "Adaylar" }).click();
   await desk.getByRole("link", { name: "Başvurular" }).click();
   await desk.screenshot({ path: info.outputPath("basvurular.png"), fullPage: true });
   await desk.getByRole("link", { name: "Çağla Şükrü Işık" }).click();
@@ -80,6 +81,7 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   await desk.getByRole("button", { name: "Evet" }).click();
   await expect(desk.getByText(/Sonuçlar duyuruldu, 1 davet/)).toBeVisible();
   await desk.screenshot({ path: info.outputPath("kabul.png"), fullPage: true });
+  await desk.getByRole("link", { name: "Ekip", exact: true }).first().click();
   await desk.getByRole("link", { name: "E-postalar" }).click();
   await expect(desk.getByText(`Kabul edildin: ${event.name}`)).toBeVisible();
 

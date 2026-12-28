@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "tsx scripts/dev.mts",
     "worker": "tsx --env-file=.env scripts/worker.mts",
+    "games": "tsx --env-file=.env scripts/games-server.mts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
