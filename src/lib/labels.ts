@@ -45,3 +45,11 @@ export const PAY_UNIT_LABELS = { hour: "saat", session: "oturum" } as const;
 const dateOnly = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "Europe/Istanbul" });
 export const formatDate = (date: Date) => dateOnly.format(date);
 export const formatBytes = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB`);
+
+export const INPUT_KIND_LABELS = { concept: "Kavram", color: "Renk", sentence: "Kısa cümle" } as const;
+export const TASK_STATUS_LABELS = { todo: "Yapılacak", in_progress: "Yapılıyor", done: "Bitti" } as const;
+export const SUPPORT_STATUS_LABELS = { open: "Bekliyor", in_progress: "İlgileniliyor", resolved: "Çözüldü" } as const;
+export const GAME_STATUS_LABELS = { draft: "Taslak", submitted: "Teslim edildi", published: "Yayında", unpublished: "Yayından kaldırıldı" } as const;
+export const TEAM_CHANGE_LABELS = { added: "eklendi", removed: "çıkarıldı", transferred: "başka takıma geçti", left: "etkinlikten ayrıldı" } as const;
+export const TIE_BREAKER_LABELS = { criterion: "Ağırlığı en yüksek kriterin puanı", public_votes: "Halk oyu", shared: "Sıra paylaşılır" } as const;
+export const formatScore = (value: number | string) => Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 2 });

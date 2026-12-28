@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getDb } from "@/db/client";
 import { selectionOutcome } from "@/db/schema";
 import { getEnv } from "@/env";
+import { criteriaRows } from "@/lib/criteria-rows";
 import { idField } from "@/lib/form-schemas";
 import { jsonRows } from "@/lib/json-field";
 import { announceSelection, buildSelectionList, decideManually } from "@/modules/admissions/selection";
@@ -31,8 +32,6 @@ export const saveFormFieldsAction = memberAction(
   async ({ eventId, fields }, actor) => { await saveFormFields(getDb(), actor, eventId, fields); refresh(); return "Başvuru formu kaydedildi."; },
 );
 
-const number = z.coerce.number("Puan ve ağırlıkları sayı olarak yaz.").min(-1000).max(1000);
-const criteriaRows = jsonRows(z.object({ id: rowId, name: z.string().trim().min(2, "Her kritere ad yaz.").max(100), minScore: number, maxScore: number, weight: number }), 20);
 export const saveSelectionCriteriaAction = memberAction(eventOnly.extend({ criteria: criteriaRows }), async ({ eventId, criteria }, actor) => {
   await saveSelectionCriteria(getDb(), actor, eventId, criteria);
   refresh();

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { eventPhaseType, eventStatus, eventVisibility, quotaHeldOn, selectionTieBreaker, studentVerification } from "@/db/schema";
+import { eventPhaseType, eventStatus, eventVisibility, juryTieBreaker, quotaHeldOn, selectionTieBreaker, studentVerification } from "@/db/schema";
 import { emailField, idField } from "@/lib/form-schemas";
 import { parseIstanbul } from "@/lib/istanbul-time";
 import { deleteFaq, saveFaq, updateEventSettings, updateEventTheme } from "@/modules/events/configuration";
@@ -91,6 +91,7 @@ export const updateSettingsAction = memberAction(
     studentVerification: z.enum(studentVerification.enumValues),
     studentEmailDomains: z.string().transform((v) => [...new Set(v.toLowerCase().split(/[\s,;]+/).map((d) => d.replace(/^@/, "")).filter(Boolean))])
       .pipe(z.array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, "Alan adları balikesir.edu.tr biçiminde olmalı.")).min(1, "En az bir alan adı yaz.").max(20)),
+    juryTieBreaker: z.enum(juryTieBreaker.enumValues),
     publicVoteRequiresLogin: z.literal("on").optional(),
   }),
   async ({ eventId, programmerCapacity, designerCapacity, grade1, grade2, grade3, grade4, publicVoteRequiresLogin, ...settings }, actor) => {

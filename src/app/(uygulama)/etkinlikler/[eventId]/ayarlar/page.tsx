@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ActionForm, CheckboxField, Field, SelectField, SubmitButton } from "@/components/form";
 import { getDb } from "@/db/client";
+import { TIE_BREAKER_LABELS } from "@/lib/labels";
 import { can } from "@/modules/auth/authorization";
 import { getEventConfiguration } from "@/modules/events/configuration";
 import { orNotFound, requireEventActor } from "@/server/event-page";
@@ -60,6 +61,9 @@ export default async function EventSettingsPage({ params }: PageProps<"/etkinlik
         <Field label="Geç kalınan oturum yüzde kaç sayılsın" name="lateAttendancePercent" {...number} max={100} defaultValue={s?.lateAttendancePercent} />
         <Field label="Kaç dakika sonra gelen geç sayılır" name="lateAfterMinutes" {...number} max={240} defaultValue={s?.lateAfterMinutes ?? 15} />
         <Field label="QR kodunun geçerlilik süresi (saniye)" name="qrValidSeconds" {...number} min={20} max={600} defaultValue={s?.qrValidSeconds ?? 90} />
+      </Group>
+      <Group title="Jüri">
+        <SelectField label="Puan eşitse" name="juryTieBreaker" placeholder={null} defaultValue={s?.juryTieBreaker ?? "criterion"} options={Object.entries(TIE_BREAKER_LABELS).map(([value, label]) => ({ value, label }))} />
       </Group>
       <Group title="Halk oylaması">
         <CheckboxField label="Oy vermek için giriş gerekir" name="publicVoteRequiresLogin" defaultChecked={s?.publicVoteRequiresLogin ?? true}
