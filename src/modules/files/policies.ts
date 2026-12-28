@@ -1,0 +1,27 @@
+import type { files } from "@/db/schema";
+import { can, type Actor } from "../auth/authorization";
+import { IMAGE_KINDS, type FileKind } from "./inspect";
+
+export type FilePurpose = (typeof files.$inferSelect)["purpose"];
+const MB = 1024 * 1024;
+
+type Policy = {
+  kinds: readonly FileKind[];
+  maxBytes: number;
+  /** `public` dosyayı adresi bilen herkes açar; `private` dosyada okuma anında yetki denetlenir. */
+  visibility: "public" | "private";
+  canUpload: (actor: Actor | null, eventId: string) => boolean;
+};
+const eventManager: Policy["canUpload"] = (actor, eventId) => can(actor, "event.manage", { eventId });
+const image = { kinds: IMAGE_KINDS, maxBytes: 10 * MB } as const;
+
+/** Burada yazmayan amaç için yükleme yapılamaz. */
+export const FILE_POLICIES: Partial<Record<FilePurpose, Policy>> = {
+  theme_image: { ...image, visibility: "public", canUpload: eventManager },
+};
+
+/** Bir etkinliğin bütün dosyalarının toplam sınırı. */
+export const EVENT_STORAGE_LIMIT = 5 * 1024 * MB;
+/** Bir kişinin henüz bir kayda bağlamadığı dosya sayısı sınırı. */
+export const MAX_UNCLAIMED_FILES = 20;
+export const CLAIM_HOURS = 2;
