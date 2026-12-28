@@ -74,7 +74,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/yonetim/ku
       <details className="panel mb-8">
         <summary className="cursor-pointer font-semibold">Kullanıcı ekle</summary>
         <div className="mt-5 max-w-xl">
-          <ActionForm action={createUserAction}>
+          <ActionForm action={createUserAction} clearOnSuccess>
             <Field label="Ad soyad" name="fullName" autoComplete="off" required />
             <Field label="E-posta" name="email" type="email" autoComplete="off" required
               hint="Şifresini kendisi belirlesin diye bu adrese süreli bağlantı gönderilir." />

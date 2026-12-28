@@ -17,6 +17,7 @@ export default async function DashboardPage() {
       <PageHeader title={`Merhaba, ${actor.fullName}`}>
         {can(actor, "events.viewAll") ? "Sistem yöneticisi olarak bütün etkinlikleri görüyorsun." : "Rolünün olduğu etkinlikler."}
       </PageHeader>
+      {can(actor, "events.create") && <Link href="/yonetim/etkinlik-ekle" className="button button-primary mb-6">Etkinlik ekle</Link>}
       {events.length === 0 ? (
         <p className="panel">Henüz bir etkinlikte rolün yok. Bir organizatör sana rol verince etkinlik burada görünür.</p>
       ) : (
@@ -29,10 +30,7 @@ export default async function DashboardPage() {
                   <h2 className="text-lg font-semibold">{event.name}</h2>
                   <p className="text-muted">{[event.year, EVENT_STATUS_LABELS[event.status], ...roles].join(", ")}</p>
                 </div>
-                {can(actor, "event.team.view", { eventId: event.id }) && (
-                  <Link href={`/etkinlikler/${event.id}/ekip`} className="button button-quiet"
-                    aria-label={`${event.name} ekibini yönet`}>Ekibi yönet</Link>
-                )}
+                <Link href={`/etkinlikler/${event.id}`} className="button button-quiet" aria-label={`${event.name} etkinliğini aç`}>Aç</Link>
               </li>
             );
           })}

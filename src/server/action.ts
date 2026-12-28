@@ -17,10 +17,14 @@ function createAction<S extends z.ZodType, C>(
   schema: S, getContext: () => Promise<C>, handler: Handler<S, C>,
 ): Action {
   return async (_previous, formData) => {
-    const raw = Object.fromEntries(
-      [...formData].filter((entry): entry is [string, string] => typeof entry[1] === "string" && !entry[0].startsWith("$ACTION")),
-    );
-    const values = Object.fromEntries(Object.entries(raw).filter(([name]) => !isSecretField(name)));
+    const entries = [...formData]
+      .filter((entry): entry is [string, string] => typeof entry[1] === "string" && !entry[0].startsWith("$ACTION"));
+    // Adı "[]" ile biten alanlar liste olarak okunur, diğerleri tek değerdir.
+    const raw: Record<string, string | string[]> = Object.fromEntries(entries.filter(([name]) => !name.endsWith("[]")));
+    for (const [name, value] of entries) {
+      if (name.endsWith("[]")) ((raw[name.slice(0, -2)] ??= []) as string[]).push(value);
+    }
+    const values = Object.fromEntries(entries.filter(([name]) => !name.endsWith("[]") && !isSecretField(name)));
     try {
       await assertSameOrigin();
       const context = await getContext();
