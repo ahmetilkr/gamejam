@@ -7,6 +7,12 @@ const envSchema = z.object({
   APP_URL: z.url({ protocol: /^https?$/ }),
   /** Yüklenen dosyaların klasörü. `public` dışındadır; dosyalar yalnızca yetki denetleyen yoldan okunur. */
   STORAGE_DIR: z.string().min(1).default("./storage"),
+  /** Boşsa e-posta dışarı gitmez, depo klasörüne dosya olarak yazılır. Örnek: smtps://kullanici:sifre@sunucu:465 */
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+  EMAIL_FROM: z.string().min(3).optional(),
+  /** `off` yazılırsa GitHub'a hiç istek gitmez; değerlendirme elle sürer. */
+  GITHUB_API_URL: z.union([z.literal("off"), z.url({ protocol: /^https?$/ })]).default("https://api.github.com"),
+  GITHUB_TOKEN: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

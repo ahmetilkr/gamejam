@@ -45,7 +45,7 @@ export async function createUser(
   authorize(actor, "users.manage");
   await db.transaction(async (tx) => {
     const [user] = await tx.insert(users).values({ fullName: input.fullName, email: normalizeEmail(input.email) })
-      .onConflictDoNothing().returning({ id: users.id, email: users.email });
+      .onConflictDoNothing().returning({ id: users.id, email: users.email, fullName: users.fullName });
     if (!user) throw new AppError("CONFLICT", "Bu e-postayla bir hesap zaten var.");
     await sendAccountLink(tx, user, "account_activation", appUrl);
     await writeAudit(tx, { actorId: actor.userId, action: "user.created", targetTable: "users", targetId: user.id });
@@ -55,7 +55,7 @@ export async function createUser(
 export async function resendActivation(db: Database, actor: Actor, userId: string, appUrl: string) {
   authorize(actor, "users.manage");
   await db.transaction(async (tx) => {
-    const [user] = await tx.select({ id: users.id, email: users.email, status: users.status, passwordHash: users.passwordHash })
+    const [user] = await tx.select({ id: users.id, email: users.email, fullName: users.fullName, status: users.status, passwordHash: users.passwordHash })
       .from(users).where(eq(users.id, userId)).for("update");
     if (!user) throw new AppError("NOT_FOUND", "Kullanıcı bulunamadı.");
     if (user.passwordHash || user.status !== "active") {

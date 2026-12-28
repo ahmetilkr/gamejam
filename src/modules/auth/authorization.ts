@@ -21,6 +21,7 @@ type Resources = {
   "event.view": { eventId: string };
   "events.create": void;
   "event.manage": { eventId: string };
+  "applications.review": { eventId: string };
   "event.team.view": { eventId: string };
   "event.role.manage": { eventId: string; role: EventRole };
   "session.revoke": { ownerId: string };
@@ -39,6 +40,7 @@ const rules: { [P in Permission]: (actor: Actor, resource: Resources[P]) => bool
   "event.view": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId),
   "events.create": (actor) => actor.isSystemAdmin,
   "event.manage": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
+  "applications.review": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
   "event.team.view": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
   "event.role.manage": (actor, { eventId, role }) => actor.isSystemAdmin
     || (hasRole(actor, eventId, "organizer") && ROLES_MANAGED_BY_ORGANIZER.includes(role)),

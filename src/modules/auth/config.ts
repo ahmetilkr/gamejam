@@ -15,4 +15,6 @@ export const ATTEMPT_LIMITS = {
   password_change: { perEmail: 5, perIp: 30 },
   /** Girişsiz dosya yükleme (başvuru transkripti). Kampüste çok kişi aynı IP'yi paylaştığı için geniştir. */
   upload: { perEmail: 60, perIp: 60 },
+  application: { perEmail: 5, perIp: 40 },
+  application_link: { perEmail: 3, perIp: 30 },
 } as const;

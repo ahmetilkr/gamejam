@@ -3,6 +3,8 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { and, eq, sql } from "drizzle-orm";
 import { createDatabase } from "../src/db/client";
 import * as s from "../src/db/schema";
+import { DEPARTMENTS } from "./departments";
+import { defaultFormFields } from "../src/modules/applications/form-fields";
 import { hashPassword } from "../src/modules/auth/password";
 
 // Sentetik demo veri. Yalnızca bu bilgisayardaki geliştirme veritabanında çalışır.
@@ -53,6 +55,16 @@ try {
       await tx.insert(s.eventQuotas).values([
         { eventId: id, category: "programmer", capacity: 16 }, { eventId: id, category: "designer", capacity: 8 },
       ]).onConflictDoNothing();
+      await tx.insert(s.formFields).values(defaultFormFields(id)).onConflictDoNothing();
+    }
+    for (const [faculty, names] of Object.entries(DEPARTMENTS)) {
+      await tx.insert(s.faculties).values({ name: faculty }).onConflictDoNothing();
+      const [{ id }] = await tx.select().from(s.faculties).where(eq(s.faculties.name, faculty));
+      await tx.insert(s.departments).values(names.map((name) => ({ facultyId: id, name }))).onConflictDoNothing();
+    }
+    // Hiç tarihi yoksa ilk demo etkinliğin başvurusu bugünden 30 gün açık olur.
+    if (!(await tx.$count(s.eventPhases, eq(s.eventPhases.eventId, eventIds[0])))) {
+      await tx.insert(s.eventPhases).values({ eventId: eventIds[0], type: "application", startsAt: new Date(), endsAt: new Date(Date.now() + 30 * 86_400_000) });
     }
     for (const person of DEMO) {
       const email = `${person.key}@example.test`;

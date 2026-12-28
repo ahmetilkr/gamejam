@@ -66,6 +66,8 @@ export const eventSettings = pgTable("event_settings", {
   invitationResponseHours: integer("invitation_response_hours").notNull(),
   selectionTieBreaker: selectionTieBreaker("selection_tie_breaker").notNull().default("earliest_application"),
   resultsAnnouncedAt: timestamptz("results_announced_at"),
+  /** Dolana kadar başvuru sahibi seçim sonucunu göremez. */
+  selectionAnnouncedAt: timestamptz("selection_announced_at"),
   quotaHeldOn: quotaHeldOn("quota_held_on").notNull().default("invitation"),
   studentVerification: studentVerification("student_verification").notNull().default("organizer"),
   /** `university_email` seçilirse kabul edilen alan adları. */

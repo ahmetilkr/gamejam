@@ -70,6 +70,9 @@ export const applications = pgTable("applications", {
   studentVerifiedBy: uuid("student_verified_by").references(() => users.id),
   studentVerifiedAt: timestamptz("student_verified_at"),
   status: applicationStatus("status").notNull().default("submitted"),
+  /** Aydınlatma metninin onaylandığı an. */
+  privacyAcceptedAt: timestamptz("privacy_accepted_at"),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
   createdAt: createdAt(),
 }, (t) => [
   unique("applications_event_student_no_unique").on(t.eventId, t.studentNo),
