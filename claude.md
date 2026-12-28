@@ -56,9 +56,9 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 |---|---|---|
 | Kullanıcı ve yetki yönetimi | 01 | `src/modules/users/`, `src/modules/events/team-roles.ts`, `src/app/(uygulama)/` |
 | Etkinlik ve görsel tema | 02 | `src/modules/events/` (`management`, `configuration`, `theme-options`, `public-page`, `event-guard`), `src/app/(uygulama)/etkinlikler/[eventId]/`, `src/app/etkinlik/[slug]/`; test `tests/db/event-management.test.ts`, `tests/e2e/event-setup.spec.ts` |
-| Başvuru formu ve doğrulama | 03 | `src/modules/applications/student-verification.ts` (yalnızca öğrenci durumu kuralı) |
-| Aday değerlendirme ve seçim | 04 | - |
-| Kabul ve katılım onayı | 05 | `src/modules/admissions/seats.ts` (yalnızca kontenjan) |
+| Başvuru formu ve doğrulama | 03 | `src/modules/applications/` (`submission`, `form-fields`, `departments`, `application-period`), `src/app/etkinlik/[slug]/basvur/`, `src/app/basvurum/`; test `tests/db/applications.test.ts`, `tests/e2e/application-flow.spec.ts` |
+| Aday değerlendirme ve seçim | 04 | `src/modules/applications/` (`criteria`, `evaluation`, `github`), `src/modules/admissions/selection.ts`; ekranlar `etkinlikler/[eventId]/basvurular`, `kabul` |
+| Kabul ve katılım onayı | 05 | `src/modules/admissions/` (`invitations`, `seats`), `src/app/(uygulama)/panel/invitation-list.tsx`; test `tests/db/admissions.test.ts` |
 | Eğitim kampı | 06 | - |
 | Eğitmen ücretleri ve hakediş | 07 | `src/modules/payroll/earning-amount.ts` (yalnızca tutar hesabı) |
 | Yoklama ve devam | 08 | - |
@@ -67,7 +67,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Game Jam süreci | 11 | - |
 | Oyun teslim ve yayınlama | 12 | - |
 | Jüri değerlendirmesi | 13 | `src/modules/voting/voter-identity.ts` (yalnızca oy veren kimliği) |
-| Duyuru, bildirim ve e-posta | 14 | `src/modules/email/outbox.ts` (yalnızca kuyruğa yazma) |
+| Duyuru, bildirim ve e-posta | 14 | `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP), `src/modules/jobs/`, `scripts/worker.mts` |
 | Medya ve sosyal paylaşım | 15 | - |
 | Sertifika ve belgeler | 16 | - |
 | Sponsor, kaynak ve bütçe | 17 | - |
@@ -88,7 +88,8 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | İş | Komut |
 |---|---|
 | Paketleri kur | `npm install` |
-| Geliştirme sunucusu (http://localhost:3000) | `npm run dev` |
+| Geliştirme sunucusu ve arka plan süreci (http://localhost:3000) | `npm run dev` |
+| Yalnızca arka plan süreci (e-posta kuyruğu, zamanlanmış işler) | `npm run worker` |
 | Tip kontrolü | `npm run typecheck` |
 | Lint | `npm run lint` |
 | Testler (`gamejam_test` verisini siler, migrasyonları uygular) | `npm test` |
@@ -134,4 +135,11 @@ Servis Windows açılınca kendiliğinden başlar.
 | Tema renkleri kaydedilirken kontrast denetlenir | Okunmayan sayfa yayınlanamaz (metin 7, vurgu 4,5) |
 | Arşivli etkinlik yalnızca sistem yöneticisi tarafından geri açılır | Geçmiş veriler korunur |
 | Tarayıcı testinde kurulu Edge | Ayrı tarayıcı indirmeye gerek yok |
+| Aday hesap açmadan başvurur, e-postasındaki gizli bağlantıyla takip eder | Hesap yalnızca kabul edilene açılır (05.1) |
+| Doğrulanmamış başvuru, aynı numarayla gelen yenisine yerini bırakır | Başkasının numarasını yazan kişi gerçek öğrenciyi engelleyemez |
+| Sonuçlar "Sonuçları duyur" düğmesine kadar adaya görünmez | Liste istenildiği kadar düzeltilebilir |
+| Organizatör diğerlerinin puanını kendi puanını verince görür | Bağımsız değerlendirme (04.5) |
+| Boşalan yere yedek listeden sıradaki aday kendiliğinden çağrılır | 05.7 |
+| E-posta SMTP ayarı yoksa `storage/giden-e-postalar` klasörüne yazılır | Yerelde dışarı e-posta gitmez; servis seçilince yalnızca `.env` değişir |
+| GitHub bilgisi yalnızca organizatör isteyince alınır | Adayın kullanıcı adı gereksiz yere dışarı gönderilmez |
 | Next.js `cacheComponents` kapalı | Açıkken yetkisiz sayfalar 404 yerine 200 dönüyor |
