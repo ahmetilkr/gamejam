@@ -12,6 +12,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "backup": "tsx --env-file=.env scripts/backup.mts",
+    "restore": "tsx --env-file=.env scripts/restore.mts",
     "measure": "tsx --env-file=.env scripts/measure.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=.env scripts/migrate.mts dev",

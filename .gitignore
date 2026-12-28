@@ -21,3 +21,6 @@ npm-debug.log*
 
 /test-results/
 /playwright-report/
+
+# yedekler kişisel veri içerir
+/yedekler/
