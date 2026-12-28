@@ -15,3 +15,9 @@ npm-debug.log*
 # diğer
 .DS_Store
 *.pem
+
+# yüklenen dosyalar
+/storage/
+
+/test-results/
+/playwright-report/

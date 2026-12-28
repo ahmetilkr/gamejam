@@ -10,7 +10,7 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <PageHeader title="Şifremi unuttum">E-postanı yaz, yeni şifre belirlemen için bir bağlantı gönderelim.</PageHeader>
-      <ActionForm action={forgotPasswordAction}>
+      <ActionForm action={forgotPasswordAction} keepMessage>
         <Field label="E-posta" name="email" type="email" autoComplete="username" required />
         <SubmitButton pendingText="Gönderiliyor…">Bağlantı gönder</SubmitButton>
       </ActionForm>

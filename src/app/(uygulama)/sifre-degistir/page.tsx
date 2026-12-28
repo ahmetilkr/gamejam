@@ -16,7 +16,7 @@ export default async function ChangePasswordPage() {
           ? "Geçici şifreyle giriş yaptın. Devam etmek için kendi şifreni belirle."
           : "Değiştirince diğer cihazlardaki oturumların kapanır."}
       </PageHeader>
-      <ActionForm action={changePasswordAction}>
+      <ActionForm action={changePasswordAction} clearOnSuccess>
         <Field label="Mevcut şifre" name="currentPassword" type="password" autoComplete="current-password" required />
         <Field label="Yeni şifre" name="newPassword" type="password" autoComplete="new-password" required
           hint={`En az ${PASSWORD_MIN_LENGTH} karakter. Birkaç ilgisiz kelimeden oluşan bir cümle yeterli.`} />

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ActionForm, ConfirmButton, Field, SelectField, SubmitButton } from "@/components/form";
-import { PageHeader } from "@/components/page-header";
 import { getDb } from "@/db/client";
 import { eventRole } from "@/db/schema";
 import { AppError } from "@/lib/errors";
@@ -27,7 +26,7 @@ export default async function EventTeamPage({ params }: PageProps<"/etkinlikler/
 
   return (
     <>
-      <PageHeader title="Ekip">{event.name}, {event.year}. Bir kişiye birden fazla rol verebilirsin.</PageHeader>
+      <p className="mb-6 max-w-prose text-muted">{event.name} ekibi. Bir kişiye birden fazla rol verebilirsin.</p>
       <section className="panel mb-10 max-w-xl" aria-labelledby="rol-ver">
         <h2 id="rol-ver" className="mb-4 text-xl font-semibold">Rol ver</h2>
         <ActionForm action={grantRoleAction}>

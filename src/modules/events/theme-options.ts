@@ -1,0 +1,56 @@
+import type { HomeLayout, ThemeColors } from "@/db/schema/events";
+
+/** Yazı tipleri projeyle birlikte gelir; başka sunucudan indirilmez. */
+export const THEME_FONTS = {
+  system: { label: "Sistem yazı tipi", css: "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif" },
+  grotesk: { label: "Space Grotesk (teknik)", css: "\"Space Grotesk Variable\", sans-serif" },
+  fraunces: { label: "Fraunces (klasik)", css: "\"Fraunces Variable\", serif" },
+  nunito: { label: "Nunito (yuvarlak)", css: "\"Nunito Variable\", sans-serif" },
+  mono: { label: "JetBrains Mono (retro)", css: "\"JetBrains Mono Variable\", monospace" },
+} as const;
+export type ThemeFont = keyof typeof THEME_FONTS;
+
+export const HERO_STYLES = { poster: "Afiş (kapak tam genişlik)", split: "Yan yana (metin ve kapak)", plain: "Sade (kapaksız)" } as const;
+export type HeroStyle = keyof typeof HERO_STYLES;
+
+export const HOME_SECTIONS = {
+  about: "Hakkında", calendar: "Takvim", instructors: "Eğitmenler", organizers: "Organizatörler",
+  sponsors: "Sponsorlar", rules: "Kurallar", faqs: "Sık sorulan sorular", contact: "Konum ve iletişim",
+} as const;
+export type HomeSection = keyof typeof HOME_SECTIONS;
+
+export const DEFAULT_COLORS: ThemeColors = { background: "#f3f5f1", surface: "#ffffff", text: "#17211c", accent: "#14634a" };
+
+const isKeyOf = <T extends object>(object: T, key: unknown): key is keyof T => typeof key === "string" && Object.hasOwn(object, key);
+
+/** Eksik veya eski kayıtları varsayılanla tamamlar; sonradan eklenen bölüm sona gelir. */
+export function resolveLayout(layout: Partial<HomeLayout>) {
+  const saved = (layout.sections ?? []).filter((s): s is { key: HomeSection; visible: boolean } => isKeyOf(HOME_SECTIONS, s.key));
+  const missing = (Object.keys(HOME_SECTIONS) as HomeSection[]).filter((key) => !saved.some((s) => s.key === key));
+  return {
+    hero: isKeyOf(HERO_STYLES, layout.hero) ? layout.hero : "poster" as HeroStyle,
+    sections: [...saved, ...missing.map((key) => ({ key, visible: true }))],
+  };
+}
+export const resolveFont = (font: string | null | undefined) => THEME_FONTS[isKeyOf(THEME_FONTS, font) ? font : "system"].css;
+
+const channel = (hex: string, at: number) => {
+  const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+};
+const luminance = (hex: string) => 0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5);
+/** WCAG kontrast oranı (1-21). */
+export function contrast(a: string, b: string) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+/** Metin için 7 aranır; ikincil metin bu rengin soluk hali olduğu için o da 4,5'in üstünde kalır. */
+export function contrastProblems(colors: ThemeColors) {
+  const checks = [
+    ["Metin rengi arka planda", colors.text, colors.background, 7], ["Metin rengi kutularda", colors.text, colors.surface, 7],
+    ["Vurgu rengi arka planda", colors.accent, colors.background, 4.5], ["Vurgu rengi kutularda", colors.accent, colors.surface, 4.5],
+  ] as const;
+  return checks.filter(([, a, b, minimum]) => contrast(a, b) < minimum)
+    .map(([label, a, b, minimum]) => `${label} yeterince okunmuyor (kontrast ${contrast(a, b).toFixed(1)}, en az ${minimum} olmalı).`);
+}
+export const readableOn = (hex: string) => (contrast(hex, "#ffffff") >= contrast(hex, "#101010") ? "#ffffff" : "#101010");

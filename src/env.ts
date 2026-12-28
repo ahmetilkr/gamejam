@@ -5,6 +5,8 @@ const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   /** E-postalardaki bağlantıların kökü. Host başlığından üretilmez; başlık istemciden gelir. */
   APP_URL: z.url({ protocol: /^https?$/ }),
+  /** Yüklenen dosyaların klasörü. `public` dışındadır; dosyalar yalnızca yetki denetleyen yoldan okunur. */
+  STORAGE_DIR: z.string().min(1).default("./storage"),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -78,35 +78,35 @@ Yetki ve hesap:
 ## 02 Etkinlik ve görsel tema
 
 Etkinlik:
-- [ ] 02.1 Etkinlik oluşturma
-- [ ] 02.2 Taslak, yayın ve arşiv durumları
-- [ ] 02.3 Aynı yılda birden fazla etkinlik
-- [ ] 02.4 Önceki etkinliğin ayarlarından kopyalama
-- [ ] 02.5 Ad, yıl ve açıklama yönetimi
-- [ ] 02.6 Konum ve iletişim bilgisi yönetimi
-- [ ] 02.7 Kuralların yönetimi
-- [ ] 02.8 Tarihlerin yönetimi
-- [ ] 02.9 Başvuru, eğitim, yarışma ve sonuç aşamaları
-- [ ] 02.10 Programcı ve tasarımcı kontenjanları
-- [ ] 02.11 Takvim ayarları
-- [ ] 02.12 Görünürlük ayarları
+- [x] 02.1 Etkinlik oluşturma
+- [x] 02.2 Taslak, yayın ve arşiv durumları
+- [x] 02.3 Aynı yılda birden fazla etkinlik
+- [x] 02.4 Önceki etkinliğin ayarlarından kopyalama
+- [x] 02.5 Ad, yıl ve açıklama yönetimi
+- [x] 02.6 Konum ve iletişim bilgisi yönetimi
+- [x] 02.7 Kuralların yönetimi
+- [x] 02.8 Tarihlerin yönetimi
+- [x] 02.9 Başvuru, eğitim, yarışma ve sonuç aşamaları
+- [x] 02.10 Programcı ve tasarımcı kontenjanları
+- [x] 02.11 Takvim ayarları
+- [x] 02.12 Görünürlük ayarları
 
 Etkinliğe özel tema:
-- [ ] 02.13 Logo
-- [ ] 02.14 Kapak görseli
-- [ ] 02.15 Arka plan
-- [ ] 02.16 Renkler
-- [ ] 02.17 Yazı tipi
-- [ ] 02.18 Ana sayfa düzeni
+- [x] 02.13 Logo
+- [x] 02.14 Kapak görseli
+- [x] 02.15 Arka plan
+- [x] 02.16 Renkler
+- [x] 02.17 Yazı tipi
+- [x] 02.18 Ana sayfa düzeni
 
 Etkinlik sayfası:
 - [ ] 02.19 Sponsorlar bölümü
-- [ ] 02.20 Eğitmenler bölümü
-- [ ] 02.21 Organizatörler bölümü
-- [ ] 02.22 SSS bölümü
-- [ ] 02.23 Geri sayım
-- [ ] 02.24 Yayın ön izlemesi
-- [ ] 02.25 Geçmiş etkinliklerin temalarının korunması
+- [x] 02.20 Eğitmenler bölümü
+- [x] 02.21 Organizatörler bölümü
+- [x] 02.22 SSS bölümü
+- [x] 02.23 Geri sayım
+- [x] 02.24 Yayın ön izlemesi
+- [x] 02.25 Geçmiş etkinliklerin temalarının korunması
 
 ## 03 Başvuru formu ve doğrulama
 
@@ -396,17 +396,17 @@ Sunum ve çıktı:
 ## 20 Yapılandırma ilkesi
 
 Aşağıdakiler kaynak kodunda sabitlenmeyecek, yönetim panelinden ayarlanabilecek:
-- [ ] 20.1 Kontenjanlar
-- [ ] 20.2 Öncelikler
+- [x] 20.1 Kontenjanlar
+- [x] 20.2 Öncelikler
 - [ ] 20.3 Başvuru alanları
-- [ ] 20.4 Takım kuralları
-- [ ] 20.5 Devam eşiği
+- [x] 20.4 Takım kuralları
+- [x] 20.5 Devam eşiği
 - [ ] 20.6 Yaratıcı girdi türleri
 - [ ] 20.7 Ücretler
 - [ ] 20.8 Jüri kriterleri
 - [ ] 20.9 Sertifika koşulları
-- [ ] 20.10 Tarihler
-- [ ] 20.11 Görsel temalar
+- [x] 20.10 Tarihler
+- [x] 20.11 Görsel temalar
 
 ---
 
@@ -471,13 +471,13 @@ Veritabanı:
 ## 24 Dosya ve kişisel veri güvenliği
 
 Dosyalar:
-- [ ] 24.1 İzinli dosya türü kontrolü
-- [ ] 24.2 Dosya içeriği kontrolü
-- [ ] 24.3 Dosya boyutu kontrolü
-- [ ] 24.4 Güvenli dosya adları
+- [x] 24.1 İzinli dosya türü kontrolü
+- [x] 24.2 Dosya içeriği kontrolü
+- [x] 24.3 Dosya boyutu kontrolü
+- [x] 24.4 Güvenli dosya adları
 - [ ] 24.5 Zararlı dosya kontrolü
-- [ ] 24.6 Depolama kotaları
-- [ ] 24.7 Özel ve genel dosyaların ayrılması
+- [x] 24.6 Depolama kotaları
+- [x] 24.7 Özel ve genel dosyaların ayrılması
 - [ ] 24.8 Transkript ve benzeri özel dosyalara yetki kontrollü erişim
 - [ ] 24.9 Oyun dosyalarının ana sunucuda çalıştırılmaması
 - [ ] 24.10 HTML5 oyunlarının oturum ve verilerden izolasyonu
@@ -569,7 +569,7 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 
 19–24
 - [ ] 26.19 Zararlı/izinsiz dosya reddedilir
-- [ ] 26.20 Yeni görsel tema eskiyi etkilemez
+- [x] 26.20 Yeni görsel tema eskiyi etkilemez
 - [ ] 26.21 GitHub kesintisinde sistem çalışır
 - [ ] 26.22 İptal belge geçersizdir
 - [ ] 26.23 HTML5 oyun izoledir

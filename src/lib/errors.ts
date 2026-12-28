@@ -9,7 +9,11 @@ export type AppErrorCode =
   | "TOO_MANY_ATTEMPTS"
   | "FORBIDDEN"
   | "CONFLICT"
-  | "LAST_ADMIN";
+  | "LAST_ADMIN"
+  | "ARCHIVED"
+  | "FILE_REJECTED"
+  | "STORAGE_FULL"
+  | "CLOSED";
 
 /** İş kuralı ihlali. Beklenmeyen hatalardan bu sınıfla ayrılır. */
 export class AppError extends Error {

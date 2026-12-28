@@ -15,7 +15,7 @@ export const tokenPurpose = pgEnum("token_purpose", [
   "account_activation", "password_reset", "application_access", "email_verification",
 ]);
 
-export const attemptKind = pgEnum("attempt_kind", ["login", "password_reset", "password_change"]);
+export const attemptKind = pgEnum("attempt_kind", ["login", "password_reset", "password_change", "upload"]);
 
 export const users = pgTable("users", {
   id: id(),

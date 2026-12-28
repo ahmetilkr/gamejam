@@ -5,6 +5,9 @@ import {
 import { createdAt, id, score, timestamptz } from "./_shared";
 import { files } from "./files";
 
+export type ThemeColors = { background: string; surface: string; text: string; accent: string };
+export type HomeLayout = { hero: string; sections: { key: string; visible: boolean }[] };
+
 export const eventStatus = pgEnum("event_status", ["draft", "published", "archived"]);
 export const eventVisibility = pgEnum("event_visibility", ["public", "unlisted", "private"]);
 export const eventPhaseType = pgEnum("event_phase_type", ["application", "training", "jam", "results"]);
@@ -102,9 +105,9 @@ export const eventThemes = pgTable("event_themes", {
   logoFileId: uuid("logo_file_id").references(() => files.id),
   coverFileId: uuid("cover_file_id").references(() => files.id),
   backgroundFileId: uuid("background_file_id").references(() => files.id),
-  colors: jsonb("colors").$type<Record<string, string>>().notNull().default({}),
+  colors: jsonb("colors").$type<Partial<ThemeColors>>().notNull().default({}),
   fontFamily: text("font_family"),
-  homeLayout: jsonb("home_layout").$type<string[]>().notNull().default([]),
+  homeLayout: jsonb("home_layout").$type<Partial<HomeLayout>>().notNull().default({}),
   createdAt: createdAt(),
 }, (t) => [
   index("event_themes_logo_file_id_idx").on(t.logoFileId),

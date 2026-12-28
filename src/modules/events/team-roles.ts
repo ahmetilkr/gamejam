@@ -5,8 +5,9 @@ import { normalizeEmail } from "@/lib/email-address";
 import { AppError } from "@/lib/errors";
 import { writeAudit } from "../audit/audit-log";
 import { authorize, can, type Actor, type EventRole } from "../auth/authorization";
+import { lockEditableEvent } from "./event-guard";
 
-const eventSummary = { id: events.id, name: events.name, year: events.year, status: events.status };
+const eventSummary = { id: events.id, name: events.name, slug: events.slug, year: events.year, status: events.status };
 
 /** Sistem yöneticisi hepsini, diğerleri yalnızca rolü olan etkinlikleri görür. */
 export async function listAccessibleEvents(db: Database, actor: Actor) {
@@ -14,6 +15,13 @@ export async function listAccessibleEvents(db: Database, actor: Actor) {
   if (can(actor, "events.viewAll")) return query;
   const ids = actor.roles.map((r) => r.eventId).filter((eventId) => can(actor, "event.view", { eventId }));
   return ids.length ? query.where(inArray(events.id, ids)) : [];
+}
+
+export async function getEventSummary(db: Database, actor: Actor, eventId: string) {
+  authorize(actor, "event.view", { eventId });
+  const [event] = await db.select(eventSummary).from(events).where(eq(events.id, eventId));
+  if (!event) throw new AppError("NOT_FOUND", "Etkinlik bulunamadı.");
+  return event;
 }
 
 export async function getEventTeam(db: Database, actor: Actor, eventId: string) {
@@ -36,7 +44,7 @@ export async function grantEventRole(
     const [user] = await tx.select({ id: users.id }).from(users)
       .where(and(sql`lower(${users.email}) = ${normalizeEmail(input.email)}`, eq(users.status, "active")));
     if (!user) throw new AppError("NOT_FOUND", "Bu e-postayla etkin bir hesap bulunamadı.");
-    if (!(await tx.$count(events, eq(events.id, input.eventId)))) throw new AppError("NOT_FOUND", "Etkinlik bulunamadı.");
+    await lockEditableEvent(tx, input.eventId);
     const [granted] = await tx.insert(eventRoles)
       .values({ userId: user.id, eventId: input.eventId, role: input.role })
       .onConflictDoUpdate({
@@ -55,6 +63,7 @@ export async function grantEventRole(
 export async function revokeEventRole(db: Database, actor: Actor, input: { eventId: string; eventRoleId: string }) {
   authorize(actor, "event.team.view", input);
   await db.transaction(async (tx) => {
+    await lockEditableEvent(tx, input.eventId);
     const [target] = await tx.select({ role: eventRoles.role, userId: eventRoles.userId }).from(eventRoles)
       .where(and(
         eq(eventRoles.id, input.eventRoleId), eq(eventRoles.eventId, input.eventId), isNull(eventRoles.revokedAt),
