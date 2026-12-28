@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "@/db/client";
-import { applications, files } from "@/db/schema";
+import { applications, files, trainingMaterials } from "@/db/schema";
 import { writeAudit } from "../audit/audit-log";
 import { can, type Actor } from "../auth/authorization";
 import type { FilePurpose } from "./policies";
@@ -20,6 +20,9 @@ const readers: Partial<Record<FilePurpose, Reader>> = {
     }
     return application.emailVerifiedAt !== null && application.email.toLowerCase() === actor.email.toLowerCase();
   },
+  /** Bir eğitime eklenmiş materyali etkinlikte rolü olan herkes açar. */
+  training_material: async (db, actor, file) => can(actor, "event.view", { eventId: file.eventId ?? "" })
+    && (await db.$count(trainingMaterials, eq(trainingMaterials.fileId, file.id))) > 0,
 };
 
 /** Dosya yoksa da yetki yoksa da `null` döner; çağıran ikisine aynı yanıtı verir. */

@@ -10,6 +10,7 @@ import { files } from "@/db/schema";
 import { AppError } from "@/lib/errors";
 import type { Actor } from "../auth/authorization";
 import { createSecretToken, hashSecretToken } from "../auth/secret-token";
+import { assertPassiveArchive } from "./archive";
 import { assertPassivePdf, detectKind, IMAGE_KINDS, safeDisplayName } from "./inspect";
 import { CLAIM_HOURS, EVENT_STORAGE_LIMIT, FILE_POLICIES, MAX_UNCLAIMED_FILES, type FilePurpose } from "./policies";
 import type { FileStorage } from "./storage";
@@ -59,6 +60,7 @@ export async function receiveUpload(db: Database, storage: FileStorage, actor: A
     const name = safeDisplayName(upload.name);
     const { kind, mime } = detectKind(name, await readHead(temporary), policy.kinds);
     if (kind === "pdf") assertPassivePdf(await readFile(temporary));
+    if (kind === "zip" || kind === "office") await assertPassiveArchive(temporary);
 
     const storageKey = `${upload.purpose}/${key.slice(0, 2)}/${key}`;
     let stored = { sizeBytes: size, sha256: hash.digest("hex"), mimeType: mime };
@@ -116,6 +118,11 @@ export async function claimUpload(
   )).returning();
   if (!file) throw new AppError("FILE_REJECTED", "Yüklenen dosyanın süresi doldu. Dosyayı yeniden seç.");
   return file;
+}
+
+/** Kaydı silinen dosyayı süresi dolmuş gibi işaretler; içeriğini çalışan süreç siler. */
+export async function releaseFile(tx: Transaction, fileId: string) {
+  await tx.update(files).set({ claimHash: hashSecretToken(createSecretToken()), claimExpiresAt: sql`now()` }).where(eq(files.id, fileId));
 }
 
 /** Kaydedilmeden bırakılan yüklemeleri siler; çalışan süreç düzenli çağırır. */

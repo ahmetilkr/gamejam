@@ -1,7 +1,7 @@
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import type { Database, Transaction } from "@/db/client";
 import {
-  applications, eventFaqs, eventPhases, eventQuotas, events, eventSettings, eventThemes, formFields, juryCriteria, selectionCriteria,
+  applications, emailTemplates, eventFaqs, eventPhases, eventQuotas, events, eventSettings, eventThemes, formFields, juryCriteria, selectionCriteria,
 } from "@/db/schema";
 import { AppError } from "@/lib/errors";
 import { slugify } from "@/lib/slug";
@@ -36,6 +36,7 @@ async function copyConfiguration(tx: Transaction, sourceId: string, eventId: str
   const fields = await tx.select().from(formFields).where(eq(formFields.eventId, sourceId));
   const selection = await tx.select().from(selectionCriteria).where(eq(selectionCriteria.eventId, sourceId));
   const jury = await tx.select().from(juryCriteria).where(eq(juryCriteria.eventId, sourceId));
+  const templates = await tx.select().from(emailTemplates).where(eq(emailTemplates.eventId, sourceId));
   if (!settings) throw new AppError("CONFLICT", "Kopyalanacak etkinliğin ayarları eksik.");
   await tx.insert(eventSettings).values({ ...strip(settings), resultsAnnouncedAt: null, selectionAnnouncedAt: null });
   if (quotas.length) await tx.insert(eventQuotas).values(quotas.map((q) => ({ ...strip(q), filled: 0 })));
@@ -44,6 +45,7 @@ async function copyConfiguration(tx: Transaction, sourceId: string, eventId: str
   if (faqs.length) await tx.insert(eventFaqs).values(faqs.map(strip));
   if (fields.length) await tx.insert(formFields).values(fields.map(strip));
   if (selection.length) await tx.insert(selectionCriteria).values(selection.map(strip));
+  if (templates.length) await tx.insert(emailTemplates).values(templates.map((t) => ({ ...strip({ ...t, eventId: sourceId }), eventId })));
   if (jury.length) await tx.insert(juryCriteria).values(jury.map(strip));
 }
 

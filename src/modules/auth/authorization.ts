@@ -23,6 +23,12 @@ type Resources = {
   "event.manage": { eventId: string };
   "applications.review": { eventId: string };
   "event.team.view": { eventId: string };
+  /** Etkin katılımcı kaydı ayrıca veritabanından doğrulanır. */
+  "event.participate": { eventId: string };
+  "training.manage": { eventId: string };
+  /** Eğitim verebilme; belirli bir eğitime atanmış olma ayrıca denetlenir. */
+  "training.teach": { eventId: string };
+  "payroll.manage": { eventId: string };
   "event.role.manage": { eventId: string; role: EventRole };
   "session.revoke": { ownerId: string };
 };
@@ -42,6 +48,10 @@ const rules: { [P in Permission]: (actor: Actor, resource: Resources[P]) => bool
   "event.manage": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
   "applications.review": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
   "event.team.view": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
+  "event.participate": (actor, { eventId }) => hasRole(actor, eventId, "participant"),
+  "training.manage": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
+  "training.teach": (actor, { eventId }) => hasRole(actor, eventId, "instructor", "assistant_instructor"),
+  "payroll.manage": (actor, { eventId }) => actor.isSystemAdmin || hasRole(actor, eventId, "organizer"),
   "event.role.manage": (actor, { eventId, role }) => actor.isSystemAdmin
     || (hasRole(actor, eventId, "organizer") && ROLES_MANAGED_BY_ORGANIZER.includes(role)),
   "session.revoke": (actor, { ownerId }) => actor.userId === ownerId,
