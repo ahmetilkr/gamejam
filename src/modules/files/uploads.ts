@@ -33,6 +33,7 @@ export async function normalizeImage(input: Buffer) {
 export async function receiveUpload(db: Database, storage: FileStorage, actor: Actor | null, upload: Upload) {
   const policy = FILE_POLICIES[upload.purpose];
   if (!policy?.canUpload(actor, upload.eventId)) throw new AppError("FORBIDDEN", "Bu dosyayı yükleme yetkin yok.");
+  await policy.assertOpen?.(db, upload.eventId);
   await assertStorageAvailable(db, upload.eventId, actor);
 
   const key = randomUUID();

@@ -1,4 +1,6 @@
+import type { Database } from "@/db/client";
 import type { files } from "@/db/schema";
+import { assertApplicationOpen } from "../applications/application-period";
 import { can, type Actor } from "../auth/authorization";
 import { IMAGE_KINDS, type FileKind } from "./inspect";
 
@@ -11,12 +13,16 @@ type Policy = {
   /** `public` dosyayı adresi bilen herkes açar; `private` dosyada okuma anında yetki denetlenir. */
   visibility: "public" | "private";
   canUpload: (actor: Actor | null, eventId: string) => boolean;
+  /** Süre gibi veritabanına bakılan ek koşul. */
+  assertOpen?: (db: Database, eventId: string) => Promise<unknown>;
 };
 const eventManager: Policy["canUpload"] = (actor, eventId) => can(actor, "event.manage", { eventId });
 const image = { kinds: IMAGE_KINDS, maxBytes: 10 * MB } as const;
 
 /** Burada yazmayan amaç için yükleme yapılamaz. */
 export const FILE_POLICIES: Partial<Record<FilePurpose, Policy>> = {
+  /** Aday giriş yapmadan yükler; yalnızca başvuru süresi içinde. */
+  transcript: { kinds: ["pdf"], maxBytes: 10 * MB, visibility: "private", canUpload: () => true, assertOpen: assertApplicationOpen },
   theme_image: { ...image, visibility: "public", canUpload: eventManager },
 };
 
