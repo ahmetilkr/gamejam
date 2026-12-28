@@ -40,6 +40,8 @@ Next.js + TypeScript projesi kuruldu, 87 tablo `gamejam_dev` ve `gamejam_test` v
 | `src/lib/` | İş kuralı hataları, form şemaları, etiketler, güvenli hata kaydı | Ortak yardımcı gerekince |
 | `drizzle/` | Üretilen SQL migrasyonları; uygulanmış dosya değiştirilmez, yenisi eklenir | Migrasyon işlerinde |
 | `drizzle.config.ts`, `scripts/migrate.mts` | Migrasyon üretme ayarı ve uygulama betiği | Migrasyon akışı değişince |
+| `tests/e2e/`, `playwright.config.ts` | Tarayıcı testleri; `support.ts` giriş yardımcıları | Ekran akışı test edilirken |
+| `src/server/event-page.ts` | Etkinlik sayfalarının ortak yetki girişi | Etkinliğe yeni sayfa eklenince (menü: `event-navigation.ts`) |
 | `tests/unit/`, `tests/db/` | Kural testleri ve gerçek veritabanı testleri; `tests/setup/` hazırlık ve sentetik veri | Test yazarken |
 | `package.json`, `tsconfig.json`, `eslint.config.mjs`, `next.config.ts`, `vitest.config.mts` | Paketler ve araç ayarları | Paket veya araç ayarı değişince |
 | `AGENTS.md` | Next.js'in kendi ürettiği not: kod yazmadan önce `node_modules/next/dist/docs/` okunur (`agent.md` ile karıştırma) | Next.js kodu yazarken |
@@ -53,7 +55,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Modül | agent.md bölümü | Dosyalar |
 |---|---|---|
 | Kullanıcı ve yetki yönetimi | 01 | `src/modules/users/`, `src/modules/events/team-roles.ts`, `src/app/(uygulama)/` |
-| Etkinlik ve görsel tema | 02 | - |
+| Etkinlik ve görsel tema | 02 | `src/modules/events/` (`management`, `configuration`, `theme-options`, `public-page`, `event-guard`), `src/app/(uygulama)/etkinlikler/[eventId]/`, `src/app/etkinlik/[slug]/`; test `tests/db/event-management.test.ts`, `tests/e2e/event-setup.spec.ts` |
 | Başvuru formu ve doğrulama | 03 | `src/modules/applications/student-verification.ts` (yalnızca öğrenci durumu kuralı) |
 | Aday değerlendirme ve seçim | 04 | - |
 | Kabul ve katılım onayı | 05 | `src/modules/admissions/seats.ts` (yalnızca kontenjan) |
@@ -71,12 +73,12 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Sponsor, kaynak ve bütçe | 17 | - |
 | Etkinlik arşivi | 18 | - |
 | Yönetim paneli ve raporlar | 19 | - |
-| Yapılandırma ayarları | 20 | - |
+| Yapılandırma ayarları | 20 | `src/modules/events/configuration.ts`, etkinlik menüsündeki Ayarlar, Tarihler, Tema sayfaları |
 | Mimari, hata yönetimi, arka plan işleri | 21 | `src/env.ts`, `src/instrumentation.ts`, `src/lib/errors.ts` |
 | Veritabanı şeması, migrasyon, örnek veri | 21 | `docs/veri-modeli.md`, `src/db/`, `drizzle/`, `tests/db/` |
 | Kimlik doğrulama ve yetkilendirme | 22 | `src/modules/auth/`, `src/server/`, `src/app/(hesap)/`; testler `tests/db/authentication.test.ts`, `tests/db/authorization.test.ts`, `tests/db/last-admin.test.ts` |
 | Web/API güvenliği ve denetim kayıtları | 23 | `src/server/action.ts`, `src/server/request.ts`, `src/modules/audit/audit-log.ts`, `next.config.ts` (başlıklar) |
-| Dosya yükleme ve kişisel veri | 24 | - |
+| Dosya yükleme ve kişisel veri | 24 | `src/modules/files/` (`policies` izinler, `inspect` içerik denetimi, `uploads` yükleme ve bağlama, `access` okuma yetkisi, `storage` depo arayüzü), `src/app/api/dosyalar/` |
 | Ortak arayüz bileşenleri ve tema | 25 | `src/components/`, `src/app/globals.css` |
 | Testler | 25, 26 | `tests/`, `vitest.config.mts` |
 | Belgeler ve canlıya alma | 27 | - |
@@ -90,6 +92,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Tip kontrolü | `npm run typecheck` |
 | Lint | `npm run lint` |
 | Testler (`gamejam_test` verisini siler, migrasyonları uygular) | `npm test` |
+| Tarayıcı testleri (derler, 3100 portunda test veritabanıyla çalışır, kurulu Edge'i kullanır) | `npm run test:e2e` |
 | Üretim derlemesi ve çalıştırma | `npm run build`, sonra `npm start` |
 | Şema değişince migrasyon üret | `npm run db:generate -- --name=<ad>` |
 | Migrasyonları `gamejam_dev`'e uygula | `npm run db:migrate` |
@@ -126,4 +129,9 @@ Servis Windows açılınca kendiliğinden başlar.
 | Argon2id; şifre en az 15 karakter, karakter türü zorunluluğu yok | OWASP önerisi |
 | Hesap açılışı süreli etkinleştirme bağlantısıyla | Şifre e-postayla gönderilmez |
 | Organizatör yalnızca eğitmen, yardımcı eğitmen ve jüri rolü verir | Kendi düzeyinde yetki dağıtamasın |
+| Dosya önce yüklenir, dönen gizli belirteç formla gönderilip kayda bağlanır | Yükleme ilerlemesi görünür; başkasının dosyası kayda eklenemez; bağlanmayan dosya 2 saatte silinir |
+| Yüklenen görsel WebP'ye yeniden kodlanır | Boyut küçülür, konum bilgisi ve gizlenmiş veri atılır |
+| Tema renkleri kaydedilirken kontrast denetlenir | Okunmayan sayfa yayınlanamaz (metin 7, vurgu 4,5) |
+| Arşivli etkinlik yalnızca sistem yöneticisi tarafından geri açılır | Geçmiş veriler korunur |
+| Tarayıcı testinde kurulu Edge | Ayrı tarayıcı indirmeye gerek yok |
 | Next.js `cacheComponents` kapalı | Açıkken yetkisiz sayfalar 404 yerine 200 dönüyor |
