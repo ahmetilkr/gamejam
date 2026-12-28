@@ -85,7 +85,7 @@ async function notifyTagged(tx: Parameters<Parameters<Database["transaction"]>[0
   });
 }
 
-export type MediaFilter = { eventId?: string; albumId?: string; from?: Date; to?: Date; status?: "pending" | "rejected"; page: number; listedOnly?: boolean; perPage?: number };
+export type MediaFilter = { eventId?: string; albumId?: string; from?: Date; to?: Date; status?: "pending" | "rejected"; page: number; listedOnly?: boolean; forWall?: boolean; perPage?: number };
 
 /** Ziyaretçiye paylaşan kişinin adı, etiketlenen kişiler ve yorumlar dönmez; takımlar görünür. */
 export async function listPosts(db: Database, actor: Actor | null, filter: MediaFilter) {
@@ -95,9 +95,10 @@ export async function listPosts(db: Database, actor: Actor | null, filter: Media
     filter.from ? gte(mediaPosts.createdAt, filter.from) : undefined, filter.to ? lt(mediaPosts.createdAt, filter.to) : undefined,
     filter.status ? eq(mediaPosts.moderationStatus, filter.status) : undefined,
     // Genel galeride yalnızca listelenen etkinlikler ve onaylı paylaşımlar bulunur.
+    filter.forWall ? and(eq(mediaPosts.moderationStatus, "approved"), sql`${mediaPosts.visibility} <> 'private'`, sql`(${mediaPosts.albumId} is null or ${albums.visibility} <> 'private')`) : undefined,
     filter.listedOnly ? and(eq(events.visibility, "public"), inArray(events.status, ["published", "archived"]), eq(mediaPosts.visibility, "public"), eq(mediaPosts.moderationStatus, "approved")) : undefined,
   );
-  const [{ total }] = await db.select({ total: count() }).from(mediaPosts).innerJoin(events, eq(events.id, mediaPosts.eventId)).where(where);
+  const [{ total }] = await db.select({ total: count() }).from(mediaPosts).innerJoin(events, eq(events.id, mediaPosts.eventId)).leftJoin(albums, eq(albums.id, mediaPosts.albumId)).where(where);
   const pageCount = Math.max(1, Math.ceil(total / perPage));
   const page = Math.min(Math.max(1, filter.page), pageCount);
   const rows = await db.select({ post: mediaPosts, author: users.fullName, eventName: events.name, eventSlug: events.slug, album: albums.title }).from(mediaPosts)
@@ -226,3 +227,8 @@ export async function listReports(db: Database, actor: Actor, eventId: string) {
   }).from(mediaReports).innerJoin(mediaPosts, eq(mediaPosts.id, mediaReports.postId)).innerJoin(users, eq(users.id, mediaReports.reporterId))
     .where(and(eq(mediaPosts.eventId, eventId), eq(mediaReports.status, "open"))).orderBy(asc(mediaReports.createdAt));
 }
+
+/** Genel galerinin süzgecindeki etkinlikler. */
+export const listGalleryEvents = (db: Database) => db.selectDistinct({ id: events.id, slug: events.slug, name: events.name, year: events.year }).from(events)
+  .innerJoin(mediaPosts, and(eq(mediaPosts.eventId, events.id), eq(mediaPosts.visibility, "public"), eq(mediaPosts.moderationStatus, "approved")))
+  .where(and(eq(events.visibility, "public"), inArray(events.status, ["published", "archived"]))).orderBy(desc(events.year), asc(events.name));

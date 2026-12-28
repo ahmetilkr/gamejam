@@ -77,16 +77,17 @@ const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const createNumber = (year: number) => `GJ${year}-${Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("")}`;
 
 type Template = typeof certificateTemplates.$inferSelect;
+const buildContent = (template: Template, event: typeof events.$inferSelect, theme: typeof eventThemes.$inferSelect | undefined, r: Recipient) => ({
+  ...template.design, fullName: r.fullName, eventName: event.name, accent: theme?.colors.accent ?? DEFAULT_COLORS.accent, logoFileId: theme?.logoFileId ?? null, issuedOn: istanbulDay(new Date()),
+  body: template.design.body.replaceAll("{ad}", r.fullName).replaceAll("{etkinlik}", event.name).replaceAll("{yil}", String(event.year)).replaceAll("{detay}", r.detail),
+});
 async function insertCertificates(tx: Transaction, eventId: string, template: Template, recipients: Recipient[]) {
   if (!recipients.length) return [];
   const [event] = await tx.select().from(events).where(eq(events.id, eventId));
   const [theme] = await tx.select().from(eventThemes).where(eq(eventThemes.eventId, eventId));
-  const fill = (text: string, r: Recipient) => text.replaceAll("{ad}", r.fullName).replaceAll("{etkinlik}", event.name).replaceAll("{yil}", String(event.year)).replaceAll("{detay}", r.detail);
   const issued = await tx.insert(certificates).values(recipients.map((r) => ({
     eventId, userId: r.userId, type: template.type, subjectKey: r.subjectKey, certificateNo: createNumber(event.year), verificationCode: randomBytes(16).toString("base64url"),
-    content: {
-      ...template.design, body: fill(template.design.body, r), fullName: r.fullName, eventName: event.name, accent: theme?.colors.accent ?? DEFAULT_COLORS.accent, logoFileId: theme?.logoFileId ?? null, issuedOn: istanbulDay(new Date()),
-    },
+    content: buildContent(template, event, theme, r),
   }))).onConflictDoNothing().returning();
   for (const c of issued) await notifyUsers(tx, [c.userId], { type: "certificate", eventId, title: `${CERTIFICATE_TYPES[template.type as CertificateType].label} hazır`, body: event.name, href: "/belgelerim", key: `certificate:${c.id}` });
   return issued;
@@ -168,6 +169,15 @@ export async function getCertificateManagement(db: Database, actor: Actor, event
     db.select({ threshold: eventSettings.attendanceThresholdPercent }).from(eventSettings).where(eq(eventSettings.eventId, eventId)),
   ]);
   return { templates, issued, threshold: settings?.threshold ?? 0 };
+}
+
+/** Kaydedilmeyen örnek belge. */
+export async function getSampleCertificate(db: Database, actor: Actor, eventId: string, type: string) {
+  authorize(actor, "event.manage", { eventId });
+  if (!isKnownType(type)) return null;
+  const [row] = await db.select({ template: certificateTemplates, event: events, theme: eventThemes }).from(certificateTemplates).innerJoin(events, eq(events.id, certificateTemplates.eventId)).leftJoin(eventThemes, eq(eventThemes.eventId, events.id))
+    .where(and(eq(certificateTemplates.eventId, eventId), eq(certificateTemplates.type, type)));
+  return row ? { certificateNo: "ÖRNEK", verificationCode: "ornek", content: buildContent(row.template, row.event, row.theme ?? undefined, { userId: "", fullName: "Örnek Katılımcı", subjectKey: "", detail: "En iyi oyun" }) } : null;
 }
 
 export const listOwnCertificates = (db: Database, actor: Actor) => db.select().from(certificates).where(eq(certificates.userId, actor.userId)).orderBy(desc(certificates.createdAt));

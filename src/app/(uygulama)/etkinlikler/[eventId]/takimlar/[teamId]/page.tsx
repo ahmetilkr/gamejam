@@ -16,6 +16,7 @@ import { getJamTopic } from "@/modules/jam/jam";
 import { listSupportRequests } from "@/modules/jam/support";
 import { listTeamFeedback } from "@/modules/jury/results";
 import { listTeamInputs } from "@/modules/teams/creative-inputs";
+import { listTeamAllocations } from "@/modules/resources/inventory";
 import { getWorkspace } from "@/modules/teams/workspace";
 import { orNotFound, requireEventActor } from "@/server/event-page";
 import { addDevlogAction, deleteTaskAction, openSupportAction, saveTaskAction, updateTeamAction } from "../../competition-actions";
@@ -29,8 +30,8 @@ export default async function TeamPage({ params }: PageProps<"/etkinlikler/[even
   if (!z.uuid().safeParse(teamId).success) notFound();
   const db = getDb();
   const { team, members, tasks, logs, isMember, manages } = await orNotFound(getWorkspace(db, actor, eventId, teamId));
-  const [inputs, topic, deadline, support, game] = await Promise.all([
-    listTeamInputs(db, actor, teamId), getJamTopic(db, actor, eventId), getTeamDeadline(db, eventId, teamId), listSupportRequests(db, actor, eventId, teamId), getTeamGame(db, actor, teamId),
+  const [inputs, topic, deadline, support, game, resources] = await Promise.all([
+    listTeamInputs(db, actor, teamId), getJamTopic(db, actor, eventId), getTeamDeadline(db, eventId, teamId), listSupportRequests(db, actor, eventId, teamId), getTeamGame(db, actor, teamId), listTeamAllocations(db, eventId, teamId),
   ]);
   const feedback = game ? await listTeamFeedback(db, eventId, game.game.id) : [];
   const now = new Date();
@@ -56,6 +57,9 @@ export default async function TeamPage({ params }: PageProps<"/etkinlikler/[even
             {game ? <p>{game.game.name}: {GAME_STATUS_LABELS[game.game.status]}{game.final && `, ${game.final.version.versionNo}. sürüm`}. <Link href={`/oyun/${game.game.slug}`} className="link">Oyun sayfası</Link></p> : <p className="text-muted">Henüz oyun bilgisi girilmedi.</p>}
             <Link href={`/etkinlikler/${eventId}/takimlar/${teamId}/oyun`} className="button button-primary justify-self-start">{isMember && deadline?.isOpen ? "Oyunu düzenle ve teslim et" : "Teslimi gör"}</Link>
           </section>
+          {resources.length > 0 && (
+            <section aria-labelledby="kaynaklar"><h3 id="kaynaklar" className="mb-3 text-xl font-semibold">Size ayrılanlar</h3><ul className="rows">{resources.map((r) => <li key={r.id}>{r.workspace ?? `${r.quantity} × ${r.equipment}`}<span className="text-muted">, {formatDateTime(r.startsAt)} – {formatDateTime(r.endsAt)}</span></li>)}</ul></section>
+          )}
           {feedback.length > 0 && (
             <section aria-labelledby="juri-notu"><h3 id="juri-notu" className="mb-3 text-xl font-semibold">Jüri geri bildirimi</h3><ul className="rows">{feedback.map((f, i) => <li key={i} className="whitespace-pre-line">{f}</li>)}</ul></section>
           )}

@@ -53,3 +53,10 @@ export const GAME_STATUS_LABELS = { draft: "Taslak", submitted: "Teslim edildi",
 export const TEAM_CHANGE_LABELS = { added: "eklendi", removed: "çıkarıldı", transferred: "başka takıma geçti", left: "etkinlikten ayrıldı" } as const;
 export const TIE_BREAKER_LABELS = { criterion: "Ağırlığı en yüksek kriterin puanı", public_votes: "Halk oyu", shared: "Sıra paylaşılır" } as const;
 export const formatScore = (value: number | string) => Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+
+export const MEDIA_VISIBILITY_LABELS = { event_members: "Yalnızca etkinliktekiler", public: "Herkese açık", private: "Yalnızca organizatörler ve ben" } as const;
+export const MEDIA_STATUS_LABELS = { pending: "Onay bekliyor", approved: "Yayında", rejected: "Kaldırıldı" } as const;
+export const SUPPORT_KIND_LABELS = { cash: "Nakdi", in_kind: "Ayni" } as const;
+export const DIRECTION_LABELS = { income: "Gelir", expense: "Gider" } as const;
+export const MEAL_LABELS = { breakfast: "Kahvaltı", lunch: "Öğle yemeği", dinner: "Akşam yemeği", snack: "Ara ikram" } as const;
+export const toOptions = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));

@@ -69,6 +69,9 @@ export default async function EventSettingsPage({ params }: PageProps<"/etkinlik
         <CheckboxField label="Oy vermek için giriş gerekir" name="publicVoteRequiresLogin" defaultChecked={s?.publicVoteRequiresLogin ?? true}
           hint="Kapatırsan aynı kişinin birden çok oy vermesini engellemek zorlaşır." />
       </Group>
+      <Group title="Medya">
+        <CheckboxField label="Paylaşımlar organizatör onayından sonra görünür" name="mediaRequiresApproval" defaultChecked={s?.mediaRequiresApproval ?? true} />
+      </Group>
       {event.status !== "archived" && <SubmitButton pendingText="Kaydediliyor…">Ayarları kaydet</SubmitButton>}
     </ActionForm>
   );

@@ -100,7 +100,7 @@ Etkinliğe özel tema:
 - [x] 02.18 Ana sayfa düzeni
 
 Etkinlik sayfası:
-- [ ] 02.19 Sponsorlar bölümü
+- [x] 02.19 Sponsorlar bölümü
 - [x] 02.20 Eğitmenler bölümü
 - [x] 02.21 Organizatörler bölümü
 - [x] 02.22 SSS bölümü
@@ -297,9 +297,9 @@ Teslim ve yayın:
 
 ## 14 Duyuru ve bildirim
 
-- [ ] 14.1 Etkinlik bazlı duyurular
-- [ ] 14.2 Rol bazlı duyurular
-- [ ] 14.3 Planlanmış yayın
+- [x] 14.1 Etkinlik bazlı duyurular
+- [x] 14.2 Rol bazlı duyurular
+- [x] 14.3 Planlanmış yayın
 - [x] 14.4 Uygulama içi bildirimler
 - [x] 14.5 E-posta bildirimleri
 - [x] 14.6 Okunma durumu
@@ -314,46 +314,46 @@ Hatırlatmalar:
 
 ## 15 Medya ve sosyal paylaşım
 
-- [ ] 15.1 Katılımcı ve organizatörlerin fotoğraf/video paylaşması
-- [ ] 15.2 Açıklama
-- [ ] 15.3 Beğeni
-- [ ] 15.4 Yorum
-- [ ] 15.5 Kişi ve takım etiketleme
-- [ ] 15.6 Uygunsuz içerik bildirimi
-- [ ] 15.7 Moderasyon
-- [ ] 15.8 Albümler
-- [ ] 15.9 Etkinlik ve tarih filtreleri
-- [ ] 15.10 Herkese açık veya etkinliğe özel görünürlük
-- [ ] 15.11 Büyük ekran için canlı paylaşım duvarı
-- [ ] 15.12 Görsel optimizasyonu
+- [x] 15.1 Katılımcı ve organizatörlerin fotoğraf/video paylaşması
+- [x] 15.2 Açıklama
+- [x] 15.3 Beğeni
+- [x] 15.4 Yorum
+- [x] 15.5 Kişi ve takım etiketleme
+- [x] 15.6 Uygunsuz içerik bildirimi
+- [x] 15.7 Moderasyon
+- [x] 15.8 Albümler
+- [x] 15.9 Etkinlik ve tarih filtreleri
+- [x] 15.10 Herkese açık veya etkinliğe özel görünürlük
+- [x] 15.11 Büyük ekran için canlı paylaşım duvarı
+- [x] 15.12 Görsel optimizasyonu
 
 ## 16 Sertifika ve belgeler
 
-- [ ] 16.1 Katılımcı belgesi
-- [ ] 16.2 Eğitmen belgesi
-- [ ] 16.3 Yardımcı eğitmen belgesi
-- [ ] 16.4 Jüri belgesi
-- [ ] 16.5 Ödül belgesi
-- [ ] 16.6 Etkinlik bazlı şablonlar
-- [ ] 16.7 PDF üretimi
-- [ ] 16.8 Devam/katılım koşullarına göre otomatik belge tanımlama
-- [ ] 16.9 Benzersiz belge numarası veya QR ile doğrulama
-- [ ] 16.10 Belge iptali
-- [ ] 16.11 Geçmiş belgelerin görüntülenmesi
+- [x] 16.1 Katılımcı belgesi
+- [x] 16.2 Eğitmen belgesi
+- [x] 16.3 Yardımcı eğitmen belgesi
+- [x] 16.4 Jüri belgesi
+- [x] 16.5 Ödül belgesi
+- [x] 16.6 Etkinlik bazlı şablonlar
+- [x] 16.7 PDF üretimi
+- [x] 16.8 Devam/katılım koşullarına göre otomatik belge tanımlama
+- [x] 16.9 Benzersiz belge numarası veya QR ile doğrulama
+- [x] 16.10 Belge iptali
+- [x] 16.11 Geçmiş belgelerin görüntülenmesi
 
 ## 17 Sponsor, kaynak ve bütçe
 
-- [ ] 17.1 Sponsor adı, logosu, bağlantısı ve kategorisi
-- [ ] 17.2 Nakdi ve ayni destek kaydı
-- [ ] 17.3 Etkinlik bütçesi
-- [ ] 17.4 Gelir/gider ve harcama kategorileri
-- [ ] 17.5 Eğitmen maliyetlerinin bütçeye yansıtılması
-- [ ] 17.6 Bilgisayar/ekipman envanteri
-- [ ] 17.7 Takım ve çalışma alanı tahsisi
-- [ ] 17.8 Yemek/ikram planlaması
-- [ ] 17.9 Organizatörler arasında görev dağılımı
-- [ ] 17.10 Görev durumu
-- [ ] 17.11 Etkinlik maliyet raporu
+- [x] 17.1 Sponsor adı, logosu, bağlantısı ve kategorisi
+- [x] 17.2 Nakdi ve ayni destek kaydı
+- [x] 17.3 Etkinlik bütçesi
+- [x] 17.4 Gelir/gider ve harcama kategorileri
+- [x] 17.5 Eğitmen maliyetlerinin bütçeye yansıtılması
+- [x] 17.6 Bilgisayar/ekipman envanteri
+- [x] 17.7 Takım ve çalışma alanı tahsisi
+- [x] 17.8 Yemek/ikram planlaması
+- [x] 17.9 Organizatörler arasında görev dağılımı
+- [x] 17.10 Görev durumu
+- [x] 17.11 Etkinlik maliyet raporu
 
 ## 18 Etkinlik arşivi
 
@@ -404,7 +404,7 @@ Aşağıdakiler kaynak kodunda sabitlenmeyecek, yönetim panelinden ayarlanabile
 - [x] 20.6 Yaratıcı girdi türleri
 - [x] 20.7 Ücretler
 - [x] 20.8 Jüri kriterleri
-- [ ] 20.9 Sertifika koşulları
+- [x] 20.9 Sertifika koşulları
 - [x] 20.10 Tarihler
 - [x] 20.11 Görsel temalar
 
@@ -571,7 +571,7 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 - [x] 26.19 Zararlı/izinsiz dosya reddedilir
 - [x] 26.20 Yeni görsel tema eskiyi etkilemez
 - [x] 26.21 GitHub kesintisinde sistem çalışır
-- [ ] 26.22 İptal belge geçersizdir
+- [x] 26.22 İptal belge geçersizdir
 - [x] 26.23 HTML5 oyun izoledir
 - [x] 26.24 Eş zamanlı oylar tutarlı kalır
 

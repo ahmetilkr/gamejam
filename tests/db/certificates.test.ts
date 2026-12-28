@@ -116,7 +116,7 @@ describe("belgeler", () => {
   });
 
   test("PDF Türkçe harflerle üretilir; yönetim yalnızca etkinliği yönetene açıktır", async () => {
-    const { event, admin, came, instructor, template, issue } = await attended();
+    const { event, came, instructor, template, issue } = await attended();
     await template("participation");
     await issue("participation");
     const [own] = await listOwnCertificates(db, came.actor);

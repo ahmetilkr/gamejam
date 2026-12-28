@@ -29,8 +29,15 @@ export function eventNavigation(actor: Actor, eventId: string): NavigationItem[]
     ["Yarışma", "destek", "Destek", can(actor, "support.answer", scope)],
     ["Yarışma", "degerlendirme", "Değerlendirmem", can(actor, "jury.evaluate", scope)],
     ["Yarışma", "juri", "Jüri ve sonuçlar", competes],
+    ["Paylaşım", "duyurular", "Duyurular", views],
+    ["Paylaşım", "medya", "Medya", views],
+    ["Paylaşım", "sertifikalar", "Sertifikalar", manages],
+    ["Paylaşım", "e-postalar", "E-postalar", manages],
+    ["Kaynaklar", "sponsorlar", "Sponsorlar", manages],
+    ["Kaynaklar", "butce", "Bütçe", manages],
+    ["Kaynaklar", "envanter", "Ekipman ve alan", manages],
+    ["Kaynaklar", "gorevler", "Görevler", manages],
     ["Ekip", "ekip", "Ekip", can(actor, "event.team.view", scope)],
-    ["Ekip", "e-postalar", "E-postalar", manages],
   ];
   return items.filter(([, , , visible]) => visible).map(([group, segment, label]) => ({ group, label, href: `/etkinlikler/${eventId}/${segment}` }));
 }

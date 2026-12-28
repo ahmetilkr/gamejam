@@ -6,6 +6,8 @@ import { testDatabaseUrl } from "./tests/setup/test-database";
 
 const PORT = 3100;
 const url = `http://localhost:${PORT}`;
+/** Yalnızca test dosyası değişirken: sunucu elle açıksa yeniden derlenmez. Tam denetimde kullanılmaz. */
+const isServerRunning = process.env.E2E_REUSE === "1";
 
 const env = {
   DATABASE_URL: testDatabaseUrl(), APP_URL: url, STORAGE_DIR: path.join(tmpdir(), "gamejam-e2e-storage"),
@@ -27,12 +29,12 @@ export default defineConfig({
     command: `npm run build && npx next start -H localhost -p ${PORT}`,
     url: `${url}/giris`,
     timeout: 180_000,
-    reuseExistingServer: false,
+    reuseExistingServer: isServerRunning,
     env,
   }, {
     command: "npx tsx scripts/games-server.mts",
     port: PORT + 1,
-    reuseExistingServer: false,
+    reuseExistingServer: isServerRunning,
     env,
   }],
 });

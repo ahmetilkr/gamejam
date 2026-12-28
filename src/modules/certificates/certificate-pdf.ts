@@ -9,7 +9,7 @@ import { createPdf } from "@/lib/pdf";
 import type { FileStorage } from "../files/storage";
 
 /** Belgeyi düzenlendiği andaki metinle çizer. QR kodu doğrulama sayfasını açar. */
-export async function renderCertificate(db: Database, storage: FileStorage, certificate: typeof certificates.$inferSelect, appUrl: string) {
+export async function renderCertificate(db: Database, storage: FileStorage, certificate: Pick<typeof certificates.$inferSelect, "certificateNo" | "verificationCode" | "content">, appUrl: string) {
   const c = certificate.content;
   const verifyUrl = new URL(`/belge/${certificate.verificationCode}`, appUrl).toString();
   const qr = await QRCode.toBuffer(verifyUrl, { margin: 0, width: 400 });
