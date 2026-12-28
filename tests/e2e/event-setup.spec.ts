@@ -6,7 +6,14 @@ test("yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes gö
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  const name = `Ekran Jam ${process.env.E2E_RUN}`;
+  /** Playwright görüntü alırken sayfaya stil ekler; içerik ilkesi onu engelleyince WebKit konsola yazar. Bu ileti uygulamanın değildir. */
+  const screenshot = async (options: Parameters<typeof page.screenshot>[0]) => {
+    const before = errors.length;
+    await page.screenshot(options);
+    await page.evaluate(() => 0);
+    if (info.project.name === "webkit") errors.push(...errors.splice(before).filter((message) => !message.startsWith("Refused to apply a stylesheet")));
+  };
+  const name = `Ekran Jam ${process.env.E2E_RUN} ${info.project.name}`;
   await signIn(page, "admin");
   await page.getByRole("link", { name: "Etkinlik ekle" }).click();
   await page.getByLabel("Etkinlik adı").fill(name);
@@ -49,7 +56,7 @@ test("yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes gö
   await expect(page.getByText(/kapak.png hazır/)).toBeVisible();
   await page.getByRole("button", { name: "Temayı kaydet" }).click();
   await expect(page.getByText("Tema kaydedildi.")).toBeVisible();
-  await page.screenshot({ path: info.outputPath("tema.png"), fullPage: true });
+  await screenshot({ path: info.outputPath("tema.png"), fullPage: true });
 
   await page.goto(slug);
   await expect(page.getByText("Ön izleme. Bu sayfa henüz yayında değil")).toBeVisible();

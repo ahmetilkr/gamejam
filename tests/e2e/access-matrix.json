@@ -51,6 +51,7 @@
  "/karsilastirma/disa-aktar": ["yonetici", "organizator"],
  "/panel": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci", "rolu-olmayan"],
  "/profil": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci", "rolu-olmayan"],
+ "/profil/iki-asamali": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci", "rolu-olmayan"],
  "/profil/oturumlar": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci", "rolu-olmayan"],
  "/sifre-degistir": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci", "rolu-olmayan"],
  "/yoklama/[token]": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci", "rolu-olmayan"],
@@ -58,5 +59,6 @@
  "/yonetim/denetim": ["yonetici"],
  "/yonetim/e-postalar": ["yonetici"],
  "/yonetim/etkinlik-ekle": ["yonetici"],
+ "/yonetim/guvenlik": ["yonetici"],
  "/yonetim/kullanicilar": ["yonetici"]
 }

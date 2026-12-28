@@ -5,7 +5,7 @@ import sharp from "sharp";
 import * as s from "@/db/schema";
 import { adminActor, openEvent, PDF } from "../setup/application-fixtures";
 import { openTestDatabase } from "../setup/test-database";
-import { accountEmail, expectNoOverflow, localDateTime, signIn } from "./support";
+import { accountEmail, expectNoOverflow, localDateTime, signIn, phoneOptions } from "./support";
 
 const { db, close } = openTestDatabase();
 test.afterAll(close);
@@ -55,7 +55,7 @@ test("eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir", as
   await expect(image).toBeVisible();
   await teacher.screenshot({ path: info.outputPath("qr.png") });
 
-  const phone = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+  const phone = await (await browser.newContext(phoneOptions(browser))).newPage();
   await signIn(phone, "katilimci");
   // Ekrandaki görsel gerçekten çözülür; telefon, kameranın okuyacağı adrese gider.
   const svg = Buffer.from((await image.getAttribute("src"))!.split(",")[1], "base64");

@@ -19,8 +19,9 @@ export function createFolderSender(folder: string): EmailSender {
   };
 }
 
-type SmtpEnv = Pick<Env, "SMTP_HOST" | "SMTP_PORT" | "SMTP_USER" | "SMTP_PASSWORD" | "EMAIL_FROM">;
-export const isSmtpEnabled = (env: SmtpEnv) => Boolean(env.SMTP_USER && env.SMTP_PASSWORD);
+type SmtpEnv = Pick<Env, "SMTP_HOST" | "SMTP_PORT" | "SMTP_USER" | "SMTP_PASSWORD" | "EMAIL_FROM" | "DATABASE_URL">;
+/** Test veritabanına bağlı hiçbir süreç gerçek ileti gönderemez; `.env` içinde hesap yazılı olsa bile. */
+export const isSmtpEnabled = (env: SmtpEnv) => Boolean(env.SMTP_USER && env.SMTP_PASSWORD) && !new URL(env.DATABASE_URL).pathname.endsWith("_test");
 
 /** Google uygulama şifresini "abcd efgh ijkl mnop" diye gösterir; boşluklar şifrenin parçası değildir. */
 const cleanAppPassword = (password: string) => (/^[a-z]{4}(\s[a-z]{4}){3}$/i.test(password.trim()) ? password.replace(/\s/g, "") : password);

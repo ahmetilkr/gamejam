@@ -40,7 +40,7 @@ export default async function ApplicationsPage({ params, searchParams }: PagePro
       </form>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p role="status">{total} başvuru</p>
-        {total > 0 && <a className="button button-quiet" href={`${path}/disa-aktar?${new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => Boolean(e[1])))}`} download>CSV indir</a>}
+        {total > 0 && <a className="button button-quiet" href={`${path}/disa-aktar?${new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => Boolean(e[1])))}`}>CSV indir</a>}
       </div>
       {total === 0 ? <p className="panel">Bu süzgece uyan başvuru yok.</p> : (
         <ul className="rows">

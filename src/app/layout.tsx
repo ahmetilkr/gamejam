@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { Suspense } from "react";
 import "@fontsource-variable/literata/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "@fontsource-variable/nunito/wght.css";
 import "@fontsource-variable/space-grotesk/wght.css";
 import "./globals.css";
+import { NavigationProgress } from "@/components/navigation-progress";
 import { Toaster } from "@/components/toaster";
 import { COLOR_SCHEME_COOKIE, readColorScheme } from "@/lib/color-scheme";
 
@@ -18,7 +20,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const colorScheme = readColorScheme((await cookies()).get(COLOR_SCHEME_COOKIE)?.value);
   return (
     <html lang="tr" className="h-full antialiased" data-gorunum={colorScheme}>
-      <body className="flex min-h-full flex-col">{children}<Toaster /></body>
+      <body className="flex min-h-full flex-col">{children}<Toaster /><Suspense><NavigationProgress /></Suspense></body>
     </html>
   );
 }

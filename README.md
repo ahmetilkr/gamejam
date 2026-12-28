@@ -14,6 +14,8 @@ npm run db:seed
 npm run dev
 ```
 
+Yalnızca gezmek için `npm run hizli` yaz: site önce derlenir (yarım dakika), sonra yayındaki gibi hızlı açılır. `npm run dev` kod yazarken kullanılır; her sayfayı ilk açılışta derlediği için yavaştır.
+
 Uygulama http://localhost:3000 adresinde açılır. `npm run dev` arka plan sürecini ve HTML5 oyun sunucusunu da başlatır.
 
 ## Örnek veri

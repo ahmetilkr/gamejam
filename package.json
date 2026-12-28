@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "tsx scripts/dev.mts",
+    "hizli": "tsx scripts/dev.mts --hizli",
     "worker": "tsx --env-file=.env scripts/worker.mts",
     "games": "tsx --env-file=.env scripts/games-server.mts",
     "build": "next build",
@@ -12,6 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:report": "tsx scripts/test-report.mts",
+    "browsers": "playwright install firefox webkit",
     "test:e2e": "playwright test",
     "email:test": "tsx --env-file=.env scripts/email-test.mts",
     "backup": "tsx --env-file=.env scripts/backup.mts",
@@ -61,6 +63,7 @@
     "eslint-config-next": "16.5.3",
     "fflate": "^0.8.4",
     "jsqr": "1.4.0",
+    "selfsigned": "5.5.0",
     "tailwindcss": "4.3.3",
     "tsx": "4.23.16",
     "typescript": "^5",

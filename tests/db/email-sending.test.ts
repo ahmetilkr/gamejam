@@ -43,7 +43,7 @@ beforeAll(async () => {
 });
 afterAll(async () => { server.close(); await rm(storage, { recursive: true, force: true }); await close(); });
 
-const env = () => ({ SMTP_HOST: "127.0.0.1", SMTP_PORT: (server.address() as AddressInfo).port, SMTP_USER: "jam@gmail.com", SMTP_PASSWORD: "x", EMAIL_FROM: undefined, STORAGE_DIR: storage });
+const env = () => ({ DATABASE_URL: "postgres://a:b@localhost/gamejam_dev", SMTP_HOST: "127.0.0.1", SMTP_PORT: (server.address() as AddressInfo).port, SMTP_USER: "jam@gmail.com", SMTP_PASSWORD: "x", EMAIL_FROM: undefined, STORAGE_DIR: storage });
 
 it("gerçek gönderim açılınca eski kuyruk ve örnek adresler klasörde kalır, yalnızca yeni gerçek adrese gider", async () => {
   const event = await createEvent(db);
@@ -71,8 +71,17 @@ it("hesap yazılmamışsa veya açılış anı bilinmiyorsa hiçbir ileti dışa
   const email = { recipient: "kisi@alan-adi.dev", subject: "Deneme", body: "Metin", createdAt: new Date() };
   await createEmailSender({ ...env(), SMTP_USER: undefined, SMTP_PASSWORD: undefined }, new Date(0)).send({ ...email, id: "hesapsiz" });
   await createEmailSender(env(), null).send({ ...email, id: "ansiz" });
+  await createEmailSender({ ...env(), DATABASE_URL: "postgres://a:b@localhost/gamejam_test" }, new Date(0)).send({ ...email, id: "test-veritabani" });
   expect(received).toHaveLength(before);
-  expect(await readdir(path.join(storage, "giden-e-postalar"))).toEqual(expect.arrayContaining(["hesapsiz.eml", "ansiz.eml"]));
+  expect(await readdir(path.join(storage, "giden-e-postalar"))).toEqual(expect.arrayContaining(["hesapsiz.eml", "ansiz.eml", "test-veritabani.eml"]));
+});
+
+it("testler .env dosyasındaki gerçek hesabı göremez", async () => {
+  expect(process.env.TEST_DATABASE_URL).toBeDefined(); // .env bu süreçte okundu
+  expect([process.env.SMTP_USER, process.env.SMTP_PASSWORD]).toEqual(["", ""]);
+  const config = (await import("../../playwright.config")).default;
+  const servers = [config.webServer!].flat();
+  for (const { env: values } of servers) expect(values).toMatchObject({ SMTP_USER: "", SMTP_PASSWORD: "", DATABASE_URL: expect.stringMatching(/_test$/) });
 });
 
 it("açılış anı ilk SMTP'li başlatmada yazılır, sonrakilerde değişmez, klasöre dönünce silinir", async () => {

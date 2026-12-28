@@ -6,7 +6,7 @@ import * as s from "@/db/schema";
 import { adminActor, openEvent } from "../setup/application-fixtures";
 import { createTeam } from "../setup/fixtures";
 import { openTestDatabase } from "../setup/test-database";
-import { accountEmail, expectNoOverflow, localDateTime, signIn } from "./support";
+import { accountEmail, expectNoOverflow, localDateTime, signIn, phoneOptions } from "./support";
 
 const { db, close } = openTestDatabase();
 test.afterAll(close);
@@ -22,7 +22,7 @@ test("duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışı
   }
   const team = await createTeam(db, event.id);
   const desk = await (await browser.newContext()).newPage();
-  const player = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+  const player = await (await browser.newContext(phoneOptions(browser))).newPage();
   const visitor = await (await browser.newContext()).newPage();
   await Promise.all([signIn(desk, "organizator"), signIn(player, "katilimci")]);
 

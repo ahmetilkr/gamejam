@@ -26,7 +26,7 @@ export default async function PayrollPage({ params }: PageProps<"/etkinlikler/[e
       <section aria-labelledby="ozet">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="ozet" className="text-2xl font-bold">{manages ? "Eğitim maliyeti" : "Hakedişin"}</h2>
-          {earned.length > 0 && <a className="button button-quiet" href={`/etkinlikler/${eventId}/hakedis/disa-aktar`} download>CSV indir</a>}
+          {earned.length > 0 && <a className="button button-quiet" href={`/etkinlikler/${eventId}/hakedis/disa-aktar`}>CSV indir</a>}
         </div>
         <p className="text-3xl font-bold tabular-nums">{formatMoney(manages ? totalCost : own?.amount ?? 0)}</p>
         {!manages && <p className="text-muted">{formatMinutes(own?.minutes ?? 0)} onaylandı, {formatMoney(own?.paid ?? 0)} ödendi</p>}

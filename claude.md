@@ -97,6 +97,9 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 |---|---|
 | Paketleri kur | `npm install` |
 | Geliştirme sunucusu (http://localhost:3000), arka plan süreci ve oyun sunucusu (http://127.0.0.1:3001) | `npm run dev` |
+| Siteyi hızlı modda aç: derler, sonra aynı üç süreci üretim ayarıyla başlatır (kod değişince yeniden başlatılır, `/gelistirme` sayfaları kapalıdır) | `npm run hizli` |
+| Yazılan tek adrese deneme e-postası gönder | `npm run email:test -- adres` |
+| Firefox ve WebKit'i proje içine indir | `npm run browsers` |
 | Yalnızca HTML5 oyun sunucusu | `npm run games` |
 | Yalnızca arka plan süreci (e-posta kuyruğu, zamanlanmış işler) | `npm run worker` |
 | Tip kontrolü | `npm run typecheck` |
@@ -181,7 +184,7 @@ Servis Windows açılınca kendiliğinden başlar.
 | Rapor grafiği tablonun içinde tek renk çubuktur | Değer yazıyla da okunur; ek grafik paketi yok |
 | Excel dosyası `write-excel-file` ile yazılır | Küçük paket, açık bir güvenlik kaydı yok |
 | Her sayfa istek anında çizilir | İçerik güvenliği ilkesi her istekte yeni rastgele değer ister; görünüm seçimi de çerezden okunur |
-| `loading.tsx` kullanılmaz, basılan sekmede küçük bir işaret görünür | `loading.tsx` yanıtı 200 ile başlatır, yetkisiz sayfa 404 dönemez |
+| `loading.tsx` kullanılmaz; bağlantıya basılınca üstte ilerleme çubuğu (`navigation-progress.tsx`), sekmede küçük işaret görünür | `loading.tsx` yanıtı 200 ile başlatır, yetkisiz sayfa 404 dönemez |
 | İstek sınırı IP başına dakikada 10.000 okuma, 600 yazma, 60 dışa aktarma | Yarışma salonunda 150 kişi aynı IP'yi paylaşabilir. Bellekte sayılır |
 | Antivirüs isteğe bağlı; bu bilgisayarda Defender. Tarayıcı çalışmazsa dosya reddedilir | Taranmamış dosya temiz sayılmaz |
 | Kişisel veri arşivden 24 ay sonra, güvenlik kaydı 30, e-posta metni 180 gün sonra silinir | Süre etkinlik ayarlarından değişir (24.13) |

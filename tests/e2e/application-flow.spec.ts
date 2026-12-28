@@ -6,7 +6,7 @@ import { adminActor, openEvent, PDF } from "../setup/application-fixtures";
 import { lastEmail, randomPassword } from "../setup/auth-fixtures";
 import { createDepartment } from "../setup/fixtures";
 import { openTestDatabase } from "../setup/test-database";
-import { accountEmail, expectNoOverflow, signIn } from "./support";
+import { accountEmail, expectNoOverflow, signIn, phoneOptions } from "./support";
 
 const { db, close } = openTestDatabase();
 test.afterAll(close);
@@ -18,10 +18,10 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   const [organizer] = await db.select().from(s.users).where(eq(s.users.email, accountEmail("organizator")));
   await db.insert(s.eventRoles).values({ eventId: event.id, userId: organizer.id, role: "organizer" });
   const department = await createDepartment(db);
-  const email = `mobil-${process.env.E2E_RUN}@ogr.example.test`;
+  const email = `mobil-${process.env.E2E_RUN}-${info.project.name}@ogr.example.test`;
   const linkFor = async (subject: string) => /https?:\S+/.exec((await lastEmail(db, email, `${subject}: ${event.name}`)).body)![0];
 
-  const phone = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+  const phone = await (await browser.newContext(phoneOptions(browser))).newPage();
   const errors: string[] = [];
   phone.on("pageerror", (e) => errors.push(e.message));
   await phone.goto(`/etkinlik/${event.slug}`);

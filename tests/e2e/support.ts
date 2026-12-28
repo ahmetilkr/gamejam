@@ -1,6 +1,9 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 
-export const accountEmail = (key: "admin" | "organizator" | "juri" | "egitmen" | "katilimci" | "katilimci2" | "tasarimci" | "izleyici") => `${key}-${process.env.E2E_RUN}@example.test`;
+export const accountEmail = (key: "admin" | "organizator" | "juri" | "egitmen" | "katilimci" | "katilimci2" | "tasarimci" | "izleyici") => `${key}-${process.env.E2E_RUN}-${test.info().project.name}@example.test`;
+
+/** Telefon boyutunda ayrı oturum. Firefox telefon öykünmesini desteklemez; orada yalnızca ekran boyutu ve dokunma ayarlanır. */
+export const phoneOptions = (browser: Browser) => ({ viewport: { width: 360, height: 740 }, isMobile: browser.browserType().name() !== "firefox", hasTouch: true });
 
 export async function signIn(page: Page, key: Parameters<typeof accountEmail>[0]) {
   await page.goto("/giris");
