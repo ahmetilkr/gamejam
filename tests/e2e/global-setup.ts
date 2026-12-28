@@ -12,6 +12,8 @@ export default async function setup() {
   await db.insert(s.users).values([
     { email: `admin-${run}@example.test`, fullName: "Deneme Yönetici", isSystemAdmin: true, passwordHash },
     { email: `organizator-${run}@example.test`, fullName: "Deneme Organizatör", passwordHash },
+    ...[["egitmen", "Deneme Eğitmen"], ["katilimci", "Ayşe Deneme"], ["katilimci2", "Barış Deneme"], ["tasarimci", "Ceren Deneme"], ["izleyici", "Deneme İzleyici"]]
+      .map(([key, fullName]) => ({ email: `${key}-${run}@example.test`, fullName, passwordHash })),
     { email: `juri-${run}@example.test`, fullName: "Deneme Jüri", passwordHash },
   ]);
   await close();

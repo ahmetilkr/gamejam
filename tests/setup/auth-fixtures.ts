@@ -46,3 +46,5 @@ export async function tokenFromEmail(db: Database, recipient: string, subject: s
   if (!token) throw new Error("E-postada bağlantı yok");
   return token;
 }
+
+export const roleActor = async (db: Database, eventId: string, role: EventRole) => (await actorWithRole(db, eventId, role)).actor;
