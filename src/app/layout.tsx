@@ -17,7 +17,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Çerez okunduğu için bütün sayfalar istek anında çizilir; betiklere o isteğe özel değer ancak böyle yazılabilir (src/proxy.ts).
   const colorScheme = readColorScheme((await cookies()).get(COLOR_SCHEME_COOKIE)?.value);
   return (
-    <html lang="tr" className="h-full antialiased" style={{ colorScheme }}>
+    <html lang="tr" className="h-full antialiased" data-gorunum={colorScheme}>
       <body className="flex min-h-full flex-col">{children}<Toaster /></body>
     </html>
   );

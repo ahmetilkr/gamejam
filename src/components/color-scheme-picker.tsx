@@ -12,7 +12,7 @@ export function ColorSchemePicker({ current }: { current?: ColorScheme }) {
       <select id={id} className="control w-auto" defaultValue={current ?? ""} onChange={(e) => {
         const { value } = e.target;
         document.cookie = `${COLOR_SCHEME_COOKIE}=${value}; path=/; max-age=${value ? 31536000 : 0}; samesite=lax`;
-        document.documentElement.style.colorScheme = value;
+        document.documentElement.dataset.gorunum = value;
       }}>
         <option value="">Cihazın ayarı</option><option value="light">Açık</option><option value="dark">Koyu</option>
       </select>

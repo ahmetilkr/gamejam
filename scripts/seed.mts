@@ -6,6 +6,8 @@ import * as s from "../src/db/schema";
 import { DEPARTMENTS } from "./departments";
 import { defaultFormFields } from "../src/modules/applications/form-fields";
 import { hashPassword } from "../src/modules/auth/password";
+import { createLocalStorage } from "../src/modules/files/storage";
+import { createDemoEvents } from "./demo-events.mjs";
 
 // Sentetik demo veri. Yalnızca bu bilgisayardaki geliştirme veritabanında çalışır.
 const url = process.env.DATABASE_URL;
@@ -86,6 +88,10 @@ try {
       }
     }
   });
+  const idOf = async (key: string) => (await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, `${key}@example.test`)))[0].id;
+  await createDemoEvents(db, createLocalStorage(process.env.STORAGE_DIR ?? "./storage"), {
+    admin: await idOf("yonetici"), organizer: await idOf("organizator"), organizer2: await idOf("organizator2"), instructor: await idOf("egitmen"), assistant: await idOf("yardimci"), jury: await idOf("juri"), participant: await idOf("katilimci"),
+  }, (await db.select({ id: s.departments.id }).from(s.departments).orderBy(s.departments.name)).map((d) => d.id));
   console.log(`Demo hesaplar hazır (şifre: .env içindeki DEMO_PASSWORD):\n${DEMO.map((p) => `  ${p.key}@example.test`).join("\n")}`);
 } finally {
   await close();

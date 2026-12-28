@@ -101,7 +101,7 @@ export default async function SubmissionPage({ params }: PageProps<"/etkinlikler
                     <p className="text-muted">{formatDateTime(v.submittedAt)}, {submitter}</p>
                     {v.note && <p className="whitespace-pre-line">{v.note}</p>}
                     <p>{v.fileId ? <a href={`/api/dosyalar/${v.fileId}`} className="link">{fileName} indir ({formatBytes(sizeBytes ?? 0)})</a> : <a href={v.url!} className="link break-all" rel="noopener noreferrer nofollow" target="_blank">{v.url}</a>}</p>
-                    {editable && !v.isFinal && <ActionForm action={chooseVersionAction}>{hidden}<input type="hidden" name="versionId" value={v.id} /><ConfirmButton question={`Jüri ${v.versionNo}. sürümü görecek.`} label={`${v.versionNo}. sürümü jüriye gönder`}>Jüriye bunu gönder</ConfirmButton></ActionForm>}
+                    {editable && !v.isFinal && <ActionForm action={chooseVersionAction}>{hidden}<input type="hidden" name="versionId" value={v.id} /><ConfirmButton question={`Jüri ${v.versionNo}. sürümü görecek.`} label={`Jüriye bunu gönder: ${v.versionNo}. sürüm`}>Jüriye bunu gönder</ConfirmButton></ActionForm>}
                   </li>
                 ))}
               </ul>

@@ -55,8 +55,8 @@ test("duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışı
   await desk.getByRole("button", { name: "Yayınla", exact: true }).click();
   await expect(desk.getByText("Paylaşım yayında.")).toBeVisible();
   await desk.goto(`${base}/medya`);
-  await desk.getByRole("button", { name: /^Beğen,/ }).click();
-  await expect(desk.getByRole("button", { name: /Beğeniyi geri al, 1/ })).toBeVisible();
+  await desk.getByRole("button", { name: /^Beğen \(/ }).click();
+  await expect(desk.getByRole("button", { name: /Beğendin \(1\), geri al/ })).toBeVisible();
   await desk.getByLabel("Yorum yaz").fill("Çok güzel");
   await desk.getByRole("button", { name: "Yorumu gönder" }).click();
   await expect(desk.getByRole("list", { name: "Yorumlar" })).toContainText("Çok güzel");
@@ -76,7 +76,7 @@ test("duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışı
   await participation.getByLabel("İmzalayan").fill("Doç. Dr. Işıl Şöğüt");
   await participation.getByLabel("Görevi").fill("Düzenleme Kurulu Başkanı");
   await participation.getByRole("button", { name: "Kaydet", exact: true }).click();
-  await participation.getByRole("button", { name: "Katılım belgesi düzenle" }).click();
+  await participation.getByRole("button", { name: "Belgeleri düzenle: Katılım belgesi" }).click();
   await expect(desk.getByText("1 belge düzenlendi.")).toBeVisible();
   await player.goto("/belgelerim");
   const [download] = await Promise.all([player.waitForEvent("download"), player.getByRole("link", { name: /PDF indir/ }).click()]);

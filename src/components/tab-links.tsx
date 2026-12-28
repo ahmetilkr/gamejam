@@ -28,7 +28,7 @@ function Row({ links, label, isTop, isLast }: { links: (Item & { current: boolea
       <ul className="flex flex-wrap gap-x-1">
         {links.map(({ href, label: text, current }) => (
           <li key={href}>
-            <Link href={href} aria-current={current ? (isTop ? "true" : "page") : undefined}
+            <Link href={href} prefetch={false} aria-current={current ? (isTop ? "true" : "page") : undefined}
               className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 ${current ? "border-accent font-semibold text-accent" : "border-transparent hover:border-rule"}`}>
               {text}
             </Link>

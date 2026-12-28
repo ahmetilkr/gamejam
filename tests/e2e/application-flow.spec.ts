@@ -73,7 +73,7 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   expect((await phone.request.get(`/etkinlikler/${event.id}/basvurular/disa-aktar`)).status()).toBe(404);
 
   await desk.getByRole("link", { name: "Kabul", exact: true }).click();
-  await desk.getByRole("button", { name: "Programcı listesini kur" }).click();
+  await desk.getByRole("button", { name: "Listeyi kur: Programcı" }).click();
   await expect(desk.getByText("1 aday sıralandı: 1 asil, 0 yedek.")).toBeVisible();
   await phone.goto("/basvurum");
   await expect(phone.getByRole("heading", { name: "Başvurun alındı" })).toBeVisible(); // duyurulmadan sonuç görünmez

@@ -3,8 +3,8 @@
  * kopya ayrı sayar. Giriş, şifre, başvuru ve oy denemeleri ayrıca veritabanında sayılır (`auth/rate-limit.ts`).
  */
 export const REQUEST_LIMITS = {
-  /** Yarışma salonundaki herkes aynı IP'yi paylaşabildiği için geniştir. */
-  read: 3000,
+  /** Yarışma salonundaki 150 kişi aynı IP'yi paylaşabilir; görseller ve sayfa parçaları da sayılır. */
+  read: 10_000,
   write: 600,
   /** Excel, PDF ve belge üretimi pahalıdır. */
   export: 60,

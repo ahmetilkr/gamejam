@@ -14,6 +14,9 @@
   --on-danger: light-dark(#ffffff, #2a0f0c);
 }
 
+:root[data-gorunum="light"] { color-scheme: light; }
+:root[data-gorunum="dark"] { color-scheme: dark; }
+
 @theme inline {
   --color-page: var(--page);
   --color-surface: var(--surface);
@@ -27,6 +30,8 @@
 
 @layer base {
   body { background: var(--page); color: var(--ink); line-height: 1.55; }
+  /* Geniş tablo kendi içinde kayar, sayfayı genişletmez. */
+  .grid > * { min-width: 0; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 }
 

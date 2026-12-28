@@ -26,7 +26,7 @@ async function Navigation() {
       <nav aria-label="Ana menü">
         <ul className="flex flex-wrap gap-x-5">
           {links.map(([href, label]) => (
-            <li key={href}><Link href={href} className="inline-flex min-h-11 items-center hover:underline">{label}</Link></li>
+            <li key={href}><Link href={href} prefetch={false} className="inline-flex min-h-11 items-center hover:underline">{label}</Link></li>
           ))}
         </ul>
       </nav>

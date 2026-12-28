@@ -51,7 +51,7 @@ export default async function EventTeamPage({ params }: PageProps<"/etkinlikler/
                   <ActionForm action={revokeRoleAction} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="eventId" value={eventId} />
                     <input type="hidden" name="eventRoleId" value={member.id} />
-                    <ConfirmButton question="Yetkisi hemen kalkacak. Emin misin?" label={`${member.fullName}, ${ROLE_LABELS[role]} rolünü kaldır`}>Rolü kaldır</ConfirmButton>
+                    <ConfirmButton question="Yetkisi hemen kalkacak. Emin misin?" label={`Rolü kaldır: ${member.fullName}, ${ROLE_LABELS[role]}`}>Rolü kaldır</ConfirmButton>
                   </ActionForm>
                 )}
               </li>

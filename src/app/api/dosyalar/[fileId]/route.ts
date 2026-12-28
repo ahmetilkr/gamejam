@@ -13,7 +13,9 @@ export async function GET(request: Request, { params }: RouteContext<"/api/dosya
   const { fileId } = await params;
   if (!z.uuid().safeParse(fileId).success) return notFound();
   const file = await findReadableFile(getDb(), await getActor(), fileId);
-  if (!file) return notFound();
+  const storage = getStorage();
+  // Kaydı olup depoda bulunmayan dosya bağlantıyı koparmadan "bulunamadı" yanıtı alır.
+  if (!file || !(await storage.exists(file.storageKey))) return notFound();
 
   const isImage = file.mimeType.startsWith("image/");
   const isVideo = file.mimeType.startsWith("video/");
@@ -26,7 +28,6 @@ export async function GET(request: Request, { params }: RouteContext<"/api/dosya
     "Content-Disposition": `${isImage || isVideo ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
     "Accept-Ranges": "bytes",
   });
-  const storage = getStorage();
   const width = IMAGE_WIDTHS.find((w) => String(w) === new URL(request.url).searchParams.get("g"));
   if (isImage && width) return new Response(new Uint8Array(await readImageVariant(storage, file, width)), { headers });
 
