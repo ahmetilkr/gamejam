@@ -1,20 +1,26 @@
 import { sql } from "drizzle-orm";
-import { check, index, jsonb, pgEnum, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
+import { check, index, jsonb, pgEnum, pgTable, text, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz } from "./_shared";
 import { users } from "./accounts";
 import { events } from "./events";
-import { files } from "./files";
 
 export const certificateType = pgEnum("certificate_type", [
-  "participation", "training_completion", "award", "instructor", "jury", "volunteer",
+  "participation", "training_completion", "award", "instructor", "jury", "volunteer", "assistant_instructor",
 ]);
+
+/** Belgenin düzeni. Metinde {ad}, {etkinlik}, {yil} ve {detay} kullanılabilir. */
+export type CertificateDesign = { title: string; body: string; signerName: string; signerTitle: string };
+/** Boş koşul aranmaz; `autoIssue` etkinlik bitince belgeyi kendiliğinden düzenler. */
+export type CertificateConditions = { requiresAttendance?: boolean; requiresSubmission?: boolean; autoIssue?: boolean };
+/** Belge düzenlendiği andaki metin; ad veya şablon sonradan değişse de belge değişmez. */
+export type CertificateContent = CertificateDesign & { fullName: string; eventName: string; accent: string; logoFileId: string | null; issuedOn: string };
 
 export const certificateTemplates = pgTable("certificate_templates", {
   id: id(),
   eventId: uuid("event_id").notNull().references(() => events.id),
   type: certificateType("type").notNull(),
-  design: jsonb("design").notNull(),
-  conditions: jsonb("conditions").notNull().default({}),
+  design: jsonb("design").$type<CertificateDesign>().notNull(),
+  conditions: jsonb("conditions").$type<CertificateConditions>().notNull().default({}),
   createdAt: createdAt(),
 }, (t) => [unique("certificate_templates_event_type_unique").on(t.eventId, t.type)]);
 
@@ -23,9 +29,11 @@ export const certificates = pgTable("certificates", {
   eventId: uuid("event_id").notNull().references(() => events.id),
   userId: uuid("user_id").notNull().references(() => users.id),
   type: certificateType("type").notNull(),
+  /** Aynı türden birden çok belgeyi ayırır; ödülde ödülün adı ve sırası, diğerlerinde boş. */
+  subjectKey: text("subject_key").notNull().default(""),
+  content: jsonb("content").$type<CertificateContent>().notNull(),
   certificateNo: text("certificate_no").notNull().unique(),
   verificationCode: text("verification_code").notNull().unique(),
-  pdfFileId: uuid("pdf_file_id").references(() => files.id),
   revokedAt: timestamptz("revoked_at"),
   revokeReason: text("revoke_reason"),
   createdAt: createdAt(),
@@ -36,5 +44,5 @@ export const certificates = pgTable("certificates", {
   ),
   index("certificates_event_id_idx").on(t.eventId),
   index("certificates_user_id_idx").on(t.userId),
-  index("certificates_pdf_file_id_idx").on(t.pdfFileId),
+  uniqueIndex("certificates_one_valid_per_subject").on(t.eventId, t.userId, t.type, t.subjectKey).where(sql`${t.revokedAt} is null`),
 ]);

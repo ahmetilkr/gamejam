@@ -57,6 +57,20 @@
       "when": 1798474748538,
       "tag": "0007_vote_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798479115221,
+      "tag": "0008_certificate_file_removed",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798479118197,
+      "tag": "0009_support_modules",
+      "breakpoints": true
     }
   ]
 }

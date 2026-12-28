@@ -12,6 +12,7 @@ import type { Actor } from "../auth/authorization";
 import { createSecretToken, hashSecretToken } from "../auth/secret-token";
 import { assertPassiveArchive, inspectArchive } from "./archive";
 import { assertPassivePdf, detectKind, IMAGE_KINDS, safeDisplayName } from "./inspect";
+import { IMAGE_WIDTHS, variantKey } from "./image-variants";
 import { CLAIM_HOURS, EVENT_STORAGE_LIMIT, FILE_POLICIES, MAX_UNCLAIMED_FILES, type FilePurpose } from "./policies";
 import type { FileStorage } from "./storage";
 
@@ -128,6 +129,7 @@ export async function releaseFile(tx: Transaction, fileId: string) {
 /** Kaydedilmeden bırakılan yüklemeleri siler; çalışan süreç düzenli çağırır. */
 export async function removeExpiredUploads(db: Database, storage: FileStorage) {
   const expired = await db.delete(files).where(lt(files.claimExpiresAt, sql`now()`)).returning({ key: files.storageKey });
-  await Promise.all(expired.map(({ key }) => storage.remove(key)));
+  // Görselin küçültülmüş kopyaları da silinir.
+  await Promise.all(expired.flatMap(({ key }) => [key, ...IMAGE_WIDTHS.map((w) => variantKey(key, w))].map((k) => storage.remove(k))));
   return expired.length;
 }

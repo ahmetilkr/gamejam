@@ -4,6 +4,7 @@ import { applications, files, games, teams, trainingMaterials } from "@/db/schem
 import { writeAudit } from "../audit/audit-log";
 import { can, type Actor } from "../auth/authorization";
 import { canReadGameFile } from "../games/games";
+import { canReadMediaFile } from "../media/media";
 import type { FilePurpose } from "./policies";
 
 export type StoredFile = typeof files.$inferSelect;
@@ -21,6 +22,7 @@ const readers: Partial<Record<FilePurpose, Reader>> = {
     }
     return application.emailVerifiedAt !== null && application.email.toLowerCase() === actor.email.toLowerCase();
   },
+  media: (db, actor, file) => canReadMediaFile(db, actor, file.id),
   game_image: (db, actor, file) => canReadGameFile(db, actor, file.id),
   game_build: (db, actor, file) => canReadGameFile(db, actor, file.id),
   /** Takım logosu, etkinlikte rolü olana ve oyunu yayınlanmış takımda herkese açıktır. */

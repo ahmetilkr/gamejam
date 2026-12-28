@@ -86,6 +86,8 @@ export const eventSettings = pgTable("event_settings", {
   studentEmailDomains: text("student_email_domains").array().notNull().default(sql`'{}'::text[]`),
   /** Varsayım (a): halk oylaması giriş ister. */
   publicVoteRequiresLogin: boolean("public_vote_requires_login").notNull().default(true),
+  /** Açıksa katılımcı paylaşımı organizatör onaylayınca görünür. */
+  mediaRequiresApproval: boolean("media_requires_approval").notNull().default(true),
   createdAt: createdAt(),
 }, (t) => [
   check("event_settings_attendance_threshold_range", sql`${t.attendanceThresholdPercent} between 0 and 100`),

@@ -103,6 +103,7 @@ export async function announceResults(db: Database, eventId: string, appUrl: str
     await notifyUsers(tx, await usersWithRoles(tx, eventId, ["participant", "jury", "instructor", "assistant_instructor", "organizer"]), {
       type: "results", eventId, title: "Sonuçlar açıklandı", body: `${event.name} sonuçları yayında.`, href: `/etkinlik/${event.slug}/sonuclar`, key: `results:${eventId}`, emailBaseUrl: appUrl,
     });
+    await enqueueJob(tx, "certificates.issue", { eventId }, { key: `certificates.issue:${eventId}:results` });
   });
 }
 

@@ -10,6 +10,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Yazı tipi verilerini kendi klasöründen okur; paketlenirse bulamaz.
+  serverExternalPackages: ["pdfkit"],
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   // cacheComponents bilerek kapalı: açıkken yetkisiz sayfalar 404 yerine 200 döner. Sayfaların çoğu kişiye özeldir.
   turbopack: {
