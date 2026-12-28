@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ActionForm, Field, SubmitButton } from "@/components/form";
+import { PageHeader } from "@/components/page-header";
+import { getActor } from "@/server/request";
+import { loginAction } from "../actions";
+
+export const metadata: Metadata = { title: "Giriş" };
+
+export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
+  if (await getActor()) redirect("/panel");
+  const { durum } = await searchParams;
+  return (
+    <>
+      <PageHeader title="Giriş yap" />
+      {durum === "sifre-belirlendi" && (
+        <p role="status" className="notice notice-success mb-5">Şifren belirlendi. Yeni şifrenle giriş yap.</p>
+      )}
+      <ActionForm action={loginAction}>
+        <Field label="E-posta" name="email" type="email" autoComplete="username" required />
+        <Field label="Şifre" name="password" type="password" autoComplete="current-password" required />
+        <SubmitButton pendingText="Giriş yapılıyor…">Giriş yap</SubmitButton>
+      </ActionForm>
+      <p className="mt-6"><Link href="/sifremi-unuttum" className="link">Şifremi unuttum</Link></p>
+    </>
+  );
+}

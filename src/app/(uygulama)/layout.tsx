@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { ActionForm, SubmitButton } from "@/components/form";
+import { can } from "@/modules/auth/authorization";
+import { getActor } from "@/server/request";
+import { logoutAction } from "../(hesap)/actions";
+
+/** Menü yalnızca kolaylık içindir; yetki her sayfada ve işlemde ayrıca denetlenir. */
+async function Navigation() {
+  const actor = await getActor();
+  if (!actor) return null;
+  const links = actor.mustChangePassword ? [] : [
+    ["/panel", "Etkinliklerim"],
+    ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"]] : []),
+    ["/profil", "Profil"],
+  ];
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <nav aria-label="Ana menü">
+        <ul className="flex flex-wrap gap-x-5">
+          {links.map(([href, label]) => (
+            <li key={href}><Link href={href} className="inline-flex min-h-11 items-center hover:underline">{label}</Link></li>
+          ))}
+        </ul>
+      </nav>
+      <ActionForm action={logoutAction} className="flex items-center gap-2">
+        <SubmitButton variant="quiet" pendingText="Çıkılıyor…">Çıkış yap</SubmitButton>
+      </ActionForm>
+    </div>
+  );
+}
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <a href="#icerik" className="sr-only focus:not-sr-only focus:p-3">İçeriğe geç</a>
+      <div className="border-b border-rule bg-surface">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3">
+          <Link href="/panel" className="font-semibold text-accent">Game Jam Yönetim</Link>
+          <Suspense fallback={<div className="min-h-11" />}><Navigation /></Suspense>
+        </div>
+      </div>
+      <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">{children}</main>
+    </>
+  );
+}
