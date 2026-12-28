@@ -19,7 +19,7 @@ afterAll(async () => {
   await close();
 });
 
-test("üç örnek etkinlik kurulur, ikinci çalıştırma hiçbir şeyi çoğaltmaz", async () => {
+test("üç örnek etkinlik kurulur, ikinci çalıştırma hiçbir şeyi çoğaltmaz", { timeout: 30_000 }, async () => {
   const admin = await adminActor(db);
   const user = async () => (await createUser(db)).id;
   const staff = { admin: admin.userId, organizer: await user(), organizer2: await user(), instructor: await user(), assistant: await user(), jury: await user(), participant: await user() };

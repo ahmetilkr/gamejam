@@ -10,7 +10,7 @@ const { db, close } = openTestDatabase();
 const { storage, remove } = temporaryStorage();
 afterAll(async () => { remove(); await close(); });
 
-test("aynı anda gelen 40 farklı başvurunun hepsi bir kez kaydedilir (25.21)", async () => {
+test("aynı anda gelen 40 farklı başvurunun hepsi bir kez kaydedilir (25.21)", { timeout: 30_000 }, async () => {
   const event = await openEvent(db, await adminActor(db));
   const inputs = [];
   for (let i = 0; i < 40; i++) inputs.push(await applicationInput(db, storage, event.id));

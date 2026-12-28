@@ -79,7 +79,7 @@ test("duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışı
   await participation.getByRole("button", { name: "Belgeleri düzenle: Katılım belgesi" }).click();
   await expect(desk.getByText("1 belge düzenlendi.")).toBeVisible();
   await player.goto("/belgelerim");
-  const [download] = await Promise.all([player.waitForEvent("download"), player.getByRole("link", { name: /PDF indir/ }).click()]);
+  const [download] = await Promise.all([player.waitForEvent("download"), player.getByRole("link", { name: `${event.name}, Katılım Belgesi PDF indir` }).click()]);
   await download.saveAs(info.outputPath("belge.pdf"));
   expect((await readFile(info.outputPath("belge.pdf"))).subarray(0, 5).toString()).toBe("%PDF-");
   const [certificate] = await db.select().from(s.certificates).where(eq(s.certificates.eventId, event.id));

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string; group?: string };
@@ -22,6 +22,12 @@ export function TabLinks({ items, label }: { items: Item[]; label: string }) {
   );
 }
 
+/** Sayfa gelene kadar basılan sekmede görünür; yavaş bağlantıda tıklamanın algılandığını gösterir. */
+export function PendingMark() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden="true" className={`ml-2 size-2 rounded-full bg-accent ${pending ? "pending-mark" : "invisible"}`} />;
+}
+
 function Row({ links, label, isTop, isLast }: { links: (Item & { current: boolean })[]; label: string; isTop?: boolean; isLast?: boolean }) {
   return (
     <nav aria-label={label} className={`border-b border-rule ${isTop || isLast ? "" : "mb-8"}`}>
@@ -30,7 +36,7 @@ function Row({ links, label, isTop, isLast }: { links: (Item & { current: boolea
           <li key={href}>
             <Link href={href} prefetch={false} aria-current={current ? (isTop ? "true" : "page") : undefined}
               className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 ${current ? "border-accent font-semibold text-accent" : "border-transparent hover:border-rule"}`}>
-              {text}
+              {text}<PendingMark />
             </Link>
           </li>
         ))}

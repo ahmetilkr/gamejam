@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, ne } from "drizzle-orm";
 import * as s from "@/db/schema";
 import { createLocalStorage } from "@/modules/files/storage";
 import { createDemoEvents, DEMO_SLUGS } from "../../scripts/demo-events.mjs";
@@ -32,6 +32,9 @@ test.beforeAll(async () => {
   for (const [key, role] of [["organizer", "organizer"], ["instructor", "instructor"], ["assistant", "assistant_instructor"], ["jury", "jury"], ["participant", "participant"]] as const) {
     await db.insert(s.eventRoles).values({ eventId: ids.running, userId: staff[key], role }).onConflictDoNothing();
   }
+  // Arşivdeki belge organizatöre açık, sahibi olmayan katılımcıya kapalı olmalıdır.
+  await db.insert(s.eventRoles).values({ eventId: ids.archived, userId: staff.organizer, role: "organizer" }).onConflictDoNothing();
+  await db.insert(s.certificateTemplates).values({ eventId: ids.running, type: "participation", design: { title: "Katılım Belgesi", body: "{{ad}}", signerName: "", signerTitle: "" } }).onConflictDoNothing();
   await db.insert(s.participants).values({ eventId: ids.running, userId: staff.participant, category: "programmer" }).onConflictDoNothing();
   const [participant] = await db.select().from(s.participants).where(and(eq(s.participants.eventId, ids.running), eq(s.participants.userId, staff.participant)));
   const [training] = await db.select().from(s.trainings).where(and(eq(s.trainings.eventId, ids.running), eq(s.trainings.title, "Oyun motoruna giriş")));
@@ -41,7 +44,7 @@ test.beforeAll(async () => {
   const [application] = await db.select().from(s.applications).where(eq(s.applications.eventId, ids.running)).limit(1);
   const [session] = await db.select().from(s.trainingSessions).where(eq(s.trainingSessions.trainingId, training.id)).limit(1);
   const [file] = await db.select().from(s.gameVersions).where(and(eq(s.gameVersions.gameId, game.id), isNotNull(s.gameVersions.fileId)));
-  const [certificate] = await db.select().from(s.certificates).where(eq(s.certificates.eventId, ids.archived)).limit(1);
+  const [certificate] = await db.select().from(s.certificates).where(and(eq(s.certificates.eventId, ids.archived), ne(s.certificates.userId, staff.participant), ne(s.certificates.userId, staff.organizer))).limit(1);
   Object.assign(params, {
     eventId: ids.running, applicationId: application.id, trainingId: training.id, sessionId: session.id, teamId: game.teamId, gameId: game.id, fileId: file.fileId, certificateId: certificate.id, code: certificate.certificateNo, token: "gecersiz", slug: DEMO_SLUGS.archived,
   });

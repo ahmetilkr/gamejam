@@ -1,5 +1,5 @@
 {
- "/api/belgeler/[certificateId]": ["yonetici"],
+ "/api/belgeler/[certificateId]": ["yonetici", "organizator"],
  "/api/dosyalar/[fileId]": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "katilimci"],
  "/belgelerim": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci", "rolu-olmayan"],
  "/bildirimler": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci", "rolu-olmayan"],
@@ -38,7 +38,7 @@
  "/etkinlikler/[eventId]/raporlar": ["yonetici", "organizator"],
  "/etkinlikler/[eventId]/raporlar/disa-aktar": ["yonetici", "organizator"],
  "/etkinlikler/[eventId]/sertifikalar": ["yonetici", "organizator"],
- "/etkinlikler/[eventId]/sertifikalar/onizleme": [],
+ "/etkinlikler/[eventId]/sertifikalar/onizleme": ["yonetici", "organizator"],
  "/etkinlikler/[eventId]/sponsorlar": ["yonetici", "organizator"],
  "/etkinlikler/[eventId]/sss": ["yonetici", "organizator"],
  "/etkinlikler/[eventId]/takimlar": ["yonetici", "organizator", "egitmen", "yardimci-egitmen", "juri", "katilimci"],

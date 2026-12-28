@@ -1,0 +1,408 @@
+# Test raporu
+
+Bu dosyayı `npm run test:report` üretir; elle değiştirme. Test verisinin tamamı sentetiktir.
+
+Son çalıştırma: 28.12.2026 21:16:53, Node v22.15.0, win32
+
+| Denetim | Komut | Sonuç | Süre |
+|---|---|---|---|
+| Birim ve veritabanı testleri | `npx vitest run` | Geçti | 16 sn |
+| Tip denetimi | `npm run typecheck` | Geçti | 5 sn |
+| Lint | `npm run lint` | Geçti | 19 sn |
+| Bağımlılık güvenlik denetimi (yayına giden paketler) | `npm audit --omit=dev` | Geçti | 2 sn |
+| Tarayıcı testleri (üretim derlemesiyle) | `npx playwright test --trace off` | Geçti | 88 sn |
+
+Birim ve veritabanı testleri: 195/195. Tarayıcı testleri: 12/12.
+
+Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayrı dosyadadır: [performans raporu](performans-raporu.md).
+
+## Birim ve veritabanı testleri
+
+### tests/db/admissions.test.ts
+
+| Test | Sonuç |
+|---|---|
+| seçim puan sırasıyla asil ve yedek listeyi kurar; gerekçeli elle karar korunur | Geçti |
+| seçim duyuruda hesap açar, davet ve sonuç e-postalarını kuyruğa yazar; ikinci duyuruyu reddeder | Geçti |
+| davet cevabı onayda katılımcı kaydı ve rol açılır; başkası cevaplayamaz, ikinci cevap reddedilir | Geçti |
+| davet cevabı ret ve süre dolumu yeri sıradaki yedeğe geçirir; kontenjan hiç aşılmaz | Geçti |
+| davet cevabı son yer için aynı anda verilen iki kabul kontenjanı aşmaz (26.02) | Geçti |
+| e-posta kuyruğu gönderim hatasında kabul kaydı durur, ileti yeniden denenir ve tükenince elle gönderilir (26.04) | Geçti |
+| e-posta kuyruğu aynı iletiyi iki çalışan birlikte göndermez | Geçti |
+| e-posta kuyruğu şablon değişikliği yalnızca o etkinliği etkiler; bilinmeyen alan ve eksik bağlantı reddedilir | Geçti |
+| iş kuyruğu aynı anahtarlı işi bir kez çalıştırır, hatalı işi sonra yeniden dener | Geçti |
+
+### tests/db/announcements-media.test.ts
+
+| Test | Sonuç |
+|---|---|
+| duyuru yalnızca seçilen role, zamanı gelince görünür ve bir kez bildirilir | Geçti |
+| medya onay bekleyen paylaşımı yalnızca sahibi ve organizatör görür; onaylanınca görünürlüğüne göre açılır | Geçti |
+| medya beğeni tekildir; yorum, bildirim ve etiket yalnızca etkinlik üyelerine açıktır | Geçti |
+| medya silinen paylaşımın dosyası depodan kalkar; arşivlenen etkinliğe paylaşım yapılmaz | Geçti |
+
+### tests/db/applications.test.ts
+
+| Test | Sonuç |
+|---|---|
+| başvuru üniversite e-postası ister, bağlantı açılınca doğrular, mükerrer başvuruyu reddeder (26.01) | Geçti |
+| başvuru aynı numarayla aynı anda gelen başvurulardan yalnızca biri kalır | Geçti |
+| başvuru doğrulanmamış başvuru gerçek öğrenciyi engellemez; dosyası da silinir | Geçti |
+| başvuru süre dışında başvuru, yükleme ve güncelleme kapalıdır | Geçti |
+| başvuru güncellemede yeni transkript eskisini siler ve öğrencilik onayını sıfırlar; geri çekilebilir | Geçti |
+| başvuru zorunlu, gizli ve özel alan ayarlarını uygular; zararlı bağlantıyı reddeder | Geçti |
+| başvuru bağlantı isteme yanıtı başvurunun varlığını belli etmez | Geçti |
+| transkript erişimi (26.06) yalnızca o etkinliğin organizatörü ve sahibi açar, açılış kaydedilir | Geçti |
+| değerlendirme ağırlık toplamı 100 değilse kaydetmez; puan verilen kriterin aralığı değişmez | Geçti |
+| değerlendirme değerlendirmeler bağımsızdır: puanını tamamlamayan başkasınınkini, kimse başkasının notunu göremez | Geçti |
+| değerlendirme önceki yıl reddedileni tanır, ek puan ve sınıf önceliği verir (26.03) | Geçti |
+| GitHub (26.21) profil adresini ayıklar, bilgiyi kaydeder; servis kapalıyken değerlendirme sürer | Geçti |
+
+### tests/db/archive-reports.test.ts
+
+| Test | Sonuç |
+|---|---|
+| arşiv, etkinliğin o anki hâlini saklar; kişisel veri ve açıklanmamış bilgi içermez | Geçti |
+| arşivde yıl süzgeci ve Türkçe arama çalışır; özel ve liste dışı etkinlik görünmez | Geçti |
+| raporlar süzülür, toplamlar tutar ve yalnızca etkinliği yönetene açıktır | Geçti |
+
+### tests/db/attendance.test.ts
+
+| Test | Sonuç |
+|---|---|
+| geçerli QR yoklamayı alır, geç kalan geç yazılır, ikinci okutma reddedilir | Geçti |
+| aynı kişi iki cihazdan aynı anda okutsa da tek kayıt oluşur | Geçti |
+| süresi dolmuş, uydurma veya başka etkinliğin QR kodu reddedilir | Geçti |
+| QR kodunu yalnızca eğitimin ekibi ve organizatör, oturum sırasında üretir | Geçti |
+| kayıtlı yoklama gerekçesiz değişmez; değişiklik geçmişte kalır | Geçti |
+| devam oranı ayardaki koşulla hesaplanır, koşulun altındaki uyarılır | Geçti |
+
+### tests/db/authentication.test.ts
+
+| Test | Sonuç |
+|---|---|
+| giriş doğru şifreyle oturum açar; ne şifre ne belirteç açık saklanır | Geçti |
+| giriş yanlış şifre, olmayan, pasif ve etkinleştirilmemiş hesapta aynı hatayı verir | Geçti |
+| hız sınırı (22.10) 5 hatadan sonra doğru şifreyi de farklı adresten bile reddeder | Geçti |
+| hız sınırı (22.10) eş zamanlı denemeyle aşılamaz | Geçti |
+| hız sınırı (22.10) olmayan hesapta da aynı biçimde işler | Geçti |
+| hız sınırı (22.10) aynı adresten farklı hesaplara yapılan denemeleri sınırlar | Geçti |
+| hız sınırı (22.10) süre geçince ve başarılı girişte sayaç sıfırlanır | Geçti |
+| hız sınırı (22.10) sıfırlama isteklerini de sınırlar | Geçti |
+| oturum (22.2, 22.3) süresi dolmuş oturumu kabul etmez | Geçti |
+| oturum (22.2, 22.3) boşta kalmış oturumu kabul etmez | Geçti |
+| oturum (22.2, 22.3) kullanıldıkça boşta kalma süresini yeniler | Geçti |
+| oturum (22.2, 22.3) çıkış yalnızca o oturumu, toplu iptal diğerlerini kapatır | Geçti |
+| oturum (22.2, 22.3) başkasının oturumunu iptal ettirmez (IDOR) | Geçti |
+| tek kullanımlık bağlantı (22.5, 26.05) şifreyi değiştirir, oturumları kapatır ve ikinci kullanımda reddedilir | Geçti |
+| tek kullanımlık bağlantı (22.5, 26.05) aynı anda iki kez kullanılırsa yalnızca biri başarılı olur | Geçti |
+| tek kullanımlık bağlantı (22.5, 26.05) süresi dolunca, yenisi istenince veya hesap pasifleşince geçersizdir | Geçti |
+| tek kullanımlık bağlantı (22.5, 26.05) zayıf şifre bağlantıyı harcamaz | Geçti |
+| tek kullanımlık bağlantı (22.5, 26.05) olmayan ve pasif hesap için e-posta üretmez, hata da vermez | Geçti |
+| şifre değiştirme bütün eski oturumları kapatır ve yeni oturum verir | Geçti |
+| şifre değiştirme mevcut şifre yanlışsa veya yeni şifre aynıysa reddeder | Geçti |
+
+### tests/db/authorization.test.ts
+
+| Test | Sonuç |
+|---|---|
+| varsayılan ret oturumsuz kişiye, tanımsız yetkiye ve şifre değişimi bekleyene izin vermez | Geçti |
+| etkinlik bazlı yetki (22.7, 26.07) organizatör yalnızca kendi etkinliğinin ekibini görür ve değiştirir | Geçti |
+| etkinlik bazlı yetki (22.7, 26.07) organizatör kendi düzeyinde yetki dağıtamaz ve diğer organizatörü kaldıramaz | Geçti |
+| etkinlik bazlı yetki (22.7, 26.07) instructor ekip kaydına erişemez | Geçti |
+| etkinlik bazlı yetki (22.7, 26.07) assistant_instructor ekip kaydına erişemez | Geçti |
+| etkinlik bazlı yetki (22.7, 26.07) jury ekip kaydına erişemez | Geçti |
+| etkinlik bazlı yetki (22.7, 26.07) participant ekip kaydına erişemez | Geçti |
+| etkinlik bazlı yetki (22.7, 26.07) yönetici birden çok organizatör atar, bir kişiye birden çok rol verir | Geçti |
+| etkinlik bazlı yetki (22.7, 26.07) iptal edilen rol açık oturumda da hemen etkisizdir, yeniden verilebilir | Geçti |
+| kullanıcı yönetimi yönetici olmayan hiçbir işlemi yapamaz | Geçti |
+| kullanıcı yönetimi pasifleştirme açık oturumu keser, yeniden etkinleştirme onu geri açmaz | Geçti |
+| kullanıcı yönetimi yeni hesap bağlantıyla etkinleşir; aynı e-posta ikinci kez açılamaz | Geçti |
+| kullanıcı yönetimi arama Türkçe harfleri eşler, joker karakteri düz metin sayar ve sayfalar | Geçti |
+| kullanıcı yönetimi profil işlemleri yalnızca oturumdaki kişiyi etkiler | Geçti |
+
+### tests/db/certificates.test.ts
+
+| Test | Sonuç |
+|---|---|
+| belgeler koşulu sağlayana bir kez düzenlenir; eğitmen ve yardımcısı ayrı belge alır | Geçti |
+| belgeler devam koşulu eklenen katılım belgesi gelmeyene verilmez | Geçti |
+| belgeler otomatik düzenleme etkinlik bitince çalışır, iptal edileni yeniden vermez | Geçti |
+| belgeler 26.22 iptal edilen belge doğrulamada geçersiz görünür, indirilemez ve yenisi düzenlenebilir | Geçti |
+| belgeler ödül belgesi sonuç açıklanınca takımın bütün üyelerine, jüri belgesi değerlendirme gönderene verilir | Geçti |
+| belgeler PDF Türkçe harflerle üretilir; yönetim yalnızca etkinliği yönetene açıktır | Geçti |
+
+### tests/db/concurrency.test.ts
+
+| Test | Sonuç |
+|---|---|
+| aynı anda gelen 40 farklı başvurunun hepsi bir kez kaydedilir (25.21) | Geçti |
+| takımın aynı anda gönderdiği 10 sürüm ayrı numara alır, tek sürüm kesinleşir (25.21) | Geçti |
+
+### tests/db/demo-events.test.ts
+
+| Test | Sonuç |
+|---|---|
+| üç örnek etkinlik kurulur, ikinci çalıştırma hiçbir şeyi çoğaltmaz | Geçti |
+
+### tests/db/event-management.test.ts
+
+| Test | Sonuç |
+|---|---|
+| etkinlik yönetimi yalnızca sistem yöneticisi etkinlik ekler; organizatör yalnızca kendi etkinliğini değiştirir | Geçti |
+| etkinlik yönetimi yayın için başvuru tarihi ister, ters tarihleri reddeder | Geçti |
+| etkinlik yönetimi kopyalanan etkinliğin teması ve ayarları özgün etkinlikten bağımsızdır (26.20) | Geçti |
+| etkinlik yönetimi dolu yerin altına inen kontenjanı ve okunmayan renkleri kaydetmez | Geçti |
+| etkinlik yönetimi arşivlenen etkinlikte hiçbir ayar değişmez; arşivden yalnızca sistem yöneticisi çıkarır | Geçti |
+| etkinlik yönetimi taslağı yalnızca yönetene, özel etkinliği yalnızca rolü olana gösterir; kişisel bilgi sızdırmaz | Geçti |
+| dosya yükleme yetkisiz yüklemeyi, uzantısı değiştirilmiş dosyayı ve bozuk görseli reddeder, geçici dosya bırakmaz | Geçti |
+| dosya yükleme belirteç yalnızca yükleyen kişi ve aynı etkinlik için bir kez geçerlidir | Geçti |
+| dosya yükleme kaydedilmeyen dosyayı süresi dolunca siler, kuralı olmayan özel dosyayı kimseye açmaz | Geçti |
+
+### tests/db/games.test.ts
+
+| Test | Sonuç |
+|---|---|
+| yarışma teması zamanından önce organizatör dışında kimse okuyamaz, zamanı gelince kendiliğinden açılır | Geçti |
+| teslim sürümler numaralanır, son sürüm kesinleşir, takım başka sürümü seçebilir | Geçti |
+| teslim başlamadan ve süre bitince teslim ve değişiklik reddedilir; ek süre yalnızca o takıma açılır | Geçti |
+| teslim teslim hatırlatması yalnızca oyun göndermeyen takıma bir kez gider | Geçti |
+| teslim yayınlanmamış oyunu ziyaretçi ve başka takım göremez; yayından sonra herkes görür | Geçti |
+| ekran görüntüsü ve logo yalnızca yetkilinin okuyabildiği dosyadır; silinen görsel erişilemez | Geçti |
+| HTML5 oyun sunucusu oyun yalnızca imzalı adresten, izole başlıklarla sunulur | Geçti |
+| HTML5 oyun sunucusu index.html olmayan arşiv tarayıcı oyunu sayılmaz | Geçti |
+| destek talebini takım açar, eğitmen üstlenip cevaplar, başka takım göremez | Geçti |
+
+### tests/db/integrity.test.ts
+
+| Test | Sonuç |
+|---|---|
+| veri bütünlüğü başka etkinliğin katılımcısını takıma almaz | Geçti |
+| veri bütünlüğü denetim kaydını değiştirtmez ve sildirmez | Geçti |
+| veri bütünlüğü her yabancı anahtarın ilk sütununda indeks vardır | Geçti |
+
+### tests/db/jury.test.ts
+
+| Test | Sonuç |
+|---|---|
+| jüri ağırlıkları 100 etmeyen kriter kaydedilmez; puanlama başlayınca kriter silinmez | Geçti |
+| jüri taslak değişir, gönderilen kilitlenir; kimse başkasının puanını göremez ve değiştiremez | Geçti |
+| jüri teslim bitmeden puan verilmez; katılımcı jüri olsa da puan veremez | Geçti |
+| jüri sonuç hesaplanır, planlanan zamana kadar gizli kalır, sonra kilitlenir | Geçti |
+| halk oylaması aynı kişinin eş zamanlı oylarından yalnızca biri sayılır, toplam tutarlı kalır | Geçti |
+| halk oylaması girişsiz, süresi dışında, kendi oyununa ve yayınlanmamış oyuna oy verilmez | Geçti |
+| halk oylaması art arda oy denemesi sınırlanır | Geçti |
+| izleyici kaydı bağlantı gönderir, var olan hesabı ele vermez | Geçti |
+
+### tests/db/last-admin.test.ts
+
+| Test | Sonuç |
+|---|---|
+| son etkin yönetici kendini pasifleştiremez | Geçti |
+| iki yönetici birbirini aynı anda pasifleştirirse biri kalır | Geçti |
+
+### tests/db/panel.test.ts
+
+| Test | Sonuç |
+|---|---|
+| panel her role kendi bekleyen işini gösterir, başkasınınkini göstermez (25.3) | Geçti |
+
+### tests/db/payroll.test.ts
+
+| Test | Sonuç |
+|---|---|
+| onaylanan süre tarifeyle çarpılır; yeni tarife eski hakedişi değiştirmez | Geçti |
+| durum sırayla ilerler, düzeltme gerekçesiyle ayrı kayıt olur ve silinemez | Geçti |
+| eğitmen yalnızca kendi hakedişini görür, ücret işlemi yapamaz | Geçti |
+| aynı süre iki kez eş zamanlı onaylanamaz; tarife yoksa ve organizatörün kendi süresiyse onay verilmez | Geçti |
+
+### tests/db/privacy.test.ts
+
+| Test | Sonuç |
+|---|---|
+| saklama süresi dolunca kişisel veri ve transkript silinir, numara ve sonuç kalır | Geçti |
+| eski oturum kaydı silinir, süren oturum kalır | Geçti |
+| aramaya yazılan SQL düz metin sayılır; denetim kaydını yalnızca sistem yöneticisi okur | Geçti |
+
+### tests/db/quota.test.ts
+
+| Test | Sonuç |
+|---|---|
+| son kontenjan (26.02) iki eş zamanlı işlemden yalnızca biri yeri alır | Geçti |
+| son kontenjan (26.02) yoğun istekte kapasite aşılmaz | Geçti |
+| son kontenjan (26.02) boşalan yer yeniden alınabilir | Geçti |
+| son kontenjan (26.02) kod atlansa da veritabanı kapasite aşımını reddeder | Geçti |
+
+### tests/db/resources.test.ts
+
+| Test | Sonuç |
+|---|---|
+| en yüksek kullanım yalnızca çakışan süreleri toplar | Geçti |
+| bütçe eğitmen ücretini, düzeltmeyi, sponsoru ve ikramı bir kez sayar; ayni desteği ayrı gösterir | Geçti |
+| kaynaklar eş zamanlı ayırmalar envanteri aşamaz; çakışmayan saat serbesttir | Geçti |
+| kaynaklar çalışma alanı kapasitesi kişi sayısına göre denetlenir; başka etkinliğin kaynağı kullanılamaz | Geçti |
+| kaynaklar görev yalnızca organizatöre verilir ve bir kez bildirilir | Geçti |
+
+### tests/db/teams.test.ts
+
+| Test | Sonuç |
+|---|---|
+| yaratıcı girdiler girdiler son tarihe kadar düzenlenir; organizatör yalnızca eksik sayısını görür | Geçti |
+| yaratıcı girdiler girdileri yalnızca aynı takımdakiler görür | Geçti |
+| takım oluşturma ön izleme onaylanınca takım olur; yetersiz tasarımcıda hiçbir kayıt oluşmaz | Geçti |
+| takım oluşturma ön izlemeden sonra katılımcı ayrılırsa eski sonuç uygulanamaz | Geçti |
+| takım oluşturma elle taşıma gerekçesiyle geçmişe yazılır; başka etkinliğin takımına taşınamaz | Geçti |
+| ayrılan üyenin takım ve etkinlik yetkileri hemen biter | Geçti |
+| çalışma alanı yalnızca takıma ve eğitim ekibine açıktır; görev takım dışına verilmez | Geçti |
+
+### tests/db/trainings.test.ts
+
+| Test | Sonuç |
+|---|---|
+| program eğitime birden fazla eğitmen ve yardımcı atanır; rolü olmayan atanamaz | Geçti |
+| program program değişikliği katılımcıya ve eğitmene bildirilir; hatırlatma bir kez gider | Geçti |
+| program aynı yer veya aynı eğitmen aynı saatte iki oturuma verilmez | Geçti |
+| materyal, soru ve değerlendirme materyali yalnızca eğitimin ekibi ekler, yalnızca etkinliktekiler açar | Geçti |
+| materyal, soru ve değerlendirme klasör dışına çıkan yol içeren arşiv reddedilir | Geçti |
+| materyal, soru ve değerlendirme program içeren arşiv reddedilir | Geçti |
+| materyal, soru ve değerlendirme sembolik bağlantı içeren arşiv reddedilir | Geçti |
+| materyal, soru ve değerlendirme bozuk arşiv içeren arşiv reddedilir | Geçti |
+| materyal, soru ve değerlendirme temiz arşiv kabul edilir | Geçti |
+| materyal, soru ve değerlendirme katılımcı sorar, ekip cevaplar; değerlendirme oturumdan sonra bir kez sayılır | Geçti |
+
+### tests/db/uniqueness.test.ts
+
+| Test | Sonuç |
+|---|---|
+| mükerrer başvuru (26.01) aynı etkinlikte aynı öğrenci numarasını reddeder | Geçti |
+| mükerrer başvuru (26.01) aynı e-postayı harf büyüklüğü farklı olsa da reddeder | Geçti |
+| mükerrer başvuru (26.01) aynı kişinin başka etkinliğe başvurmasına izin verir | Geçti |
+| mükerrer yoklama (26.09) aynı oturumda ikinci kaydı, eş zamanlı gelse de reddeder | Geçti |
+| halk oyu (26.24) etkinlikte ikinci oyu, başka oyuna verilse de reddeder | Geçti |
+| halk oyu (26.24) girişsiz oylama açılırsa da aynı anahtarla ikinci oyu reddeder | Geçti |
+| takım üyeliği ikinci aktif üyeliği reddeder, ayrıldıktan sonra kabul eder | Geçti |
+| oyun sürümü oyun başına ikinci kesin sürümü reddeder, kesin olmayana izin verir | Geçti |
+
+### tests/unit/password.test.ts
+
+| Test | Sonuç |
+|---|---|
+| on dört harfli -> false | Geçti |
+| mor kanepe yağmur -> true | Geçti |
+| çok uzun ve boşluklu bir cümle -> true | Geçti |
+| aaaaaaaaaaaaaaaaaaaa -> false | Geçti |
+| password12345678 -> false | Geçti |
+| ayse.deneme12345 -> false | Geçti |
+| xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij -> false | Geçti |
+
+### tests/unit/policies.test.ts
+
+| Test | Sonuç |
+|---|---|
+| ortam değişkenleri geçersiz değeri adıyla bildirir, içeriğini yazmaz | Geçti |
+| ortam değişkenleri eksik değerde durur | Geçti |
+| testler _test ile bitmeyen veritabanında durur | Geçti |
+| kontenjanın dolduğu an ayardan gelir | Geçti |
+| girişsiz oy yalnızca ayar izin verirse kabul edilir | Geçti |
+| öğrenci durumu ayardaki yönteme göre doğrulanır | Geçti |
+| hakediş tutarı hour, 300.00, 90 dk = 450.00 | Geçti |
+| hakediş tutarı hour, 100.00, 50 dk = 83.33 | Geçti |
+| hakediş tutarı hour, 0.10, 3 dk = 0.01 | Geçti |
+| hakediş tutarı hour, 250.50, 0 dk = 0.00 | Geçti |
+| hakediş tutarı session, 500, 45 dk = 500.00 | Geçti |
+| hakediş tutarı session, 500.00, 0 dk = 0.00 | Geçti |
+
+### tests/unit/ranking.test.ts
+
+| Test | Sonuç |
+|---|---|
+| nihai puan puanlar aralığa göre çevrilir, ağırlıkla toplanır, jürilerin ortalaması alınır | Geçti |
+| nihai puan eşitlik ayardaki ölçütle bozulur, bozulamazsa sıra paylaşılır | Geçti |
+
+### tests/unit/security.test.ts
+
+| Test | Sonuç |
+|---|---|
+| erişim kapıları dışa açılan her sunucu işlemi ortak kapıdan geçer; girişsiz olanlar bilinen listedir | Geçti |
+| erişim kapıları giriş isteyen klasördeki her sayfa yetkiyi kendisi denetler | Geçti |
+| erişim kapıları ham HTML, ham SQL ve istemciye açılan ortam değişkeni kullanılmaz | Geçti |
+| içerik ilkesi satır içi betiğe izin vermez, çerçeveyi oyun sunucusuyla sınırlar | Geçti |
+| istek sınırı adres ve tür başına sayar, dakika dolunca sıfırlanır | Geçti |
+| zararlı bulunan, taranamayan ve programı olmayan dosya reddedilir | Geçti |
+
+### tests/unit/teams.test.ts
+
+| Test | Sonuç |
+|---|---|
+| takım üretimi 16 programcı ve 8 tasarımcı, 8 takıma 2+1 dağılır | Geçti |
+| takım üretimi aynı tohum aynı, farklı tohum farklı sonuç verir | Geçti |
+| takım üretimi üst sınıflar bir takımda toplanmaz | Geçti |
+| takım üretimi tasarımcı veya programcı yetmezse takım üretilmez | Geçti |
+| takım üretimi artan kişiler takım boylarını en çok bir kişi farklı yapar | Geçti |
+
+### tests/unit/validation.test.ts
+
+| Test | Sonuç |
+|---|---|
+| e-posta alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| ad alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| kimlik alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| isteğe bağlı kimlik alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| adres alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| tutar alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| tam sayı alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| gün alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| zaman alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| zorunlu metin alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| isteğe bağlı metin alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| satır listesi alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
+| tutar ve boş değer veritabanına yazılacak biçime çevrilir | Geçti |
+
+## Tarayıcı testleri
+
+### tests/e2e/application-flow.spec.ts
+
+| Test | Sonuç | Süre |
+|---|---|---|
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | Geçti | 7.8 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | Geçti | 3.2 sn |
+
+### tests/e2e/archive-reports.spec.ts
+
+| Test | Sonuç | Süre |
+|---|---|---|
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | Geçti | 6.1 sn |
+
+### tests/e2e/camp.spec.ts
+
+| Test | Sonuç | Süre |
+|---|---|---|
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | Geçti | 9.1 sn |
+
+### tests/e2e/event-setup.spec.ts
+
+| Test | Sonuç | Süre |
+|---|---|---|
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | Geçti | 6.4 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | Geçti | 1.2 sn |
+
+### tests/e2e/jam.spec.ts
+
+| Test | Sonuç | Süre |
+|---|---|---|
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | Geçti | 13.7 sn |
+
+### tests/e2e/quality.spec.ts
+
+| Test | Sonuç | Süre |
+|---|---|---|
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | Geçti | 11.0 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | Geçti | 42.7 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | Geçti | 1.0 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | Geçti | 0.9 sn |
+
+### tests/e2e/resources.spec.ts
+
+| Test | Sonuç | Süre |
+|---|---|---|
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | Geçti | 12.2 sn |
