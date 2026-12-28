@@ -8,6 +8,8 @@ export type JobPayloads = {
   "invitation.expire": { invitationId: string };
   "invitation.remind": { invitationId: string };
   "application.remind": { eventId: string };
+  "session.remind": { sessionId: string };
+  "attendance.warn": { sessionId: string };
   "github.fetch": { applicationId: string };
 };
 export type JobType = keyof JobPayloads;

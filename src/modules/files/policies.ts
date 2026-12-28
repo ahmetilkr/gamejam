@@ -23,6 +23,10 @@ const image = { kinds: IMAGE_KINDS, maxBytes: 10 * MB } as const;
 export const FILE_POLICIES: Partial<Record<FilePurpose, Policy>> = {
   /** Aday giriş yapmadan yükler; yalnızca başvuru süresi içinde. */
   transcript: { kinds: ["pdf"], maxBytes: 10 * MB, visibility: "private", canUpload: () => true, assertOpen: assertApplicationOpen },
+  training_material: {
+    kinds: ["pdf", "office", "zip", "text", "mp4", "webm", ...IMAGE_KINDS], maxBytes: 200 * MB, visibility: "private",
+    canUpload: (actor, eventId) => can(actor, "training.manage", { eventId }) || can(actor, "training.teach", { eventId }),
+  },
   theme_image: { ...image, visibility: "public", canUpload: eventManager },
 };
 

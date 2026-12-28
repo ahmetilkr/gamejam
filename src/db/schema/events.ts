@@ -57,6 +57,10 @@ export const eventSettings = pgTable("event_settings", {
   attendanceThresholdPercent: smallint("attendance_threshold_percent").notNull(),
   /** Geç kalınan oturum devamın yüzde kaçı sayılır. */
   lateAttendancePercent: smallint("late_attendance_percent").notNull(),
+  /** Başlangıçtan kaç dakika sonra gelen "geç" sayılır. */
+  lateAfterMinutes: smallint("late_after_minutes").notNull().default(15),
+  /** Yoklama QR kodunun geçerlilik süresi. */
+  qrValidSeconds: smallint("qr_valid_seconds").notNull().default(90),
   teamCount: integer("team_count"),
   programmersPerTeam: integer("programmers_per_team"),
   designersPerTeam: integer("designers_per_team"),
@@ -78,6 +82,8 @@ export const eventSettings = pgTable("event_settings", {
 }, (t) => [
   check("event_settings_attendance_threshold_range", sql`${t.attendanceThresholdPercent} between 0 and 100`),
   check("event_settings_late_attendance_range", sql`${t.lateAttendancePercent} between 0 and 100`),
+  check("event_settings_late_after_range", sql`${t.lateAfterMinutes} between 0 and 240`),
+  check("event_settings_qr_seconds_range", sql`${t.qrValidSeconds} between 20 and 600`),
   check("event_settings_team_count_positive", sql`${t.teamCount} > 0`),
   check("event_settings_team_sizes_valid", sql`${t.programmersPerTeam} >= 0 and ${t.designersPerTeam} >= 0`),
   check("event_settings_rejection_bonus_valid", sql`${t.previousRejectionBonusPoints} >= 0`),

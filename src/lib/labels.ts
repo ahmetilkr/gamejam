@@ -30,3 +30,18 @@ export const EMAIL_STATUS_LABELS: Record<(typeof emailOutbox.$inferSelect)["stat
 export const gradeLabel = (grade: number) => (grade === 0 ? "Hazırlık" : `${grade}. sınıf`);
 const dateTime = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" });
 export const formatDateTime = (date: Date) => dateTime.format(date);
+const day = new Intl.DateTimeFormat("tr-TR", { dateStyle: "full", timeZone: "Europe/Istanbul" });
+export const formatDay = (date: Date) => day.format(date);
+const time = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short", timeZone: "Europe/Istanbul" });
+export const formatTime = (date: Date) => time.format(date);
+const lira = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
+export const formatMoney = (amount: number | string) => lira.format(Number(amount));
+export const formatMinutes = (minutes: number) => [Math.floor(minutes / 60) && `${Math.floor(minutes / 60)} sa`, minutes % 60 && `${minutes % 60} dk`].filter(Boolean).join(" ") || "0 dk";
+
+export const ATTENDANCE_LABELS = { present: "Geldi", late: "Geç geldi", excused: "Mazeretli", absent: "Gelmedi" } as const;
+export const EARNING_STATUS_LABELS = { pending: "Ödeme bekliyor", approved: "Onaylandı", paid: "Ödendi" } as const;
+export const MATERIAL_TYPE_LABELS = { note: "Not", presentation: "Sunum", document: "Belge", source_code: "Kaynak kodu", video: "Video", link: "Bağlantı", other: "Diğer" } as const;
+export const PAY_UNIT_LABELS = { hour: "saat", session: "oturum" } as const;
+const dateOnly = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "Europe/Istanbul" });
+export const formatDate = (date: Date) => dateOnly.format(date);
+export const formatBytes = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB`);

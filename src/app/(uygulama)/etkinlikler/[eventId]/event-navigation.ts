@@ -12,6 +12,10 @@ export function eventNavigation(actor: Actor, eventId: string) {
     ["basvuru-formu", "Başvuru formu", manages],
     ["basvurular", "Başvurular", can(actor, "applications.review", { eventId })],
     ["kabul", "Kabul", can(actor, "applications.review", { eventId })],
+    ["program", "Program", can(actor, "event.view", { eventId })],
+    ["egitimler", "Eğitimler", can(actor, "event.view", { eventId })],
+    ["devam", "Devam", can(actor, "training.manage", { eventId }) || can(actor, "event.participate", { eventId })],
+    ["hakedis", "Hakediş", can(actor, "payroll.manage", { eventId }) || can(actor, "training.teach", { eventId })],
     ["e-postalar", "E-postalar", manages],
     ["ekip", "Ekip", can(actor, "event.team.view", { eventId })],
   ];

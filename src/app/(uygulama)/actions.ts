@@ -11,6 +11,7 @@ import { respondToInvitation } from "@/modules/admissions/invitations";
 import { changePassword } from "@/modules/auth/change-password";
 import { revokeOwnSessions, revokeSession } from "@/modules/auth/sessions";
 import { grantEventRole, revokeEventRole } from "@/modules/events/team-roles";
+import { markRead } from "@/modules/notifications/notify";
 import { createUser, resendActivation, setUserStatus } from "@/modules/users/administration";
 import { updateOwnProfile } from "@/modules/users/profile";
 import { memberAction } from "@/server/action";
@@ -105,4 +106,16 @@ export const respondToInvitationAction = memberAction(z.object({ invitationId: i
   await respondToInvitation(getDb(), actor, invitationId, answer === "accept", getEnv().APP_URL);
   revalidatePath("/", "layout");
   return answer === "accept" ? "Katılımın onaylandı. Hoş geldin!" : "Cevabın kaydedildi.";
+});
+
+export const openNotificationAction = memberAction(z.object({ notificationId: idField }), async ({ notificationId }, actor) => {
+  const href = await markRead(getDb(), actor, notificationId);
+  revalidatePath("/", "layout");
+  if (href) redirect(href);
+  return "Okundu sayıldı.";
+});
+export const readAllNotificationsAction = memberAction(z.object({}), async (_input, actor) => {
+  await markRead(getDb(), actor, null);
+  revalidatePath("/", "layout");
+  return "Bütün bildirimler okundu sayıldı.";
 });

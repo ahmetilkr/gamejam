@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActionForm, SubmitButton } from "@/components/form";
+import { getDb } from "@/db/client";
 import { can } from "@/modules/auth/authorization";
+import { countUnread } from "@/modules/notifications/notify";
 import { getActor } from "@/server/request";
 import { logoutAction } from "../(hesap)/actions";
 
@@ -9,8 +11,10 @@ import { logoutAction } from "../(hesap)/actions";
 async function Navigation() {
   const actor = await getActor();
   if (!actor) return null;
+  const unread = await countUnread(getDb(), actor);
   const links = actor.mustChangePassword ? [] : [
     ["/panel", "Etkinliklerim"],
+    ["/bildirimler", unread ? `Bildirimler (${unread})` : "Bildirimler"],
     ...(can(actor, "users.manage") ? [["/yonetim/kullanicilar", "Kullanıcılar"]] : []),
     ...(can(actor, "events.create") ? [["/yonetim/bolumler", "Bölümler"], ["/yonetim/e-postalar", "E-posta metinleri"]] : []),
     ["/profil", "Profil"],

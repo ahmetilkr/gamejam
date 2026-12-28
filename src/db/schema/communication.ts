@@ -6,6 +6,8 @@ import { createdAt, id, timestamptz } from "./_shared";
 import { eventRole, users } from "./accounts";
 import { events } from "./events";
 
+export type NotificationContent = { title: string; body: string; href?: string };
+
 export const emailStatus = pgEnum("email_status", ["pending", "sending", "sent", "failed"]);
 export const jobStatus = pgEnum("job_status", ["pending", "running", "succeeded", "failed"]);
 
@@ -33,7 +35,9 @@ export const notifications = pgTable("notifications", {
   id: id(),
   userId: uuid("user_id").notNull().references(() => users.id),
   type: text("type").notNull(),
-  content: jsonb("content").notNull(),
+  content: jsonb("content").$type<NotificationContent>().notNull(),
+  /** Aynı olay için ikinci bildirim oluşmaz. */
+  dedupeKey: text("dedupe_key").unique(),
   readAt: timestamptz("read_at"),
   createdAt: createdAt(),
 }, (t) => [index("notifications_user_created_at_idx").on(t.userId, t.createdAt)]);

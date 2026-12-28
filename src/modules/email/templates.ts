@@ -41,6 +41,10 @@ export const EMAIL_TEMPLATES = {
     label: "Davet süresi doldu", subject: "Davetinin süresi doldu: {{etkinlik}}", variables: ["ad", "etkinlik"],
     body: "Merhaba {{ad}},\n\n{{etkinlik}} davetine süresinde cevap gelmediği için yerin yedek listeye geçti.",
   }),
+  notification: template({
+    label: "Bildirim (program, duyuru, hatırlatma)", subject: "{{baslik}}", variables: ["ad", "baslik", "metin", "baglanti"],
+    body: "Merhaba {{ad}},\n\n{{metin}}\n\n{{baglanti}}",
+  }),
   waitlisted: template({
     label: "Yedek liste", subject: "Yedek listedesin: {{etkinlik}}", variables: ["ad", "etkinlik", "sira"],
     body: "Merhaba {{ad}},\n\n{{etkinlik}} için yedek listede {{sira}}. sıradasın. Yer açılırsa sana davet göndeririz.",

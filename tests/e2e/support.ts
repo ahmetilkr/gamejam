@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-export const accountEmail = (key: "admin" | "organizator" | "juri") => `${key}-${process.env.E2E_RUN}@example.test`;
+export const accountEmail = (key: "admin" | "organizator" | "juri" | "egitmen" | "katilimci" | "katilimci2" | "tasarimci" | "izleyici") => `${key}-${process.env.E2E_RUN}@example.test`;
 
 export async function signIn(page: Page, key: Parameters<typeof accountEmail>[0]) {
   await page.goto("/giris");

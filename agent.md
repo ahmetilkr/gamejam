@@ -171,48 +171,48 @@ Kurallar ve süreç:
 
 ## 06 Eğitim kampı yönetimi
 
-- [ ] 06.1 Eğitim planlama: gün, saat, konum, başlık, açıklama, süre
-- [ ] 06.2 Bir eğitime birden fazla eğitmen atanması
-- [ ] 06.3 Bir eğitime birden fazla yardımcı eğitmen atanması
-- [ ] 06.4 Takvim görünümü
-- [ ] 06.5 Program değişikliklerinin bildirilmesi
-- [ ] 06.6 Eğitmenin materyal paylaşması: not, sunum, PDF, kaynak kodu, video, bağlantı
-- [ ] 06.7 Katılımcıların materyallere erişmesi
-- [ ] 06.8 Katılımcıların eğitim hakkında soru sorması
-- [ ] 06.9 Eğitmen cevapları
-- [ ] 06.10 Eğitim değerlendirmeleri
+- [x] 06.1 Eğitim planlama: gün, saat, konum, başlık, açıklama, süre
+- [x] 06.2 Bir eğitime birden fazla eğitmen atanması
+- [x] 06.3 Bir eğitime birden fazla yardımcı eğitmen atanması
+- [x] 06.4 Takvim görünümü
+- [x] 06.5 Program değişikliklerinin bildirilmesi
+- [x] 06.6 Eğitmenin materyal paylaşması: not, sunum, PDF, kaynak kodu, video, bağlantı
+- [x] 06.7 Katılımcıların materyallere erişmesi
+- [x] 06.8 Katılımcıların eğitim hakkında soru sorması
+- [x] 06.9 Eğitmen cevapları
+- [x] 06.10 Eğitim değerlendirmeleri
 
 ## 07 Eğitmen ve yardımcı eğitmen ücretleri
 
-- [ ] 07.1 Kişi bazlı farklı ücret tarifeleri
-- [ ] 07.2 Eğitim bazlı farklı ücret tarifeleri
-- [ ] 07.3 Eğitmen ve yardımcı eğitmen ücretlerinin bağımsız belirlenmesi
-- [ ] 07.4 Planlanan eğitim süresinin kaydı
-- [ ] 07.5 Gerçekleşen eğitim süresinin kaydı
-- [ ] 07.6 Organizatörün gerçekleşen süreyi onaylaması
-- [ ] 07.7 Ücretin onaylanan süre üzerinden otomatik hesaplanması
-- [ ] 07.8 Kişi bazında toplam eğitim süresi ve hakediş
-- [ ] 07.9 Etkinlik bazında toplam eğitim maliyeti
-- [ ] 07.10 Ödeme bekliyor, onaylandı ve ödendi durumları
-- [ ] 07.11 Ödeme tarihi ve açıklaması
-- [ ] 07.12 Tarife değişince önceki onaylı hakedişlerin korunması
-- [ ] 07.13 Düzeltme işlemlerinin kayıt altına alınması
-- [ ] 07.14 Eğitmenlerin yalnızca kendi hakedişlerini görmesi
-- [ ] 07.15 Organizatörlerin ödeme ve maliyet raporlarını dışa aktarması
+- [x] 07.1 Kişi bazlı farklı ücret tarifeleri
+- [x] 07.2 Eğitim bazlı farklı ücret tarifeleri
+- [x] 07.3 Eğitmen ve yardımcı eğitmen ücretlerinin bağımsız belirlenmesi
+- [x] 07.4 Planlanan eğitim süresinin kaydı
+- [x] 07.5 Gerçekleşen eğitim süresinin kaydı
+- [x] 07.6 Organizatörün gerçekleşen süreyi onaylaması
+- [x] 07.7 Ücretin onaylanan süre üzerinden otomatik hesaplanması
+- [x] 07.8 Kişi bazında toplam eğitim süresi ve hakediş
+- [x] 07.9 Etkinlik bazında toplam eğitim maliyeti
+- [x] 07.10 Ödeme bekliyor, onaylandı ve ödendi durumları
+- [x] 07.11 Ödeme tarihi ve açıklaması
+- [x] 07.12 Tarife değişince önceki onaylı hakedişlerin korunması
+- [x] 07.13 Düzeltme işlemlerinin kayıt altına alınması
+- [x] 07.14 Eğitmenlerin yalnızca kendi hakedişlerini görmesi
+- [x] 07.15 Organizatörlerin ödeme ve maliyet raporlarını dışa aktarması
 
 ## 08 Yoklama ve devam zorunluluğu
 
-- [ ] 08.1 Oturum bazlı manuel yoklama
-- [ ] 08.2 Oturum bazlı süreli QR kodlu yoklama
-- [ ] 08.3 Mükerrer kayıt engeli
-- [ ] 08.4 Geç katılım
-- [ ] 08.5 Mazeretli ve mazeretsiz devamsızlık
-- [ ] 08.6 Yapılandırılabilir devam koşulu
-- [ ] 08.7 Otomatik devam oranı
-- [ ] 08.8 Öğrencinin kendi devam durumunu görmesi
-- [ ] 08.9 Devamsızlık uyarıları
-- [ ] 08.10 Koşulu karşılamayanların tespiti
-- [ ] 08.11 Yoklama değişiklik geçmişi
+- [x] 08.1 Oturum bazlı manuel yoklama
+- [x] 08.2 Oturum bazlı süreli QR kodlu yoklama
+- [x] 08.3 Mükerrer kayıt engeli
+- [x] 08.4 Geç katılım
+- [x] 08.5 Mazeretli ve mazeretsiz devamsızlık
+- [x] 08.6 Yapılandırılabilir devam koşulu
+- [x] 08.7 Otomatik devam oranı
+- [x] 08.8 Öğrencinin kendi devam durumunu görmesi
+- [x] 08.9 Devamsızlık uyarıları
+- [x] 08.10 Koşulu karşılamayanların tespiti
+- [x] 08.11 Yoklama değişiklik geçmişi
 
 ## 09 Yaratıcı girdiler
 
@@ -300,15 +300,15 @@ Teslim ve yayın:
 - [ ] 14.1 Etkinlik bazlı duyurular
 - [ ] 14.2 Rol bazlı duyurular
 - [ ] 14.3 Planlanmış yayın
-- [ ] 14.4 Uygulama içi bildirimler
+- [x] 14.4 Uygulama içi bildirimler
 - [x] 14.5 E-posta bildirimleri
-- [ ] 14.6 Okunma durumu
+- [x] 14.6 Okunma durumu
 - [x] 14.7 Yönetilebilir e-posta şablonları
 
 Hatırlatmalar:
 - [x] 14.8 Başvuru
 - [x] 14.9 Kabul onayı
-- [ ] 14.10 Eğitim
+- [x] 14.10 Eğitim
 - [ ] 14.11 Oyun teslimi
 - [ ] 14.12 Jüri değerlendirmesi
 
@@ -551,8 +551,8 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 - [x] 26.05 Geçici kimlik bilgisi yeniden kullanılamaz
 - [x] 26.06 Başkasının transkriptine erişim engellenir
 - [x] 26.07 Yetkisiz etkinliğe erişim engellenir
-- [ ] 26.08 Süresi dolmuş QR reddedilir
-- [ ] 26.09 Mükerrer yoklama reddedilir
+- [x] 26.08 Süresi dolmuş QR reddedilir
+- [x] 26.09 Mükerrer yoklama reddedilir
 
 10–13
 - [ ] 26.10 Yetersiz tasarımcıda tutarsız takım üretilmez
@@ -563,9 +563,9 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 14–18
 - [ ] 26.14 Başka jürinin puanı değiştirilemez
 - [ ] 26.15 Hatalı ağırlıklar reddedilir
-- [ ] 26.16 Onaylı hakediş korunur
-- [ ] 26.17 Süre düzeltmesi denetlenir
-- [ ] 26.18 Başka kişinin ücreti okunamaz
+- [x] 26.16 Onaylı hakediş korunur
+- [x] 26.17 Süre düzeltmesi denetlenir
+- [x] 26.18 Başka kişinin ücreti okunamaz
 
 19–24
 - [x] 26.19 Zararlı/izinsiz dosya reddedilir

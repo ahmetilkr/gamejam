@@ -9,7 +9,7 @@ import { events } from "./events";
 import { files } from "./files";
 
 export const trainingStaffRole = pgEnum("training_staff_role", ["instructor", "assistant_instructor"]);
-export const trainingMaterialType = pgEnum("training_material_type", ["presentation", "document", "video", "link", "other"]);
+export const trainingMaterialType = pgEnum("training_material_type", ["presentation", "document", "video", "link", "other", "note", "source_code"]);
 /** Varsayım (d): ücretin birimi. Hesap yalnızca modules/payroll içindedir. */
 export const payUnit = pgEnum("pay_unit", ["hour", "session"]);
 export const earningStatus = pgEnum("earning_status", ["pending", "approved", "paid"]);
@@ -32,6 +32,8 @@ export const trainingSessions = pgTable("training_sessions", {
   startsAt: timestamptz("starts_at").notNull(),
   plannedMinutes: integer("planned_minutes").notNull(),
   location: text("location"),
+  /** Yoklaması veya süre kaydı olan oturum silinmez, iptal edilir. */
+  cancelledAt: timestamptz("cancelled_at"),
   createdAt: createdAt(),
 }, (t) => [
   unique("training_sessions_id_event_unique").on(t.id, t.eventId),
@@ -62,9 +64,11 @@ export const trainingMaterials = pgTable("training_materials", {
   title: text("title").notNull(),
   fileId: uuid("file_id").references(() => files.id),
   url: text("url"),
+  /** Dosya yerine doğrudan yazılan not. */
+  body: text("body"),
   createdAt: createdAt(),
 }, (t) => [
-  check("training_materials_file_or_url", sql`num_nonnulls(${t.fileId}, ${t.url}) = 1`),
+  check("training_materials_one_source", sql`num_nonnulls(${t.fileId}, ${t.url}, ${t.body}) = 1`),
   index("training_materials_training_id_idx").on(t.trainingId),
   index("training_materials_file_id_idx").on(t.fileId),
 ]);

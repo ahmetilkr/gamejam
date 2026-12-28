@@ -59,15 +59,15 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Başvuru formu ve doğrulama | 03 | `src/modules/applications/` (`submission`, `form-fields`, `departments`, `application-period`), `src/app/etkinlik/[slug]/basvur/`, `src/app/basvurum/`; test `tests/db/applications.test.ts`, `tests/e2e/application-flow.spec.ts` |
 | Aday değerlendirme ve seçim | 04 | `src/modules/applications/` (`criteria`, `evaluation`, `github`), `src/modules/admissions/selection.ts`; ekranlar `etkinlikler/[eventId]/basvurular`, `kabul` |
 | Kabul ve katılım onayı | 05 | `src/modules/admissions/` (`invitations`, `seats`), `src/app/(uygulama)/panel/invitation-list.tsx`; test `tests/db/admissions.test.ts` |
-| Eğitim kampı | 06 | - |
-| Eğitmen ücretleri ve hakediş | 07 | `src/modules/payroll/earning-amount.ts` (yalnızca tutar hesabı) |
-| Yoklama ve devam | 08 | - |
+| Eğitim kampı | 06 | `src/modules/trainings/` (`program` eğitim ve oturum, `content` materyal/soru/değerlendirme, `training-access` yetki); ekranlar `program`, `egitimler`; test `tests/db/trainings.test.ts`, `tests/e2e/camp.spec.ts` |
+| Eğitmen ücretleri ve hakediş | 07 | `src/modules/payroll/` (`payroll` tarife, onay, ödeme, düzeltme; `earning-amount` tutar hesabı); ekran `hakedis`; test `tests/db/payroll.test.ts` |
+| Yoklama ve devam | 08 | `src/modules/attendance/attendance.ts`; ekranlar `oturumlar/[sessionId]`, `devam`, `src/app/(uygulama)/yoklama/`; test `tests/db/attendance.test.ts` |
 | Yaratıcı girdiler | 09 | - |
 | Takım oluşturma | 10 | - |
 | Game Jam süreci | 11 | - |
 | Oyun teslim ve yayınlama | 12 | - |
 | Jüri değerlendirmesi | 13 | `src/modules/voting/voter-identity.ts` (yalnızca oy veren kimliği) |
-| Duyuru, bildirim ve e-posta | 14 | `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP), `src/modules/jobs/`, `scripts/worker.mts` |
+| Duyuru, bildirim ve e-posta | 14 | `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP), `src/modules/jobs/`, `src/modules/notifications/notify.ts` uygulama içi bildirim, `src/app/(uygulama)/bildirimler/`, `scripts/worker.mts` |
 | Medya ve sosyal paylaşım | 15 | - |
 | Sertifika ve belgeler | 16 | - |
 | Sponsor, kaynak ve bütçe | 17 | - |
@@ -78,7 +78,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Veritabanı şeması, migrasyon, örnek veri | 21 | `docs/veri-modeli.md`, `src/db/`, `drizzle/`, `tests/db/` |
 | Kimlik doğrulama ve yetkilendirme | 22 | `src/modules/auth/`, `src/server/`, `src/app/(hesap)/`; testler `tests/db/authentication.test.ts`, `tests/db/authorization.test.ts`, `tests/db/last-admin.test.ts` |
 | Web/API güvenliği ve denetim kayıtları | 23 | `src/server/action.ts`, `src/server/request.ts`, `src/modules/audit/audit-log.ts`, `next.config.ts` (başlıklar) |
-| Dosya yükleme ve kişisel veri | 24 | `src/modules/files/` (`policies` izinler, `inspect` içerik denetimi, `uploads` yükleme ve bağlama, `access` okuma yetkisi, `storage` depo arayüzü), `src/app/api/dosyalar/` |
+| Dosya yükleme ve kişisel veri | 24 | `src/modules/files/` (`policies` izinler, `inspect` içerik denetimi, `archive` ZIP denetimi, `uploads` yükleme ve bağlama, `access` okuma yetkisi, `storage` depo arayüzü), `src/app/api/dosyalar/` |
 | Ortak arayüz bileşenleri ve tema | 25 | `src/components/`, `src/app/globals.css` |
 | Testler | 25, 26 | `tests/`, `vitest.config.mts` |
 | Belgeler ve canlıya alma | 27 | - |
@@ -142,4 +142,9 @@ Servis Windows açılınca kendiliğinden başlar.
 | Boşalan yere yedek listeden sıradaki aday kendiliğinden çağrılır | 05.7 |
 | E-posta SMTP ayarı yoksa `storage/giden-e-postalar` klasörüne yazılır | Yerelde dışarı e-posta gitmez; servis seçilince yalnızca `.env` değişir |
 | GitHub bilgisi yalnızca organizatör isteyince alınır | Adayın kullanıcı adı gereksiz yere dışarı gönderilmez |
+| Devam oranında yalnızca yoklaması alınmış ve bitmiş oturum sayılır; mazeretli oturum paydadan düşer | Yoklama alınmayan ders kimseyi cezalandırmaz |
+| Organizatör kendi süresini ve hakedişini onaylayamaz | Kendine ödeme çıkaramasın; sistem yöneticisi hariç |
+| Hakediş onaydaki tarifeyi kopyalar, düzeltme ayrı satır olur | 07.12, 07.13 |
+| Yoklama QR kodu 90 saniye geçerli, ekranda kendiliğinden yenilenir | Fotoğrafı başkasına gönderilse de işe yaramaz; süre ayarlardan değişir |
+| Aynı saatte aynı yere veya aynı eğitmene ikinci oturum verilmez | Program çakışmasın |
 | Next.js `cacheComponents` kapalı | Açıkken yetkisiz sayfalar 404 yerine 200 dönüyor |
