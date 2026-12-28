@@ -6,11 +6,13 @@ import { after } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { getEnv } from "@/env";
+import { requiredText } from "@/lib/form-parts";
 import { emailField, passwordField } from "@/lib/form-schemas";
 import { logUnexpectedError } from "@/lib/log-error";
 import { registerResetRequest, sendPasswordReset, setPasswordWithLink } from "@/modules/auth/account-links";
 import { logIn } from "@/modules/auth/login";
 import { endSession } from "@/modules/auth/sessions";
+import { registerSignUp, signUp } from "@/modules/users/registration";
 import { publicAction } from "@/server/action";
 import { clearSessionCookie, getClientInfo, readSessionToken, setSessionCookie } from "@/server/request";
 
@@ -51,5 +53,14 @@ export const setPasswordAction = publicAction(
     await clearSessionCookie();
     revalidatePath("/", "layout");
     redirect("/giris?durum=sifre-belirlendi");
+  },
+);
+
+export const signUpAction = publicAction(
+  z.object({ fullName: requiredText(3, 100), email: emailField, notice: z.literal("on", "Devam etmek için onayla.") }),
+  async ({ fullName, email }) => {
+    await registerSignUp(getDb(), email, (await getClientInfo()).ip);
+    after(() => signUp(getDb(), { fullName, email }, getEnv().APP_URL).catch((error) => logUnexpectedError("sign up", error)));
+    return "Bağlantıyı e-postana gönderdik. Gelen kutunu kontrol et. Zaten hesabın varsa giriş yapabilirsin.";
   },
 );

@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "@/db/client";
-import { applications, files, trainingMaterials } from "@/db/schema";
+import { applications, files, games, teams, trainingMaterials } from "@/db/schema";
 import { writeAudit } from "../audit/audit-log";
 import { can, type Actor } from "../auth/authorization";
+import { canReadGameFile } from "../games/games";
 import type { FilePurpose } from "./policies";
 
 export type StoredFile = typeof files.$inferSelect;
@@ -19,6 +20,13 @@ const readers: Partial<Record<FilePurpose, Reader>> = {
       return true;
     }
     return application.emailVerifiedAt !== null && application.email.toLowerCase() === actor.email.toLowerCase();
+  },
+  game_image: (db, actor, file) => canReadGameFile(db, actor, file.id),
+  game_build: (db, actor, file) => canReadGameFile(db, actor, file.id),
+  /** Takım logosu, etkinlikte rolü olana ve oyunu yayınlanmış takımda herkese açıktır. */
+  team_logo: async (db, actor, file) => {
+    const [team] = await db.select({ eventId: teams.eventId, status: games.status }).from(teams).leftJoin(games, eq(games.teamId, teams.id)).where(eq(teams.logoFileId, file.id));
+    return team !== undefined && (team.status === "published" || can(actor, "event.view", { eventId: team.eventId }));
   },
   /** Bir eğitime eklenmiş materyali etkinlikte rolü olan herkes açar. */
   training_material: async (db, actor, file) => can(actor, "event.view", { eventId: file.eventId ?? "" })

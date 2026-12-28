@@ -7,6 +7,10 @@ const envSchema = z.object({
   APP_URL: z.url({ protocol: /^https?$/ }),
   /** Yüklenen dosyaların klasörü. `public` dışındadır; dosyalar yalnızca yetki denetleyen yoldan okunur. */
   STORAGE_DIR: z.string().min(1).default("./storage"),
+  /** HTML5 oyunların çalıştığı ayrı köken. Yerelde ana bilgisayar adı da farklıdır; çerezler paylaşılmaz. */
+  GAMES_URL: z.url({ protocol: /^https?$/ }).default("http://127.0.0.1:3001"),
+  /** Oyun adreslerinin imza anahtarı. */
+  GAMES_SECRET: z.string().min(32),
   /** Boşsa e-posta dışarı gitmez, depo klasörüne dosya olarak yazılır. Örnek: smtps://kullanici:sifre@sunucu:465 */
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
   EMAIL_FROM: z.string().min(3).optional(),

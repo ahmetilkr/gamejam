@@ -12,6 +12,10 @@ export const creativeInputKind = pgEnum("creative_input_kind", ["concept", "colo
 export const teamGenerationStatus = pgEnum("team_generation_status", ["preview", "applied", "cancelled"]);
 export const teamChangeAction = pgEnum("team_change_action", ["added", "removed", "left", "transferred"]);
 
+export type TeamRules = { teamCount: number; programmersPerTeam: number; designersPerTeam: number };
+/** Üretilen takım: üyeler katılımcı kimliğiyle durur. */
+export type TeamDraft = { name: string; memberIds: string[] };
+
 export const creativeInputTypes = pgTable("creative_input_types", {
   id: id(),
   eventId: uuid("event_id").notNull().references(() => events.id),
@@ -51,9 +55,9 @@ export const creativeInputs = pgTable("creative_inputs", {
 export const teamGenerations = pgTable("team_generations", {
   id: id(),
   eventId: uuid("event_id").notNull().references(() => events.id),
-  rules: jsonb("rules").notNull(),
+  rules: jsonb("rules").$type<TeamRules>().notNull(),
   seed: text("seed").notNull(),
-  result: jsonb("result").notNull(),
+  result: jsonb("result").$type<TeamDraft[]>().notNull(),
   status: teamGenerationStatus("status").notNull().default("preview"),
   createdBy: uuid("created_by").notNull().references(() => users.id),
   createdAt: createdAt(),
@@ -73,6 +77,7 @@ export const teams = pgTable("teams", {
   slug: text("slug").notNull(),
   logoFileId: uuid("logo_file_id").references(() => files.id),
   profile: text("profile"),
+  repositoryUrl: text("repository_url"),
   createdAt: createdAt(),
 }, (t) => [
   unique("teams_event_name_unique").on(t.eventId, t.name),

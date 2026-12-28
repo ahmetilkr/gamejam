@@ -88,6 +88,12 @@ export default async function PublicEventPage({ params }: PageProps<"/etkinlik/[
         <Countdown target={milestone.at.toISOString()} serverNow={now.toISOString()}
           label={milestone.kind === "ends" ? `${PHASE_LABELS[milestone.type]} bitimine kalan` : `${PHASE_LABELS[milestone.type]} başlangıcına kalan`} />
       )}
+      {(page.hasGames || page.hasResults) && (
+        <div className="flex flex-wrap items-center gap-4">
+          {page.hasGames && <Link href={`/etkinlik/${event.slug}/oyunlar`} className="button button-primary px-8 text-lg">Oyunları gör</Link>}
+          {page.hasResults && <Link href={`/etkinlik/${event.slug}/sonuclar`} className="button button-quiet px-8 text-lg">Sonuçlar</Link>}
+        </div>
+      )}
       {event.status === "published" && isPhaseOpen(phases, "application", now) && (
         <div className="flex flex-wrap items-center gap-4">
           <Link href={`/etkinlik/${event.slug}/basvur`} className="button button-primary px-8 text-lg">Başvur</Link>

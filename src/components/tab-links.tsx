@@ -3,22 +3,36 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function TabLinks({ items, label }: { items: { href: string; label: string }[]; label: string }) {
+type Item = { href: string; label: string; group?: string };
+/** Bundan uzun menü iki satıra bölünür: önce bölümler, altında açık bölümün sayfaları. */
+const FLAT_LIMIT = 8;
+
+export function TabLinks({ items, label }: { items: Item[]; label: string }) {
   const path = usePathname();
+  const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+  const groups = [...new Set(items.map((i) => i.group))];
+  if (items.length <= FLAT_LIMIT || groups.length < 2) return <Row label={label} links={items.map((i) => ({ ...i, current: isCurrent(i.href) }))} />;
+  const active = items.find((i) => isCurrent(i.href))?.group;
   return (
-    <nav aria-label={label} className="mb-8 border-b border-rule">
+    <div className="mb-8">
+      <Row label={label} isTop links={groups.map((group) => ({ href: items.find((i) => i.group === group)!.href, label: group!, current: group === active }))} />
+      {active && <Row label={`${active} sayfaları`} links={items.filter((i) => i.group === active).map((i) => ({ ...i, current: isCurrent(i.href) }))} isLast />}
+    </div>
+  );
+}
+
+function Row({ links, label, isTop, isLast }: { links: (Item & { current: boolean })[]; label: string; isTop?: boolean; isLast?: boolean }) {
+  return (
+    <nav aria-label={label} className={`border-b border-rule ${isTop || isLast ? "" : "mb-8"}`}>
       <ul className="flex flex-wrap gap-x-1">
-        {items.map(({ href, label: text }) => {
-          const current = path === href || path.startsWith(`${href}/`);
-          return (
-            <li key={href}>
-              <Link href={href} aria-current={current ? "page" : undefined}
-                className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 ${current ? "border-accent font-semibold text-accent" : "border-transparent hover:border-rule"}`}>
-                {text}
-              </Link>
-            </li>
-          );
-        })}
+        {links.map(({ href, label: text, current }) => (
+          <li key={href}>
+            <Link href={href} aria-current={current ? (isTop ? "true" : "page") : undefined}
+              className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 ${current ? "border-accent font-semibold text-accent" : "border-transparent hover:border-rule"}`}>
+              {text}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

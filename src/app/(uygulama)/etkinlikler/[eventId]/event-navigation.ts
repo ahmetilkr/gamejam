@@ -1,23 +1,36 @@
 import { can, type Actor } from "@/modules/auth/authorization";
 
+export type NavigationItem = { href: string; label: string; group: string };
+
 /** Etkinlik menüsü. Yalnızca görünürlüğü belirler; her sayfa yetkisini ayrıca denetler. */
-export function eventNavigation(actor: Actor, eventId: string) {
-  const manages = can(actor, "event.manage", { eventId });
-  const items: [segment: string, label: string, visible: boolean][] = [
-    ["genel", "Genel", manages],
-    ["takvim", "Tarihler", manages],
-    ["ayarlar", "Ayarlar", manages],
-    ["tema", "Tema", manages],
-    ["sss", "Sorular", manages],
-    ["basvuru-formu", "Başvuru formu", manages],
-    ["basvurular", "Başvurular", can(actor, "applications.review", { eventId })],
-    ["kabul", "Kabul", can(actor, "applications.review", { eventId })],
-    ["program", "Program", can(actor, "event.view", { eventId })],
-    ["egitimler", "Eğitimler", can(actor, "event.view", { eventId })],
-    ["devam", "Devam", can(actor, "training.manage", { eventId }) || can(actor, "event.participate", { eventId })],
-    ["hakedis", "Hakediş", can(actor, "payroll.manage", { eventId }) || can(actor, "training.teach", { eventId })],
-    ["e-postalar", "E-postalar", manages],
-    ["ekip", "Ekip", can(actor, "event.team.view", { eventId })],
+export function eventNavigation(actor: Actor, eventId: string): NavigationItem[] {
+  const scope = { eventId };
+  const manages = can(actor, "event.manage", scope);
+  const competes = can(actor, "competition.manage", scope);
+  const participates = can(actor, "event.participate", scope);
+  const views = can(actor, "event.view", scope);
+  const reviews = can(actor, "applications.review", scope);
+  const items: [group: string, segment: string, label: string, visible: boolean][] = [
+    ["Kurulum", "genel", "Genel", manages],
+    ["Kurulum", "takvim", "Tarihler", manages],
+    ["Kurulum", "ayarlar", "Ayarlar", manages],
+    ["Kurulum", "tema", "Tema", manages],
+    ["Kurulum", "sss", "Sorular", manages],
+    ["Adaylar", "basvuru-formu", "Başvuru formu", manages],
+    ["Adaylar", "basvurular", "Başvurular", reviews],
+    ["Adaylar", "kabul", "Kabul", reviews],
+    ["Kamp", "program", "Program", views],
+    ["Kamp", "egitimler", "Eğitimler", views],
+    ["Kamp", "devam", "Devam", can(actor, "training.manage", scope) || participates],
+    ["Kamp", "hakedis", "Hakediş", can(actor, "payroll.manage", scope) || can(actor, "training.teach", scope)],
+    ["Yarışma", "girdiler", "Yaratıcı girdiler", competes || participates],
+    ["Yarışma", "takimlar", "Takımlar", views],
+    ["Yarışma", "yarisma", "Game Jam", views],
+    ["Yarışma", "destek", "Destek", can(actor, "support.answer", scope)],
+    ["Yarışma", "degerlendirme", "Değerlendirmem", can(actor, "jury.evaluate", scope)],
+    ["Yarışma", "juri", "Jüri ve sonuçlar", competes],
+    ["Ekip", "ekip", "Ekip", can(actor, "event.team.view", scope)],
+    ["Ekip", "e-postalar", "E-postalar", manages],
   ];
-  return items.filter(([, , visible]) => visible).map(([segment, label]) => ({ href: `/etkinlikler/${eventId}/${segment}`, label }));
+  return items.filter(([, , , visible]) => visible).map(([group, segment, label]) => ({ group, label, href: `/etkinlikler/${eventId}/${segment}` }));
 }

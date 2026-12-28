@@ -23,6 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
         <SubmitButton pendingText="Giriş yapılıyor…">Giriş yap</SubmitButton>
       </ActionForm>
       <p className="mt-6"><Link href="/sifremi-unuttum" className="link">Şifremi unuttum</Link></p>
+      <p className="mt-2 text-muted">Oylamaya katılmak için <Link href="/kayit" className="link">hesap aç</Link></p>
     </>
   );
 }

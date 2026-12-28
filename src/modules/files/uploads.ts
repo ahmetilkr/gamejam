@@ -10,7 +10,7 @@ import { files } from "@/db/schema";
 import { AppError } from "@/lib/errors";
 import type { Actor } from "../auth/authorization";
 import { createSecretToken, hashSecretToken } from "../auth/secret-token";
-import { assertPassiveArchive } from "./archive";
+import { assertPassiveArchive, inspectArchive } from "./archive";
 import { assertPassivePdf, detectKind, IMAGE_KINDS, safeDisplayName } from "./inspect";
 import { CLAIM_HOURS, EVENT_STORAGE_LIMIT, FILE_POLICIES, MAX_UNCLAIMED_FILES, type FilePurpose } from "./policies";
 import type { FileStorage } from "./storage";
@@ -60,7 +60,7 @@ export async function receiveUpload(db: Database, storage: FileStorage, actor: A
     const name = safeDisplayName(upload.name);
     const { kind, mime } = detectKind(name, await readHead(temporary), policy.kinds);
     if (kind === "pdf") assertPassivePdf(await readFile(temporary));
-    if (kind === "zip" || kind === "office") await assertPassiveArchive(temporary);
+    if (kind === "zip" || kind === "office") await (policy.allowsPrograms ? inspectArchive(temporary) : assertPassiveArchive(temporary));
 
     const storageKey = `${upload.purpose}/${key.slice(0, 2)}/${key}`;
     let stored = { sizeBytes: size, sha256: hash.digest("hex"), mimeType: mime };

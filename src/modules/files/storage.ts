@@ -8,6 +8,8 @@ export interface FileStorage {
   /** Yerel geçici dosyayı kalıcı anahtara taşır. */
   putFile(key: string, temporaryPath: string): Promise<void>;
   putBuffer(key: string, data: Uint8Array): Promise<void>;
+  /** Arşiv denetimi gibi dosya yolu isteyen işler için; bulut depoda dosya önce geçici klasöre indirilir. */
+  localPath(key: string): Promise<string>;
   read(key: string): Promise<Buffer>;
   /** Bitiş dahildir; verilmezse dosyanın tamamı okunur. */
   stream(key: string, range?: { start: number; end: number }): NodeJS.ReadableStream;
@@ -33,6 +35,7 @@ export function createLocalStorage(root: string): FileStorage {
   return {
     putFile: async (key, temporaryPath) => rename(temporaryPath, await prepare(key)),
     putBuffer: async (key, data) => writeFile(await prepare(key), data),
+    localPath: async (key) => locate(key),
     read: (key) => readFile(locate(key)),
     stream: (key, range) => createReadStream(locate(key), range),
     exists: (key) => stat(locate(key)).then(() => true, () => false),
