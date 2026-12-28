@@ -58,6 +58,8 @@ export default async function EventSettingsPage({ params }: PageProps<"/etkinlik
       <Group title="Devam">
         <Field label="Devam eşiği (%)" name="attendanceThresholdPercent" {...number} max={100} defaultValue={s?.attendanceThresholdPercent} />
         <Field label="Geç kalınan oturum yüzde kaç sayılsın" name="lateAttendancePercent" {...number} max={100} defaultValue={s?.lateAttendancePercent} />
+        <Field label="Kaç dakika sonra gelen geç sayılır" name="lateAfterMinutes" {...number} max={240} defaultValue={s?.lateAfterMinutes ?? 15} />
+        <Field label="QR kodunun geçerlilik süresi (saniye)" name="qrValidSeconds" {...number} min={20} max={600} defaultValue={s?.qrValidSeconds ?? 90} />
       </Group>
       <Group title="Halk oylaması">
         <CheckboxField label="Oy vermek için giriş gerekir" name="publicVoteRequiresLogin" defaultChecked={s?.publicVoteRequiresLogin ?? true}

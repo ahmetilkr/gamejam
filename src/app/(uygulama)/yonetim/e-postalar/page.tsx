@@ -10,10 +10,11 @@ export const metadata: Metadata = { title: "E-posta metinleri" };
 
 export default async function GlobalTemplatesPage() {
   const actor = await requireActorWho((a) => can(a, "events.create"));
+  const templates = await listTemplates(getDb(), actor, null);
   return (
     <>
       <PageHeader title="E-posta metinleri">Kendi metnini yazmamış bütün etkinliklerde kullanılır.</PageHeader>
-      <TemplateList eventId={null} templates={await listTemplates(getDb(), actor, null)} />
+      <TemplateList eventId={null} templates={templates} />
     </>
   );
 }
