@@ -7,6 +7,7 @@ import { getDb } from "@/db/client";
 import { eventRole } from "@/db/schema";
 import { getEnv } from "@/env";
 import { emailField, fullNameField, idField, passwordField } from "@/lib/form-schemas";
+import { respondToInvitation } from "@/modules/admissions/invitations";
 import { changePassword } from "@/modules/auth/change-password";
 import { revokeOwnSessions, revokeSession } from "@/modules/auth/sessions";
 import { grantEventRole, revokeEventRole } from "@/modules/events/team-roles";
@@ -99,3 +100,9 @@ export const revokeRoleAction = memberAction(
     return "Rol kaldırıldı.";
   },
 );
+
+export const respondToInvitationAction = memberAction(z.object({ invitationId: idField, answer: z.enum(["accept", "decline"]) }), async ({ invitationId, answer }, actor) => {
+  await respondToInvitation(getDb(), actor, invitationId, answer === "accept", getEnv().APP_URL);
+  revalidatePath("/", "layout");
+  return answer === "accept" ? "Katılımın onaylandı. Hoş geldin!" : "Cevabın kaydedildi.";
+});
