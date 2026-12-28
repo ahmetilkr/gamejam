@@ -4,7 +4,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createdAt, id, money, timestamptz } from "./_shared";
 import { users } from "./accounts";
-import { events } from "./events";
+import { events, type ThemeColors } from "./events";
 import { files } from "./files";
 import { taskStatus } from "./jam";
 import { teams } from "./teams";
@@ -141,12 +141,26 @@ export const organizerTasks = pgTable("organizer_tasks", {
   index("organizer_tasks_assignee_id_idx").on(t.assigneeId),
 ]);
 
-/** Yayımlanan özet; kişisel veri içermez. */
+export type ArchivedGame = { id: string; slug: string; name: string; team: string; genre: string | null; coverFileId: string | null };
+/** Arşivlendiği andaki herkese açık bilgiler. Öğrenci numarası, iletişim, transkript, ortalama ve ücret buraya hiç yazılmaz (18.13). */
+export type ArchiveSummary = {
+  name: string; year: number; location: string | null; description: string | null;
+  phases: { type: "application" | "training" | "jam" | "results"; startsAt: string; endsAt: string }[];
+  organizers: string[]; instructors: string[]; jury: string[];
+  sponsors: { name: string; category: string | null; url: string | null; logoFileId: string | null }[];
+  trainings: { title: string; instructors: string[]; sessions: { startsAt: string; minutes: number }[] }[];
+  topic: string | null; teams: { name: string; members: string[] }[]; games: ArchivedGame[];
+  results: { ranking: { rank: number; name: string; team: string; score: number }[]; awards: { category: string; rank: number; name: string; team: string }[]; favourites: string[] } | null;
+  stats: { applications: number; participants: number; teams: number; games: number; trainingHours: number; attendanceRate: number | null };
+};
+export type ArchivedTheme = { colors: Partial<ThemeColors>; fontFamily: string | null; logoFileId: string | null; coverFileId: string | null; backgroundFileId: string | null };
+
+/** Yayımlanan özet; etkinlik arşivlenince yazılır. */
 export const eventArchives = pgTable("event_archives", {
   id: id(),
   eventId: uuid("event_id").notNull().unique().references(() => events.id),
-  summary: jsonb("summary").notNull(),
-  themeSnapshot: jsonb("theme_snapshot").notNull(),
+  summary: jsonb("summary").$type<ArchiveSummary>().notNull(),
+  themeSnapshot: jsonb("theme_snapshot").$type<ArchivedTheme>().notNull(),
   archivedAt: timestamptz("archived_at").notNull().defaultNow(),
   createdAt: createdAt(),
 });

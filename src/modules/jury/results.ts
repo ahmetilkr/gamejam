@@ -133,14 +133,13 @@ export async function getResults(db: Database, actor: Actor | null, eventId: str
   const [settings] = await db.select().from(eventSettings).where(eq(eventSettings.eventId, eventId));
   const announced = settings ? isAnnounced(settings) : false;
   if (!announced && !can(actor, "competition.manage", { eventId })) return null;
-  const [ranking, awardRows, votes] = await Promise.all([
-    db.select({ gameId: games.id, name: games.name, slug: games.slug, status: games.status, team: teams.name, finalScore: eventResults.finalScore, rank: eventResults.rank, coverFileId: games.coverFileId }).from(eventResults)
-      .innerJoin(games, eq(games.id, eventResults.gameId)).innerJoin(teams, eq(teams.id, games.teamId)).where(eq(eventResults.eventId, eventId)).orderBy(asc(eventResults.rank), asc(games.name)),
-    db.select({ category: awardCategories.name, rank: awards.rank, gameId: games.id, name: games.name, slug: games.slug, status: games.status, team: teams.name }).from(awards).innerJoin(awardCategories, eq(awardCategories.id, awards.categoryId))
-      .innerJoin(games, eq(games.id, awards.gameId)).innerJoin(teams, eq(teams.id, games.teamId)).where(eq(awards.eventId, eventId)).orderBy(asc(awardCategories.createdAt), asc(awards.rank)),
-    db.select({ gameId: games.id, name: games.name, slug: games.slug, status: games.status, team: teams.name, count: sql<number>`count(${publicVotes.id})::int` }).from(publicVotes).innerJoin(games, eq(games.id, publicVotes.gameId))
-      .innerJoin(teams, eq(teams.id, games.teamId)).where(eq(publicVotes.eventId, eventId)).groupBy(games.id, teams.id).orderBy(sql`count(${publicVotes.id}) desc`, asc(games.name)),
-  ]);
+  // Arşivleme bunu bir transaction içinde çağırır; sorgular sırayla çalışır.
+  const ranking = await db.select({ gameId: games.id, name: games.name, slug: games.slug, status: games.status, team: teams.name, finalScore: eventResults.finalScore, rank: eventResults.rank, coverFileId: games.coverFileId }).from(eventResults)
+      .innerJoin(games, eq(games.id, eventResults.gameId)).innerJoin(teams, eq(teams.id, games.teamId)).where(eq(eventResults.eventId, eventId)).orderBy(asc(eventResults.rank), asc(games.name));
+  const awardRows = await db.select({ category: awardCategories.name, rank: awards.rank, gameId: games.id, name: games.name, slug: games.slug, status: games.status, team: teams.name }).from(awards).innerJoin(awardCategories, eq(awardCategories.id, awards.categoryId))
+      .innerJoin(games, eq(games.id, awards.gameId)).innerJoin(teams, eq(teams.id, games.teamId)).where(eq(awards.eventId, eventId)).orderBy(asc(awardCategories.createdAt), asc(awards.rank));
+  const votes = await db.select({ gameId: games.id, name: games.name, slug: games.slug, status: games.status, team: teams.name, count: sql<number>`count(${publicVotes.id})::int` }).from(publicVotes).innerJoin(games, eq(games.id, publicVotes.gameId))
+      .innerJoin(teams, eq(teams.id, games.teamId)).where(eq(publicVotes.eventId, eventId)).groupBy(games.id, teams.id).orderBy(sql`count(${publicVotes.id}) desc`, asc(games.name));
   const top = votes[0]?.count;
   return { announced, announcedAt: settings?.resultsAnnouncedAt ?? null, settings, ranking, awards: awardRows, votes, favourites: votes.filter((v) => v.count === top) };
 }
