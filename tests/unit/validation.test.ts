@@ -1,4 +1,5 @@
-import { expect, test } from "vitest";
+import { expect, it, test } from "vitest";
+import { contentDisposition } from "@/lib/content-disposition";
 import { dateField, dateTimeField, moneyField, optionalId, optionalText, optionalUrl, requiredText, wholeNumber } from "@/lib/form-parts";
 import { emailField, fullNameField, idField } from "@/lib/form-schemas";
 import { jsonRows } from "@/lib/json-field";
@@ -28,4 +29,10 @@ test("tutar ve boş değer veritabanına yazılacak biçime çevrilir", () => {
   expect(moneyField.parse("1250,50")).toBe("1250.50");
   expect(optionalText(10).parse("  ")).toBeNull();
   expect(optionalUrl.parse("")).toBeNull();
+});
+
+it("indirme adı her tarayıcıda okunur, başlığa satır veya tırnak sokulamaz", () => {
+  expect(contentDisposition("attachment", "transkript.pdf")).toBe("attachment; filename=\"transkript.pdf\"; filename*=UTF-8''transkript.pdf");
+  expect(contentDisposition("attachment", "Işık Şükrü.pdf")).toBe("attachment; filename=\"Isik Sukru.pdf\"; filename*=UTF-8''I%C5%9F%C4%B1k%20%C5%9E%C3%BCkr%C3%BC.pdf");
+  expect(contentDisposition("inline", 'a"; x="\r\nb.png')).toMatch(/^inline; filename="a_; x=___b\.png"; filename\*=UTF-8''[\w%.]+$/);
 });

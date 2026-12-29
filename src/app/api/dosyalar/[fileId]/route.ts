@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import { z } from "zod";
 import { getDb } from "@/db/client";
+import { contentDisposition } from "@/lib/content-disposition";
 import { findReadableFile } from "@/modules/files/access";
 import { IMAGE_WIDTHS, readImageVariant } from "@/modules/files/image-variants";
 import { getStorage } from "@/modules/files/storage";
@@ -25,7 +26,7 @@ export async function GET(request: Request, { params }: RouteContext<"/api/dosya
     // Dosya doğrudan açılsa bile betik çalıştıramaz ve sitenin çerezlerine ulaşamaz.
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
     "Cache-Control": file.visibility === "public" ? "public, max-age=31536000, immutable" : "private, no-store",
-    "Content-Disposition": `${isImage || isVideo ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
+    "Content-Disposition": contentDisposition(isImage || isVideo ? "inline" : "attachment", file.originalName),
     "Accept-Ranges": "bytes",
   });
   const width = IMAGE_WIDTHS.find((w) => String(w) === new URL(request.url).searchParams.get("g"));

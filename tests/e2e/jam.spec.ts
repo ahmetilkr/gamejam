@@ -6,19 +6,19 @@ import { adminActor, hours, openEvent } from "../setup/application-fixtures";
 import { setJam } from "../setup/jam-fixtures";
 import { openTestDatabase } from "../setup/test-database";
 import { zipOf } from "../setup/zip";
-import { accountEmail, expectNoOverflow, localDateTime, signIn } from "./support";
+import { accountEmail, expectNoOverflow, localDateTime, signIn, phoneOptions } from "./support";
 
 const { db, close } = openTestDatabase();
 test.afterAll(close);
 
 // Oyun, ana sayfaya ve çerezlere ulaşmayı dener; sonuçları kendi sayfasına yazar.
 const GAME = `<!doctype html><p id="durum">bekliyor</p><script src="oyun.js"></script>`;
-const SCRIPT = `
+const script = (appUrl: string) => `
 const attempt = (name, fn) => { try { fn(); return name + ":acik"; } catch { return name + ":kapali"; } };
 const results = [attempt("cerez", () => { document.cookie = "a=1"; }), attempt("depo", () => localStorage.length), attempt("ana-sayfa", () => parent.document.body)];
-fetch(document.referrer || "http://localhost:3100/panel", { credentials: "include" }).then(() => "ag:acik", () => "ag:kapali").then((net) => { document.getElementById("durum").textContent = [...results, net].join(" "); });`;
+fetch(document.referrer || "${appUrl}/panel", { credentials: "include" }).then(() => "ag:acik", () => "ag:kapali").then((net) => { document.getElementById("durum").textContent = [...results, net].join(" "); });`;
 
-test("takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır", async ({ browser }, info) => {
+test("takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır", async ({ browser, baseURL }, info) => {
   test.setTimeout(120_000);
   const admin = await adminActor(db);
   const event = await openEvent(db, admin);
@@ -42,7 +42,7 @@ test("takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç a
   await desk.getByRole("button", { name: "Ayarları kaydet" }).click();
   await expect(desk.getByText("Girdi ayarları kaydedildi.")).toBeVisible();
 
-  const player = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+  const player = await (await browser.newContext(phoneOptions(browser))).newPage();
   await signIn(player, "katilimci");
   await player.goto(`${base}/girdiler`);
   await player.getByLabel("Kavram").fill("yankı");
@@ -85,7 +85,7 @@ test("takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç a
   await expect(player.getByText(/kapak.png hazır/)).toBeVisible();
   await player.getByRole("button", { name: "Bilgileri kaydet" }).click();
   await expect(player.getByText("Oyun bilgileri kaydedildi.")).toBeVisible();
-  await player.getByLabel("Oyun dosyası (ZIP)").setInputFiles({ name: "yanki.zip", mimeType: "application/zip", buffer: zipOf([["index.html", GAME], ["oyun.js", SCRIPT]]) });
+  await player.getByLabel("Oyun dosyası (ZIP)").setInputFiles({ name: "yanki.zip", mimeType: "application/zip", buffer: zipOf([["index.html", GAME], ["oyun.js", script(baseURL!)]]) });
   await expect(player.getByText(/yanki.zip hazır/)).toBeVisible();
   await player.getByLabel("Tarayıcıda oynanır (HTML5)").check();
   await player.getByRole("button", { name: "Sürümü teslim et" }).click();

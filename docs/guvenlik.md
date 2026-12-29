@@ -12,19 +12,32 @@ STRIDE başlıklarına göre. "Kalan risk" sütunu bilerek kabul edilen kısmı 
 
 | Tehdit | Önlem | Sınandığı yer | Kalan risk |
 |---|---|---|---|
-| **Kimliğe bürünme:** şifre deneme, çalınan oturum | Argon2id, en az 15 karakter, e-posta ve IP başına deneme sınırı, hesabın varlığını belli etmeyen iletiler, `HttpOnly` ve `__Host-` çerez, 60 dakika boşta ve 12 saat toplam süre, bütün oturumları kapatma | `authentication.test.ts` | İki aşamalı giriş yok |
+| **Kimliğe bürünme:** şifre deneme, çalınan oturum | Argon2id, en az 15 karakter, e-posta ve IP başına deneme sınırı, hesabın varlığını belli etmeyen iletiler, `HttpOnly` ve `__Host-` çerez, 60 dakika boşta ve 12 saat toplam süre, bütün oturumları kapatma, isteğe bağlı iki aşamalı giriş | `authentication.test.ts`, `two-factor.test.ts` | İki aşamalı giriş varsayılan olarak zorunlu değil |
 | **Kimliğe bürünme:** başkasının öğrenci numarasıyla başvuru | Üniversite e-postası doğrulanır, doğrulanmamış başvuru yerini bırakır, öğrenci durumunu organizatör onaylar | `applications.test.ts` | Organizatörün dikkatine bağlı |
 | **Değiştirme:** SQL enjeksiyonu | Bütün sorgular parametreli (Drizzle), `sql.raw` kullanılmaz | `privacy.test.ts` | |
 | **Değiştirme:** sayfaya betik sokma (XSS) | React metni kaçışlar, HTML basan kod yok; CSP istek başına rastgele değer ister, satır içi olay betiği çalışmaz | `quality.spec.ts` | Tema için `style` özniteliği açık |
 | **Değiştirme:** başka siteden istek (CSRF) | `Origin` denetimi, `SameSite=Lax`, durum değiştiren `GET` yok, `frame-ancestors 'none'` | `quality.spec.ts`, `security.test.ts` | |
 | **Değiştirme:** eş zamanlı isteklerle kota, oy veya teslim kuralını aşma | Satır kilidi, benzersizlik ve `CHECK` kısıtları | `quota.test.ts`, `concurrency.test.ts`, `jury.test.ts` | |
 | **İnkâr:** "bunu ben yapmadım" | Kritik işlemler aynı transaction'da denetim kaydına yazılır; kayıt tetikleyiciyle değiştirilemez ve silinemez | `integrity.test.ts` | Veritabanı yöneticisi tetikleyiciyi kaldırabilir |
-| **Bilgi sızması:** başkasının kaydını açma (IDOR) | Yetki her modül fonksiyonunda; yetkisiz kayıt da olmayan kayıt da 404 | 7 rol × 60 adres (`quality.spec.ts`), `authorization.test.ts` | |
+| **Bilgi sızması:** başkasının kaydını açma (IDOR) | Yetki her modül fonksiyonunda; yetkisiz kayıt da olmayan kayıt da 404 | 7 rol, bütün adresler (`quality.spec.ts`), `authorization.test.ts` | |
 | **Bilgi sızması:** tema, puan veya sonucun erken görülmesi | Tema ayrı tabloda, veritabanı saatiyle açılır; jüri yalnızca kendi puanını görür | `games.test.ts`, `jury.test.ts` | |
 | **Bilgi sızması:** hata iletisi ve günlük | Kullanıcıya genel ileti; günlüğe hata türü ve kodu yazılır, sorgu değerleri yazılmaz | `security.test.ts` | |
 | **Hizmet engelleme:** büyük dosya, ZIP bombası, istek seli | Dosya, etkinlik ve kişi başına sınır; arşiv açılmadan boyut ve oran denetimi; dakikalık istek sınırı | `trainings.test.ts`, `quality.spec.ts` | Dağıtık saldırıya karşı barındırma koruması gerekir |
 | **Yetki yükseltme:** organizatörün kendine rol vermesi | Organizatör yalnızca eğitmen, yardımcı ve jüri rolü verir; kendi süresini ve hakedişini onaylayamaz; son yönetici kaldırılamaz | `authorization.test.ts`, `payroll.test.ts`, `last-admin.test.ts` | |
 | **Yetki yükseltme:** yüklenen oyunun siteyi ele geçirmesi | Ayrı köken, `allow-same-origin` olmayan sandbox, imzalı ve 6 saatlik adres; sunucuda hiçbir yüklenen dosya çalıştırılmaz | `jam.spec.ts`, `games.test.ts` | İndirilen programı kullanıcı kendi bilgisayarında çalıştırır |
+
+## İki aşamalı giriş
+
+RFC 6238 ve OWASP Multifactor Authentication sayfasına göre yazıldı (`src/modules/auth/two-factor.ts`, `totp.ts`).
+
+- Şifre doğru olunca oturum açılmaz; 5 dakika geçerli, yalnızca kod sayfasında işe yarayan ayrı bir belirteç verilir.
+- Kod 6 hane ve 30 saniyedir, bir önceki ve sonraki adım da kabul edilir. Kullanılan kod, aynı anda iki istekle gelse de ikinci kez geçmez.
+- Bir hesapta 15 dakikada en çok 5 yanlış kod denenir. Sınıra takılınca hesap sahibine e-posta gider, çünkü şifresi başkasında olabilir.
+- Anahtar AES-256-GCM ile şifrelidir. Şifreleme anahtarı `.env` içindedir, veritabanında ve yedeğinde bulunmaz.
+- 10 kurtarma kodu bir kez gösterilir, veritabanında Argon2id özeti durur, her biri bir kez geçer.
+- Açma şifre, kapatma ve kod yenileme hem şifre hem kod ister. Her değişiklik bildirim, e-posta ve denetim kaydı üretir.
+- Şifre sıfırlama iki aşamalı girişi kapatmaz.
+- Telefonunu ve kodlarını kaybeden kişi için sistem yöneticisi gerekçe yazarak sıfırlar; kişinin oturumları kapanır.
 
 ## Kişisel veri
 
@@ -83,7 +96,7 @@ Standardın 1. düzeydeki 70 maddesi okunup kodla karşılaştırıldı. Bu bir 
 
 ## OWASP Cheat Sheet Series
 
-Serinin dizininden bu projeyle ilgili sayfalar seçildi. Next.js Security ve File Upload baştan sona, Forgot Password, CSRF Prevention, HTTP Headers, Session Management ve Authorization sayfalarının öneri bölümleri kodla karşılaştırıldı. Şifre saklama önerisi (Argon2id, 19 MiB, 2 tur) kullanıldı. Kalan sayfaların çoğu burada olmayan teknolojileri anlatıyor ve incelenmedi.
+Serinin dizininden bu projeyle ilgili sayfalar seçildi. Next.js Security ve File Upload baştan sona, Forgot Password, CSRF Prevention, HTTP Headers, Session Management, Authorization ve Multifactor Authentication sayfalarının öneri bölümleri kodla karşılaştırıldı. Şifre saklama önerisi (Argon2id, 19 MiB, 2 tur) kullanıldı. Kalan sayfaların çoğu burada olmayan teknolojileri anlatıyor ve incelenmedi.
 
 | Öneri | Projede |
 |---|---|

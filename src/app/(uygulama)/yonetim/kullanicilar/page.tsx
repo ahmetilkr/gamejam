@@ -7,7 +7,7 @@ import { getDb } from "@/db/client";
 import { can, type Actor } from "@/modules/auth/authorization";
 import { listUsers } from "@/modules/users/administration";
 import { requireActorWho } from "@/server/request";
-import { createUserAction, resendActivationAction, setUserStatusAction } from "../../actions";
+import { createUserAction, resendActivationAction, resetTwoFactorAction, setUserStatusAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Kullanıcılar" };
 
@@ -30,7 +30,7 @@ async function UserList({ actor, search, page: requested }: { actor: Actor; sear
                 <p className="font-semibold">{user.fullName}</p>
                 <p className="break-all text-muted">{user.email}</p>
                 <p className={isActive ? "text-sm" : "text-sm font-medium text-danger"}>
-                  {state}{user.isSystemAdmin && ", sistem yöneticisi"}
+                  {state}{user.isSystemAdmin && ", sistem yöneticisi"}{user.hasTwoFactor && ", iki aşamalı giriş açık"}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -48,6 +48,20 @@ async function UserList({ actor, search, page: requested }: { actor: Actor; sear
                     : <SubmitButton key="on" variant="quiet" label={`${user.fullName} hesabını etkinleştir`}>Etkinleştir</SubmitButton>}
                 </ActionForm>
               </div>
+              {user.hasTwoFactor && user.id !== actor.userId && (
+                <details className="basis-full">
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-accent">İki aşamalı girişi sıfırla<span className="sr-only">: {user.fullName}</span></summary>
+                  <div className="mt-3 max-w-xl">
+                    <ActionForm action={resetTwoFactorAction}>
+                      <input type="hidden" name="userId" value={user.id} />
+                      <Field label="Gerekçe" name="reason" required minLength={10} maxLength={300} autoComplete="off"
+                        hint="Kişinin kimliğini nasıl doğruladığını yaz. Denetim kaydına girer ve silinemez." />
+                      <p className="text-muted">Açık oturumları kapanır ve kendisine e-posta gider. Şifresi değişmez.</p>
+                      <ConfirmButton question="İki aşamalı giriş kaldırılsın mı?" label={`Sıfırla: ${user.fullName}`}>Sıfırla</ConfirmButton>
+                    </ActionForm>
+                  </div>
+                </details>
+              )}
             </li>
           );
         })}

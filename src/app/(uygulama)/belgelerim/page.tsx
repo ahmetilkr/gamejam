@@ -24,7 +24,7 @@ export default async function OwnCertificatesPage() {
                 <p className="text-muted">{c.certificateNo}, {formatDate(parseIstanbul(c.content.issuedOn))}</p>
                 {c.revokedAt && <p className="font-medium text-danger">İptal edildi: {c.revokeReason}</p>}
               </div>
-              {!c.revokedAt && <div className="flex flex-wrap gap-3"><a className="button button-primary" href={`/api/belgeler/${c.id}`} download aria-label={`${c.content.eventName}, ${c.content.title} PDF indir`}>PDF indir</a><Link className="button button-quiet" href={`/belge/${c.verificationCode}`}>Doğrulama sayfası</Link></div>}
+              {!c.revokedAt && <div className="flex flex-wrap gap-3"><a className="button button-primary" href={`/api/belgeler/${c.id}`} aria-label={`${c.content.eventName}, ${c.content.title} PDF indir`}>PDF indir</a><Link className="button button-quiet" href={`/belge/${c.verificationCode}`}>Doğrulama sayfası</Link></div>}
             </li>
           ))}
         </ul>

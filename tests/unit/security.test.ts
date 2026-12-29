@@ -32,6 +32,7 @@ describe("erişim kapıları", () => {
         "signUpAction",
         "submitApplicationAction",
         "updateApplicationAction",
+        "verifyCodeAction",
         "voteAction",
         "withdrawApplicationAction",
       ]

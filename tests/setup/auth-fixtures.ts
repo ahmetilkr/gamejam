@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import * as s from "@/db/schema";
 import type { EventRole } from "@/modules/auth/authorization";
+import { logIn } from "@/modules/auth/login";
 import { hashPassword } from "@/modules/auth/password";
 import { createSession, resolveActor } from "@/modules/auth/sessions";
 import { createUser } from "./fixtures";
@@ -21,6 +22,13 @@ export async function createAccount(
   const [user] = await db.update(s.users).set({ ...options, passwordHash: await hashPassword(password) })
     .where(eq(s.users.id, id)).returning();
   return { user, password };
+}
+
+/** İki aşamalı girişi kapalı hesap için; kod istenirse test başarısız olur. */
+export async function logInWithPassword(...args: Parameters<typeof logIn>) {
+  const result = await logIn(...args);
+  if (result.step !== "done") throw new Error("Kod istendi");
+  return result;
 }
 
 export async function openSession(db: Database, userId: string) {

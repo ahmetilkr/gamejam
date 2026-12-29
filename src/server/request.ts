@@ -6,7 +6,7 @@ import { cache } from "react";
 import { getDb } from "@/db/client";
 import { AppError } from "@/lib/errors";
 import type { Actor } from "@/modules/auth/authorization";
-import { SESSION_ABSOLUTE_HOURS } from "@/modules/auth/config";
+import { LOGIN_CHALLENGE_MINUTES, SESSION_ABSOLUTE_HOURS } from "@/modules/auth/config";
 import { resolveActor, type ClientInfo } from "@/modules/auth/sessions";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -23,6 +23,14 @@ export async function clearSessionCookie() {
     httpOnly: true, secure: isProduction, sameSite: "lax", path: "/", maxAge: 0,
   });
 }
+/** Şifresi doğrulanmış girişin belirteci; oturum değildir, yalnızca kod sayfasında işe yarar. */
+const CHALLENGE_COOKIE = isProduction ? "__Host-login-step" : "login-step";
+export async function setChallengeCookie(token: string | null) {
+  (await cookies()).set(CHALLENGE_COOKIE, token ?? "", {
+    httpOnly: true, secure: isProduction, sameSite: "strict", path: "/", maxAge: token ? LOGIN_CHALLENGE_MINUTES * 60 : 0,
+  });
+}
+export const readChallengeToken = async () => (await cookies()).get(CHALLENGE_COOKIE)?.value;
 export const readSessionToken = async () => (await cookies()).get(SESSION_COOKIE)?.value;
 
 /** Aynı istekte bir kez okunur; istekler arasında saklanmaz, bu yüzden iptaller hemen etkilidir. */
@@ -31,11 +39,19 @@ export const getActor = cache(async (): Promise<Actor | null> => {
   return token ? resolveActor(getDb(), token) : null;
 });
 
-/** Sayfalar için: giriş yoksa girişe, şifre değişimi bekleniyorsa o sayfaya yönlendirir. */
-export async function requireActor(options: { allowPasswordChange?: boolean } = {}): Promise<Actor> {
+export type AccountStep = { allowPasswordChange?: boolean; allowTwoFactorSetup?: boolean };
+/** Bekleyen hesap adımı varsa kişiyi o sayfaya gönderir. */
+export function redirectToPendingStep(actor: Actor, allowed: AccountStep) {
+  if (actor.mustChangePassword) {
+    if (!allowed.allowPasswordChange) redirect("/sifre-degistir");
+  } else if (actor.mustEnableTwoFactor && !allowed.allowTwoFactorSetup) redirect("/profil/iki-asamali");
+}
+
+/** Sayfalar için: giriş yoksa girişe, bekleyen hesap adımı varsa o sayfaya yönlendirir. */
+export async function requireActor(options: AccountStep = {}): Promise<Actor> {
   const actor = await getActor();
   if (!actor) redirect("/giris");
-  if (actor.mustChangePassword && !options.allowPasswordChange) redirect("/sifre-degistir");
+  redirectToPendingStep(actor, options);
   return actor;
 }
 

@@ -56,8 +56,8 @@ erDiagram
 | `users` | email, password_hash, full_name, phone, avatar, status (aktif/pasif), is_system_admin, must_change_password | * küçük harfli email |
 | `event_roles` | →users, →events, role (organizatör, eğitmen, yardımcı eğitmen, jüri, katılımcı), revoked_at | * kullanıcı + etkinlik + rol |
 | `sessions` | →users, token_hash, expires_at, son kullanım, revoked_at, ip, cihaz bilgisi | * token_hash; 12 saat toplam, 60 dakika boşta kalma sınırı kodda |
-| `one_time_tokens` | →users veya →applications, amaç (aktivasyon, sıfırlama, başvuru erişimi, e-posta doğrulama), token_hash, expires_at, used_at | * token_hash; iki sahipten tam biri dolu |
-| `login_attempts` | tür (giriş, sıfırlama isteği, şifre değiştirme), email, ip, başarılı mı, zaman | hız sınırı için indeks |
+| `one_time_tokens` | →users veya →applications, amaç (aktivasyon, sıfırlama, başvuru erişimi, e-posta doğrulama, kod bekleyen giriş), token_hash, expires_at, used_at | * token_hash; iki sahipten tam biri dolu |
+| `login_attempts` | tür (giriş, sıfırlama isteği, şifre değiştirme, doğrulama kodu ve diğerleri), email, ip, başarılı mı, zaman | hız sınırı için indeks |
 
 ### Etkinlik ve ayarlar (02, 20)
 
@@ -225,3 +225,4 @@ Durum: **onaylandı** (ahmet, 28 Aralık 2026).
 | `0008` | Belgede saklanan PDF dosyası kaldırıldı; medya onayı ve duyuru e-postası ayarları |
 | `0009` | Belgenin metin kopyası ve konu anahtarı, destek modüllerinin kısıtları |
 | `0010` | Kişisel verinin saklama süresi (`event_settings.personal_data_retention_months`) |
+| `0011`, `0012` | İki aşamalı giriş (`two_factor_credentials`, `recovery_codes`), tek satırlık `system_settings`: zorunluluk ve gerçek e-postanın açıldığı an |

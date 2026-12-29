@@ -2,17 +2,27 @@
 
 Bu dosyayı `npm run test:report` üretir; elle değiştirme. Test verisinin tamamı sentetiktir.
 
-Son çalıştırma: 28.12.2026 21:26:42, Node v22.15.0, win32
+Son çalıştırma: 29.12.2026 03:15:33, Node v22.15.0, win32
 
 | Denetim | Komut | Sonuç | Süre |
 |---|---|---|---|
-| Birim ve veritabanı testleri | `npx vitest run` | Geçti | 15 sn |
-| Tip denetimi | `npm run typecheck` | Geçti | 6 sn |
-| Lint | `npm run lint` | Geçti | 19 sn |
-| Bağımlılık güvenlik denetimi (yayına giden paketler) | `npm audit --omit=dev` | Geçti | 2 sn |
-| Tarayıcı testleri (üretim derlemesiyle) | `npx playwright test --trace off` | Geçti | 73 sn |
+| Birim ve veritabanı testleri | `npx vitest run` | Geçti | 32 sn |
+| Tip denetimi | `npm run typecheck` | Geçti | 24 sn |
+| Lint | `npm run lint` | Geçti | 41 sn |
+| Bağımlılık güvenlik denetimi (yayına giden paketler) | `npm audit --omit=dev` | Geçti | 3 sn |
+| Tarayıcı testleri (üretim derlemesiyle) | `npx playwright test --trace off` | Geçti | 389 sn |
 
-Birim ve veritabanı testleri: 197/197. Tarayıcı testleri: 13/13.
+Birim ve veritabanı testleri: 240/240. Tarayıcı testleri: 65/65.
+
+| Tarayıcı | Geçen |
+|---|---|
+| Microsoft Edge | 16/16 |
+| Google Chrome | 16/16 |
+| Firefox | 16/16 |
+| WebKit (Safari'nin motoru, HTTPS ile) | 16/16 |
+| Microsoft Edge, zorunlu iki aşamalı giriş (diğerlerinden sonra) | 1/1 |
+
+WebKit, Safari'nin motorudur. Testler Windows'taki WebKit ile çalışır; gerçek Safari'de deneme yapılmadı.
 
 Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayrı dosyadadır: [performans raporu](performans-raporu.md).
 
@@ -145,6 +155,15 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 |---|---|
 | üç örnek etkinlik kurulur, ikinci çalıştırma hiçbir şeyi çoğaltmaz | Geçti |
 
+### tests/db/email-sending.test.ts
+
+| Test | Sonuç |
+|---|---|
+| gerçek gönderim açılınca eski kuyruk ve örnek adresler klasörde kalır, yalnızca yeni gerçek adrese gider | Geçti |
+| hesap yazılmamışsa veya açılış anı bilinmiyorsa hiçbir ileti dışarı çıkmaz | Geçti |
+| testler .env dosyasındaki gerçek hesabı göremez | Geçti |
+| açılış anı ilk SMTP'li başlatmada yazılır, sonrakilerde değişmez, klasöre dönünce silinir | Geçti |
+
 ### tests/db/event-management.test.ts
 
 | Test | Sonuç |
@@ -271,6 +290,23 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | materyal, soru ve değerlendirme temiz arşiv kabul edilir | Geçti |
 | materyal, soru ve değerlendirme katılımcı sorar, ekip cevaplar; değerlendirme oturumdan sonra bir kez sayılır | Geçti |
 
+### tests/db/two-factor.test.ts
+
+| Test | Sonuç |
+|---|---|
+| kurulum şifre ister, ilk doğru kodla açılır, anahtar ve kodlar açık saklanmaz | Geçti |
+| kurulum süresi geçen kurulum tamamlanamaz | Geçti |
+| giriş doğru şifre oturum açmaz; ara belirteç oturum yerine geçmez, kodla tamamlanır | Geçti |
+| giriş aynı kod ikinci kez, önceki kod da sonradan kabul edilmez | Geçti |
+| giriş aynı kod veya kurtarma kodu eş zamanlı isteklerde yalnızca bir kez geçer | Geçti |
+| giriş kurtarma kodu bir kez geçer, kullanımı haber verilir | Geçti |
+| giriş kod denemesi hesaba göre sınırlıdır; yeni giriş başlatmak sınırı sıfırlamaz, sahibine haber gider | Geçti |
+| giriş ara adımın süresi dolar; yeni giriş, pasif hesap ve şifre değişimi onu geçersiz kılar | Geçti |
+| giriş şifre sıfırlama iki aşamalı girişi atlatmaz | Geçti |
+| ayar değişikliği kapatma ve yenileme hem şifre hem kod ister | Geçti |
+| ayar değişikliği yalnızca sistem yöneticisi sıfırlar; oturumlar kapanır, kayıt ve bildirim oluşur | Geçti |
+| zorunluluk yalnızca açmamış yönetici ve organizatörü durdurur, varsayılan kapalıdır | Geçti |
+
 ### tests/db/uniqueness.test.ts
 
 | Test | Sonuç |
@@ -342,6 +378,37 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | takım üretimi tasarımcı veya programcı yetmezse takım üretilmez | Geçti |
 | takım üretimi artan kişiler takım boylarını en çok bir kişi farklı yapar | Geçti |
 
+### tests/unit/two-factor.test.ts
+
+| Test | Sonuç |
+|---|---|
+| doğrulama kodu RFC 6238 örneğini tanır: 59 | Geçti |
+| doğrulama kodu RFC 6238 örneğini tanır: 1111111109 | Geçti |
+| doğrulama kodu RFC 6238 örneğini tanır: 1111111111 | Geçti |
+| doğrulama kodu RFC 6238 örneğini tanır: 1234567890 | Geçti |
+| doğrulama kodu RFC 6238 örneğini tanır: 2000000000 | Geçti |
+| doğrulama kodu RFC 6238 örneğini tanır: 20000000000 | Geçti |
+| doğrulama kodu yalnızca bir önceki ve bir sonraki adımı kabul eder | Geçti |
+| doğrulama kodu uygulamaların okuduğu adresi üretir | Geçti |
+| anahtar şifreleme geri açılır, her seferinde farklıdır ve anahtarı içermez | Geçti |
+| anahtar şifreleme başka kullanıcıda, başka anahtarla veya değiştirilince açılmaz | Geçti |
+| kurtarma kodu elle yazılabilir ve tekrar etmez | Geçti |
+| e-posta sunucusu ayarı örnek adresi tanır: juri@example.test | Geçti |
+| e-posta sunucusu ayarı örnek adresi tanır: a@alt.example.test | Geçti |
+| e-posta sunucusu ayarı örnek adresi tanır: a@example.com | Geçti |
+| e-posta sunucusu ayarı örnek adresi tanır: a@mail.example.org | Geçti |
+| e-posta sunucusu ayarı örnek adresi tanır: a@x.invalid | Geçti |
+| e-posta sunucusu ayarı örnek adresi tanır: a@localhost | Geçti |
+| e-posta sunucusu ayarı örnek adresi tanır: A@EXAMPLE.TEST  | Geçti |
+| e-posta sunucusu ayarı gerçek adresi engellemez: a@gmail.com | Geçti |
+| e-posta sunucusu ayarı gerçek adresi engellemez: a@ogr.uni.edu.tr | Geçti |
+| e-posta sunucusu ayarı gerçek adresi engellemez: a@example.com.tr | Geçti |
+| e-posta sunucusu ayarı gerçek adresi engellemez: a@test.edu.tr | Geçti |
+| e-posta sunucusu ayarı gerçek adresi engellemez: a@myexample.com | Geçti |
+| e-posta sunucusu ayarı gerçek adresi engellemez: example.test@gmail.com | Geçti |
+| e-posta sunucusu ayarı Gmail'e yalnızca şifreli bağlanır, boşluklu yapıştırılan uygulama şifresini düzeltir | Geçti |
+| e-posta sunucusu ayarı iki satır boşken açılır, yalnızca biri doluysa açılmaz; iletide değer görünmez | Geçti |
+
 ### tests/unit/validation.test.ts
 
 | Test | Sonuç |
@@ -359,53 +426,116 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | isteğe bağlı metin alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
 | satır listesi alanı geçerli değeri alır, geçersizi reddeder (25.28) | Geçti |
 | tutar ve boş değer veritabanına yazılacak biçime çevrilir | Geçti |
+| indirme adı her tarayıcıda okunur, başlığa satır veya tırnak sokulamaz | Geçti |
 
 ## Tarayıcı testleri
 
 ### tests/e2e/application-flow.spec.ts
 
-| Test | Sonuç | Süre |
-|---|---|---|
-| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | Geçti | 7.2 sn |
-| form alanı, kriter ve e-posta metni ekrandan değişir | Geçti | 1.9 sn |
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | edge | Geçti | 12.4 sn |
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | chrome | Geçti | 6.8 sn |
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | firefox | Geçti | 27.0 sn |
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | webkit | Geçti | 13.4 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | edge | Geçti | 2.7 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | chrome | Geçti | 8.2 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | firefox | Geçti | 6.9 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | webkit | Geçti | 4.9 sn |
 
 ### tests/e2e/archive-reports.spec.ts
 
-| Test | Sonuç | Süre |
-|---|---|---|
-| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | Geçti | 6.0 sn |
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | edge | Geçti | 9.1 sn |
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | chrome | Geçti | 11.5 sn |
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | firefox | Geçti | 20.1 sn |
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | webkit | Geçti | 11.2 sn |
 
 ### tests/e2e/camp.spec.ts
 
-| Test | Sonuç | Süre |
-|---|---|---|
-| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | Geçti | 8.4 sn |
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | edge | Geçti | 15.5 sn |
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | chrome | Geçti | 32.3 sn |
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | firefox | Geçti | 33.9 sn |
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | webkit | Geçti | 21.3 sn |
 
 ### tests/e2e/event-setup.spec.ts
 
-| Test | Sonuç | Süre |
-|---|---|---|
-| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | Geçti | 7.2 sn |
-| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | Geçti | 1.1 sn |
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | edge | Geçti | 1.6 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | chrome | Geçti | 2.9 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | firefox | Geçti | 6.5 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | webkit | Geçti | 2.4 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | edge | Geçti | 10.7 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | chrome | Geçti | 12.8 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | firefox | Geçti | 14.7 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | webkit | Geçti | 12.8 sn |
 
 ### tests/e2e/jam.spec.ts
 
-| Test | Sonuç | Süre |
-|---|---|---|
-| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | Geçti | 10.3 sn |
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | edge | Geçti | 20.7 sn |
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | chrome | Geçti | 36.6 sn |
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | firefox | Geçti | 41.9 sn |
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | webkit | Geçti | 26.4 sn |
 
 ### tests/e2e/quality.spec.ts
 
-| Test | Sonuç | Süre |
-|---|---|---|
-| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | Geçti | 8.9 sn |
-| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | Geçti | 29.7 sn |
-| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | Geçti | 0.6 sn |
-| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | Geçti | 0.8 sn |
-| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | Geçti | 0.4 sn |
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | edge | Geçti | 2.3 sn |
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | chrome | Geçti | 4.7 sn |
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | firefox | Geçti | 2.5 sn |
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | webkit | Geçti | 1.0 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | edge | Geçti | 2.8 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | chrome | Geçti | 4.7 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | firefox | Geçti | 7.6 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | webkit | Geçti | 1.1 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | edge | Geçti | 79.8 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | chrome | Geçti | 83.3 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | firefox | Geçti | 118.4 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | webkit | Geçti | 58.1 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | edge | Geçti | 23.8 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | chrome | Geçti | 32.9 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | firefox | Geçti | 28.8 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | webkit | Geçti | 14.1 sn |
+| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | edge | Geçti | 3.4 sn |
+| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | chrome | Geçti | 1.8 sn |
+| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | firefox | Geçti | 2.6 sn |
+| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | webkit | Geçti | 1.0 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | edge | Geçti | 2.1 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | chrome | Geçti | 1.2 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | firefox | Geçti | 3.0 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | webkit | Geçti | 1.0 sn |
 
 ### tests/e2e/resources.spec.ts
 
-| Test | Sonuç | Süre |
-|---|---|---|
-| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | Geçti | 10.7 sn |
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | edge | Geçti | 23.4 sn |
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | chrome | Geçti | 34.8 sn |
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | firefox | Geçti | 38.8 sn |
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | webkit | Geçti | 20.5 sn |
+
+### tests/e2e/two-factor.spec.ts
+
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | edge | Geçti | 19.0 sn |
+| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | chrome | Geçti | 26.6 sn |
+| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | firefox | Geçti | 26.7 sn |
+| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | webkit | Geçti | 12.6 sn |
+| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | edge | Geçti | 5.3 sn |
+| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | chrome | Geçti | 12.2 sn |
+| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | firefox | Geçti | 9.3 sn |
+| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | webkit | Geçti | 6.1 sn |
+
+### tests/e2e/two-factor-policy.spec.ts
+
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| yönetici zorunlu yapınca organizatör kurulumu bitirmeden ilerleyemez | zorunluluk | Geçti | 2.4 sn |

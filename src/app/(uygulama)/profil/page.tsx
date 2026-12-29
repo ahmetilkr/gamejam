@@ -27,6 +27,7 @@ export default async function ProfilePage() {
       <h2 className="mt-12 mb-3 text-xl font-semibold">Güvenlik</h2>
       <div className="flex flex-wrap gap-3">
         <Link href="/sifre-degistir" className="button button-quiet">Şifre değiştir</Link>
+        <Link href="/profil/iki-asamali" className="button button-quiet">İki aşamalı giriş</Link>
         <Link href="/profil/oturumlar" className="button button-quiet">Açık oturumlar</Link>
       </div>
     </div>

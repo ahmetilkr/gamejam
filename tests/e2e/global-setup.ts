@@ -11,13 +11,16 @@ export default async function setup() {
   const run = randomUUID().slice(0, 8);
   const password = randomBytes(18).toString("base64url");
   const passwordHash = await hashPassword(password);
-  await db.insert(s.users).values([
-    { email: `admin-${run}@example.test`, fullName: "Deneme Yönetici", isSystemAdmin: true, passwordHash },
-    { email: `organizator-${run}@example.test`, fullName: "Deneme Organizatör", passwordHash },
+  // Her tarayıcının hesapları ayrıdır; aynı anda çalışırken birbirinin verisini değiştirmezler.
+  for (const project of ["edge", "chrome", "firefox", "webkit", "zorunluluk"]) await db.insert(s.users).values([
+    { email: `admin-${run}-${project}@example.test`, fullName: "Deneme Yönetici", isSystemAdmin: true, passwordHash },
+    { email: `organizator-${run}-${project}@example.test`, fullName: "Deneme Organizatör", passwordHash },
     ...[["egitmen", "Deneme Eğitmen"], ["katilimci", "Ayşe Deneme"], ["katilimci2", "Barış Deneme"], ["tasarimci", "Ceren Deneme"], ["izleyici", "Deneme İzleyici"]]
-      .map(([key, fullName]) => ({ email: `${key}-${run}@example.test`, fullName, passwordHash })),
-    { email: `juri-${run}@example.test`, fullName: "Deneme Jüri", passwordHash },
+      .map(([key, fullName]) => ({ email: `${key}-${run}-${project}@example.test`, fullName, passwordHash })),
+    { email: `juri-${run}-${project}@example.test`, fullName: "Deneme Jüri", passwordHash },
   ]);
+  // Yarıda kesilen çalıştırmadan kalan zorunluluk bütün girişleri durdururdu.
+  await db.update(s.systemSettings).set({ requireStaffTwoFactor: false });
   await close();
   process.env.E2E_RUN = run;
   process.env.E2E_STORAGE = path.join(tmpdir(), "gamejam-e2e-storage");

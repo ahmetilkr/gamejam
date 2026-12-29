@@ -38,6 +38,7 @@ Hepsi aynı kaynaktan gelen `POST` isteğidir ve `src/server/action.ts` içinden
 ### `(hesap)/actions.ts`
 
 - `loginAction` (giriş gerekmez)
+- `verifyCodeAction` (giriş gerekmez)
 - `logoutAction` (giriş gerekmez)
 - `forgotPasswordAction` (giriş gerekmez)
 - `setPasswordAction` (giriş gerekmez)
@@ -49,6 +50,12 @@ Hepsi aynı kaynaktan gelen `POST` isteğidir ve `src/server/action.ts` içinden
 - `changePasswordAction`
 - `revokeSessionAction`
 - `revokeSessionsAction`
+- `startTwoFactorAction`
+- `confirmTwoFactorAction`
+- `renewRecoveryCodesAction`
+- `disableTwoFactorAction`
+- `resetTwoFactorAction`
+- `setTwoFactorPolicyAction`
 - `createUserAction`
 - `resendActivationAction`
 - `setUserStatusAction`

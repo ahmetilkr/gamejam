@@ -85,6 +85,7 @@ Tarayıcı testi (`tests/e2e/quality.spec.ts`) her adresi yedi rolle ve girişsi
 | `/karsilastirma/disa-aktar` | ✓ | ✓ |  |  |  |  |  |
 | `/panel` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `/profil` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `/profil/iki-asamali` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `/profil/oturumlar` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `/sifre-degistir` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `/yoklama/[token]` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -92,4 +93,5 @@ Tarayıcı testi (`tests/e2e/quality.spec.ts`) her adresi yedi rolle ve girişsi
 | `/yonetim/denetim` | ✓ |  |  |  |  |  |  |
 | `/yonetim/e-postalar` | ✓ |  |  |  |  |  |  |
 | `/yonetim/etkinlik-ekle` | ✓ |  |  |  |  |  |  |
+| `/yonetim/guvenlik` | ✓ |  |  |  |  |  |  |
 | `/yonetim/kullanicilar` | ✓ |  |  |  |  |  |  |

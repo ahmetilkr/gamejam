@@ -6,7 +6,7 @@ import { adminActor, openEvent, PDF } from "../setup/application-fixtures";
 import { lastEmail, randomPassword } from "../setup/auth-fixtures";
 import { createDepartment } from "../setup/fixtures";
 import { openTestDatabase } from "../setup/test-database";
-import { accountEmail, expectNoOverflow, signIn } from "./support";
+import { accountEmail, expectNoOverflow, signIn, phoneOptions } from "./support";
 
 const { db, close } = openTestDatabase();
 test.afterAll(close);
@@ -18,10 +18,10 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   const [organizer] = await db.select().from(s.users).where(eq(s.users.email, accountEmail("organizator")));
   await db.insert(s.eventRoles).values({ eventId: event.id, userId: organizer.id, role: "organizer" });
   const department = await createDepartment(db);
-  const email = `mobil-${process.env.E2E_RUN}@ogr.example.test`;
+  const email = `mobil-${process.env.E2E_RUN}-${info.project.name}@ogr.example.test`;
   const linkFor = async (subject: string) => /https?:\S+/.exec((await lastEmail(db, email, `${subject}: ${event.name}`)).body)![0];
 
-  const phone = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+  const phone = await (await browser.newContext(phoneOptions(browser))).newPage();
   const errors: string[] = [];
   phone.on("pageerror", (e) => errors.push(e.message));
   await phone.goto(`/etkinlik/${event.slug}`);
@@ -114,8 +114,18 @@ test("form alanı, kriter ve e-posta metni ekrandan değişir", async ({ page })
   await page.getByRole("button", { name: "Kriter ekle" }).click();
   await page.getByRole("textbox", { name: "1. kriter: Kriter" }).fill("Portfolyo");
   await page.getByRole("spinbutton", { name: /Ağırlık/ }).fill("60");
+  // Odak iletiyle aynı anda taşınmalı; sonradan taşınırsa kullanıcının o arada yazdığı kaybolur.
+  const focusedWithMessage = page.evaluate(() => new Promise<boolean>((resolve) => {
+    new MutationObserver((_, observer) => {
+      const message = document.querySelector("form [role=alert]");
+      if (!message) return;
+      observer.disconnect();
+      resolve(document.activeElement === message);
+    }).observe(document.body, { childList: true, subtree: true });
+  }));
   await page.getByRole("button", { name: "Kriterleri kaydet" }).click();
   await expect(page.getByText("Ağırlıkların toplamı 100 olmalı. Şu an 60.")).toBeVisible();
+  expect(await focusedWithMessage).toBe(true);
   await page.getByRole("spinbutton", { name: /Ağırlık/ }).fill("100");
   await page.getByRole("button", { name: "Kriterleri kaydet" }).click();
   await expect(page.getByText("Değerlendirme kriterleri kaydedildi.")).toBeVisible();

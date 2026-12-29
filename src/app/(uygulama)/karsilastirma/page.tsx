@@ -28,7 +28,7 @@ export default async function ComparisonPage() {
           </div>
           <section aria-labelledby="tablo">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 id="tablo" className="text-xl font-semibold">Bütün değerler</h2>
-              <div className="flex flex-wrap gap-3">{[["xlsx", "Excel"], ["csv", "CSV"], ["pdf", "PDF"]].map(([type, label]) => <a key={type} className="button button-quiet" href={`/karsilastirma/disa-aktar?tur=${type}`} download>{label} indir</a>)}</div></div>
+              <div className="flex flex-wrap gap-3">{[["xlsx", "Excel"], ["csv", "CSV"], ["pdf", "PDF"]].map(([type, label]) => <a key={type} className="button button-quiet" href={`/karsilastirma/disa-aktar?tur=${type}`}>{label} indir</a>)}</div></div>
             <ReportTable report={report} />
           </section>
         </div>

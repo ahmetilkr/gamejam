@@ -1,14 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
-import { and, eq, isNotNull, ne } from "drizzle-orm";
+import { and, eq, isNotNull, ne, sql } from "drizzle-orm";
 import * as s from "@/db/schema";
 import { createLocalStorage } from "@/modules/files/storage";
 import { createDemoEvents, DEMO_SLUGS } from "../../scripts/demo-events.mjs";
-import { adminActor } from "../setup/application-fixtures";
+import { adminActor, openEvent } from "../setup/application-fixtures";
 import { createDepartment } from "../setup/fixtures";
 import { openTestDatabase } from "../setup/test-database";
-import { accountEmail, signIn } from "./support";
+import { accountEmail, phoneOptions, signIn } from "./support";
 
 const { db, close } = openTestDatabase();
 test.afterAll(close);
@@ -25,9 +25,13 @@ const fill = (path: string) => path.replace(/\[(\w+)\]/g, (_, key: string) => pa
 test.beforeAll(async () => {
   const id = async (key: Parameters<typeof accountEmail>[0]) => (await db.select().from(s.users).where(eq(s.users.email, accountEmail(key))))[0].id;
   const staff = { admin: await id("admin"), organizer: await id("organizator"), organizer2: (await adminActor(db)).userId, instructor: await id("egitmen"), assistant: await id("tasarimci"), jury: await id("juri"), participant: await id("katilimci") };
-  const departments = [];
+  const departments: string[] = [];
   for (let i = 0; i < 5; i++) departments.push((await createDepartment(db)).id);
-  const ids = await createDemoEvents(db, createLocalStorage(process.env.E2E_STORAGE!), staff, departments);
+  // Örnek etkinlikler ortaktır; aynı anda başlayan tarayıcılar sırayla kurar.
+  const ids = await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(76001)`);
+    return createDemoEvents(db, createLocalStorage(process.env.E2E_STORAGE!), staff, departments);
+  });
   // Etkinlik önceki çalıştırmadan kaldıysa bu çalıştırmanın hesapları da rol alır.
   for (const [key, role] of [["organizer", "organizer"], ["instructor", "instructor"], ["assistant", "assistant_instructor"], ["jury", "jury"], ["participant", "participant"]] as const) {
     await db.insert(s.eventRoles).values({ eventId: ids.running, userId: staff[key], role }).onConflictDoNothing();
@@ -102,7 +106,7 @@ async function inspect(page: Page, paths: string[]) {
   }
   return problems;
 }
-const open = async (browser: Browser, colorScheme: "light" | "dark", isMobile: boolean) => (await browser.newContext({ colorScheme, viewport: isMobile ? { width: 360, height: 740 } : { width: 1280, height: 800 }, isMobile, hasTouch: isMobile })).newPage();
+const open = async (browser: Browser, colorScheme: "light" | "dark", isMobile: boolean) => (await browser.newContext({ colorScheme, ...(isMobile ? phoneOptions(browser) : { viewport: { width: 1280, height: 800 } }) })).newPage();
 const publicPaths = () => routes.filter((r) => !r.isMember && !r.path.startsWith("/api/") && !/gelistirme|takvim\.ics|basvurum|\/basvur$|sifre-belirle/.test(r.path)).map((r) => fill(r.path)).concat(`/etkinlik/${DEMO_SLUGS.open}`, `/etkinlik/${DEMO_SLUGS.open}/basvur`, `/etkinlik/${DEMO_SLUGS.running}`, "/oyun/demo-guz-1").filter((p) => p !== `/oyun/${DEMO_SLUGS.archived}`);
 
 test("bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer", async ({ browser }) => {
@@ -125,7 +129,7 @@ test("bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde e
   expect(problems).toEqual([]);
 });
 
-test("başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır", async ({ page }) => {
+test("başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır", async ({ page, browserName }) => {
   await page.goto("/giris");
   await page.getByLabel("E-posta").focus();
   await page.keyboard.type(accountEmail("katilimci"));
@@ -133,7 +137,9 @@ test("başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı 
   await page.keyboard.type(process.env.E2E_PASSWORD!);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/panel/);
-  await page.keyboard.press("Tab");
+  // Safari, kendi ayarı açılmadıkça Tab ile bağlantılara gitmez; bu motorda bağlantı doğrudan odaklanır.
+  if (browserName === "webkit") await page.getByRole("link", { name: "İçeriğe geç" }).focus();
+  else await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "İçeriğe geç" })).toBeFocused();
   await page.goto("/profil");
   await page.getByLabel("Görünüm").selectOption("dark");
@@ -146,26 +152,23 @@ test("başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı 
 });
 
 test("sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2)", async ({ page }) => {
-  const [event] = await db.select().from(s.events).where(eq(s.events.slug, DEMO_SLUGS.open));
+  const { id } = await openEvent(db, await adminActor(db));
   const attack = "<img src=x onerror=\"document.title='ele gecirildi'\"><script>document.title='ele gecirildi'</script>";
-  await db.update(s.events).set({ description: attack }).where(eq(s.events.id, event.id));
-  try {
-    await page.goto(`/etkinlik/${DEMO_SLUGS.open}`);
-    await expect(page.getByText("<img src=x")).toBeVisible();
-    expect(await page.title()).not.toContain("ele gecirildi");
-    // Bir açık bulunsa bile ilke, sonradan eklenen satır içi betiği durdurur.
-    await page.evaluate(() => { const div = document.createElement("div"); div.innerHTML = "<img src=x onerror=\"document.title='ele gecirildi'\">"; document.body.append(div); });
-    await page.waitForTimeout(300);
-    expect(await page.title()).not.toContain("ele gecirildi");
-  } finally {
-    await db.update(s.events).set({ description: event.description }).where(eq(s.events.id, event.id));
-  }
+  const [event] = await db.update(s.events).set({ description: attack }).where(eq(s.events.id, id)).returning();
+  await page.goto(`/etkinlik/${event.slug}`);
+  await expect(page.getByText("<img src=x")).toBeVisible();
+  expect(await page.title()).not.toContain("ele gecirildi");
+  // Bir açık bulunsa bile ilke, sonradan eklenen satır içi betiği durdurur.
+  await page.evaluate(() => { const div = document.createElement("div"); div.innerHTML = "<img src=x onerror=\"document.title='ele gecirildi'\">"; document.body.append(div); });
+  await page.waitForTimeout(300);
+  expect(await page.title()).not.toContain("ele gecirildi");
 });
 
 test("başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez", async ({ page, baseURL }) => {
   await signIn(page, "organizator");
   const url = `/api/dosyalar?amac=sponsor_logo&etkinlik=${params.eventId}&ad=logo.png`;
-  const count = () => db.$count(s.files);
+  const [organizer] = await db.select().from(s.users).where(eq(s.users.email, accountEmail("organizator")));
+  const count = () => db.$count(s.files, and(eq(s.files.uploadedBy, organizer.id), eq(s.files.originalName, "logo.png")));
   const before = await count();
   const send = async (headers: Record<string, string>) => (await page.request.post(url, { headers, data: Buffer.from("x") })).status();
   expect(await send({ origin: "https://kotu.example.test" })).toBe(403);
@@ -173,4 +176,16 @@ test("başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya
   expect(await send({})).toBe(403); // kaynağını belirtmeyen istek de reddedilir
   expect(await send({ origin: baseURL! })).toBe(422); // aynı siteden gelen, yalnızca içeriği yüzünden reddedilir
   expect(await count()).toBe(before);
+});
+
+test("sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar", async ({ page }) => {
+  await signIn(page, "katilimci");
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(/\/profil/, async (route) => { await gate; await route.continue(); });
+  await page.getByRole("link", { name: "Profil" }).click();
+  await expect(page.getByTestId("gecis-cubugu")).toBeAttached();
+  release();
+  await expect(page.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
+  await expect(page.getByTestId("gecis-cubugu")).toHaveCount(0);
 });

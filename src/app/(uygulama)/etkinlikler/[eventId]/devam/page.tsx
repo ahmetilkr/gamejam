@@ -29,7 +29,7 @@ export default async function AttendancePage({ params }: PageProps<"/etkinlikler
         <section aria-labelledby="herkes">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 id="herkes" className="text-2xl font-bold">Katılımcıların devamı</h2>
-            {all.rows.length > 0 && <a className="button button-quiet" href={`/etkinlikler/${eventId}/devam/disa-aktar`} download>CSV indir</a>}
+            {all.rows.length > 0 && <a className="button button-quiet" href={`/etkinlikler/${eventId}/devam/disa-aktar`}>CSV indir</a>}
           </div>
           <p className="mb-4">{failing.length === 0 ? `Herkes %${all.threshold} koşulunu karşılıyor.` : `${failing.length} kişi %${all.threshold} koşulunun altında.`}</p>
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="herkes">

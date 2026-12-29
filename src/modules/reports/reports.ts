@@ -90,11 +90,13 @@ export async function compareEvents(db: Database, actor: Actor): Promise<Report>
       (select coalesce(sum(s.planned_minutes), 0) from training_sessions s where s.event_id = e.id and s.cancelled_at is null)::int as minutes,
       (select count(*) from teams t where t.event_id = e.id)::int as teams, (select count(*) from games g where g.event_id = e.id and g.status in ('submitted', 'published'))::int as games
     from events e where e.status <> 'draft' and ${scope} order by e.year, e.name`);
-  const result: Cell[][] = [];
-  for (const r of rows) {
-    const [attendance, budget] = [await calculateAttendance(db, r.id), await getBudget(db, actor, r.id)];
+  const summarize = async (r: (typeof rows)[number]): Promise<Cell[]> => {
+    const [attendance, budget] = await Promise.all([calculateAttendance(db, r.id), getBudget(db, actor, r.id)]);
     const rates = attendance.flatMap((a) => (a.isActive && a.rate !== null ? [a.rate] : []));
-    result.push([`${r.name} (${r.year})`, r.applications, r.participants, percent(r.accepted, r.applications), r.programmers, r.designers, rates.length ? round(rates.reduce((a, b) => a + b, 0) / rates.length) : null, round(r.minutes / 60, 1), r.teams, r.games, budget.expense.actual]);
-  }
+    return [`${r.name} (${r.year})`, r.applications, r.participants, percent(r.accepted, r.applications), r.programmers, r.designers, rates.length ? round(rates.reduce((a, b) => a + b, 0) / rates.length) : null, round(r.minutes / 60, 1), r.teams, r.games, budget.expense.actual];
+  };
+  const result: Cell[][] = [];
+  // Dörderli: hepsi sırayla yapılırsa sayfa etkinlik sayısıyla uzar, hepsi birden yapılırsa bağlantı havuzunu doldurur.
+  for (let i = 0; i < rows.length; i += 4) result.push(...await Promise.all(rows.slice(i, i + 4).map(summarize)));
   return { key: "karsilastirma", title: "Yıllara göre karşılaştırma", rows: result, columns: [col("Etkinlik"), col("Başvuru"), col("Katılımcı"), col("Kabul oranı", "percent"), col("Programcı"), col("Tasarımcı"), col("Devam", "percent"), col("Eğitim", "hours"), col("Takım"), col("Teslim edilen oyun"), col("Gider", "money")] };
 }

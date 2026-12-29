@@ -33,13 +33,13 @@ export default async function ReportsPage({ params, searchParams }: PageProps<"/
           <SelectField label="Fakülte" name="fakulte" placeholder="Hepsi" defaultValue={filter.faculty} options={faculties.map((f) => ({ value: f, label: f }))} />
           <button className="button button-quiet">Başvuruları süz</button>
         </form>
-        <div className="flex flex-wrap gap-3"><a className="button button-quiet" href={download("xlsx")} download>Excel indir</a><a className="button button-quiet" href={download("pdf")} download>PDF indir</a></div>
+        <div className="flex flex-wrap gap-3"><a className="button button-quiet" href={download("xlsx")}>Excel indir</a><a className="button button-quiet" href={download("pdf")}>PDF indir</a></div>
       </div>
       {filled.map((r) => (
         <section key={r.key} aria-labelledby={r.key}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 id={r.key} className="text-xl font-semibold">{r.title}</h2>
-            <a className="link inline-flex min-h-11 items-center" href={download("csv", r.key)} download aria-label={`${r.title} CSV indir`}>CSV indir</a>
+            <a className="link inline-flex min-h-11 items-center" href={download("csv", r.key)} aria-label={`${r.title} CSV indir`}>CSV indir</a>
           </div>
           {r.note && <p className="mb-2 text-muted">{r.note}</p>}
           <ReportTable report={r} />

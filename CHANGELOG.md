@@ -1,5 +1,15 @@
 # Sürüm notları
 
+## 1.1.0 (yayın adayı), 29 Aralık 2026
+
+- **İki aşamalı giriş:** doğrulama uygulaması, kurtarma kodları, yönetici sıfırlaması, yönetici ve organizatörler için isteğe bağlı zorunluluk.
+- **E-posta:** Gmail ile gönderim. Örnek adreslere ve gerçek gönderim açılmadan kuyruğa girenlere ileti çıkmaz. `npm run email:test`.
+- **Hız:** siteyi derlenmiş açan `npm run hizli`; tıklamadan sonra ilerleme çubuğu; karşılaştırma sayfası yaklaşık iki kat hızlı.
+- **Düzeltme:** form hata verdiğinde odak iletiyle aynı anda taşınır; hemen ardından yazılan değer kaybolmaz.
+- **Tarayıcılar:** testler Edge, Chrome, Firefox ve WebKit'te çalışır. İndirilen dosyanın adı her tarayıcıda doğru gelir.
+
+Yükseltme: `npm install`, `.env` dosyasına `TWO_FACTOR_KEY`, `npm run db:migrate`.
+
 ## 1.0.0 (yayın adayı), 28 Aralık 2026
 
 İlk tam sürüm. İnternete açılmadı.

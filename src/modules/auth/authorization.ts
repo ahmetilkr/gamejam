@@ -11,8 +11,13 @@ export type Actor = {
   email: string;
   isSystemAdmin: boolean;
   mustChangePassword: boolean;
+  /** İki aşamalı giriş zorunlu tutulmuş ama kişi henüz açmamış. */
+  mustEnableTwoFactor: boolean;
   roles: { eventId: string; role: EventRole }[];
 };
+
+/** Beklenen hesap adımı tamamlanana kadar hiçbir yetki kullanılamaz. */
+export const isRestricted = (actor: Actor) => actor.mustChangePassword || actor.mustEnableTwoFactor;
 
 /** Her yetkinin hangi kaynağa bakarak verildiği. */
 type Resources = {
@@ -69,7 +74,7 @@ type Args<P extends Permission> = Resources[P] extends void ? [] : [resource: Re
 
 /** Tanımlı bir kural açıkça izin vermiyorsa sonuç rettir. */
 export function can<P extends Permission>(actor: Actor | null, permission: P, ...args: Args<P>): boolean {
-  if (!actor || actor.mustChangePassword || !Object.hasOwn(rules, permission)) return false;
+  if (!actor || isRestricted(actor) || !Object.hasOwn(rules, permission)) return false;
   return rules[permission](actor, args[0] as Resources[P]) === true;
 }
 

@@ -30,7 +30,7 @@ export default async function CertificatesPage({ params }: PageProps<"/etkinlikl
               </div>
               {template && (
                 <div className="flex flex-wrap items-start gap-3">
-                  <a className="button button-quiet" href={`/etkinlikler/${eventId}/sertifikalar/onizleme?tur=${type}`} download>Örnek PDF</a>
+                  <a className="button button-quiet" href={`/etkinlikler/${eventId}/sertifikalar/onizleme?tur=${type}`}>Örnek PDF</a>
                   <ActionForm action={issueCertificatesAction}><input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="type" value={type} /><SubmitButton label={`Belgeleri düzenle: ${label}`}>Belgeleri düzenle</SubmitButton></ActionForm>
                 </div>
               )}
@@ -66,7 +66,7 @@ export default async function CertificatesPage({ params }: PageProps<"/etkinlikl
                         !valid.some((v) => v.userId === c.userId && v.subjectKey === c.subjectKey) && <ActionForm action={replaceCertificateAction}><input type="hidden" name="certificateId" value={c.id} /><SubmitButton variant="quiet" label={`Yenisini düzenle: ${c.content.fullName}`}>Yenisini düzenle</SubmitButton></ActionForm>
                       ) : (
                         <div className="flex flex-wrap items-start gap-3">
-                          <a className="button button-quiet" href={`/api/belgeler/${c.id}`} download aria-label={`PDF indir: ${c.content.fullName}`}>PDF indir</a>
+                          <a className="button button-quiet" href={`/api/belgeler/${c.id}`} aria-label={`PDF indir: ${c.content.fullName}`}>PDF indir</a>
                           <details>
                             <summary className="min-h-11 cursor-pointer py-2" aria-label={`İptal et: ${c.content.fullName}`}>İptal et</summary>
                             <ActionForm action={revokeCertificateAction}><input type="hidden" name="certificateId" value={c.id} /><Field label="İptal gerekçesi" name="reason" required minLength={3} maxLength={300} hint="Belge sahibi görür." /><ConfirmButton question="Belge geçersiz olsun mu?">Belgeyi iptal et</ConfirmButton></ActionForm>

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { createDatabase } from "../src/db/client";
 import * as s from "../src/db/schema";
 import { DEPARTMENTS } from "./departments";
@@ -46,6 +46,10 @@ const EVENTS = [
 const { db, close } = createDatabase(url);
 try {
   const passwordHash = await hashPassword(demoPassword());
+  /** Demo hesapta denenen iki aşamalı giriş, sıfırlamada kapanır. */
+  const demoUsers = db.select({ id: s.users.id }).from(s.users).where(inArray(s.users.email, DEMO.map((p) => `${p.key}@example.test`)));
+  await db.delete(s.recoveryCodes).where(inArray(s.recoveryCodes.userId, demoUsers));
+  await db.delete(s.twoFactorCredentials).where(inArray(s.twoFactorCredentials.userId, demoUsers));
   await db.transaction(async (tx) => {
     const eventIds: string[] = [];
     for (const event of EVENTS) {

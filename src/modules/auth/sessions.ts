@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import type { Database, Transaction } from "@/db/client";
-import { eventRoles, sessions, users } from "@/db/schema";
+import { eventRoles, sessions, systemSettings, twoFactorCredentials, users } from "@/db/schema";
 import { AppError } from "@/lib/errors";
 import { writeAudit } from "../audit/audit-log";
 import { authorize, type Actor } from "./authorization";
@@ -38,18 +38,21 @@ export async function resolveActor(db: Database, token: string): Promise<Actor |
     email: users.email,
     isSystemAdmin: users.isSystemAdmin,
     mustChangePassword: users.mustChangePassword,
+    lacksRequiredTwoFactor: sql<boolean>`coalesce((select ${systemSettings.requireStaffTwoFactor} from ${systemSettings}), false)
+      and not exists (select 1 from ${twoFactorCredentials} c where c.user_id = ${users.id} and c.confirmed_at is not null)`,
     needsTouch: sql<boolean>`${sessions.lastSeenAt} < now() - interval '1 minute'`,
   }).from(sessions).innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.tokenHash, hashSecretToken(token)), isLive, eq(users.status, "active")));
   if (!row) return null;
 
-  const { needsTouch, ...person } = row;
+  const { needsTouch, lacksRequiredTwoFactor, ...person } = row;
   if (needsTouch) {
     await db.update(sessions).set({ lastSeenAt: sql`now()` }).where(and(eq(sessions.id, row.sessionId), isLive));
   }
   const roles = await db.select({ eventId: eventRoles.eventId, role: eventRoles.role }).from(eventRoles)
     .where(and(eq(eventRoles.userId, row.userId), isNull(eventRoles.revokedAt)));
-  return { ...person, roles };
+  const isStaff = person.isSystemAdmin || roles.some((r) => r.role === "organizer");
+  return { ...person, roles, mustEnableTwoFactor: lacksRequiredTwoFactor && isStaff };
 }
 
 export const listOwnSessions = (db: Database, actor: Actor) =>

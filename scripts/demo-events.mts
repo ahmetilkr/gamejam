@@ -223,7 +223,7 @@ async function fillCompetition(db: Database, storage: FileStorage, eventId: stri
   await db.insert(s.awards).values([{ eventId, categoryId: awardCategories[0].id, gameId: games[0].id, rank: 1 }, { eventId, categoryId: awardCategories[0].id, gameId: games[1].id, rank: 2 }, { eventId, categoryId: awardCategories[1].id, gameId: games[3].id, rank: 1 }]);
   await db.insert(s.publicVotes).values(people.map((userId, i) => ({ eventId, gameId: games[(byTeam.findIndex((t) => t.some((m) => m.userId === userId)) + 1 + (i % 2)) % games.length].id, voterKey: `user:${userId}`, voterUserId: userId })));
   await db.update(s.eventSettings).set({ resultsAnnouncedAt: at(jamEnd + 2) }).where(eq(s.eventSettings.eventId, eventId));
-  const admin: Actor = { userId: staff.admin, sessionId: "", fullName: "Demo", email: "", isSystemAdmin: true, mustChangePassword: false, roles: [] };
+  const admin: Actor = { userId: staff.admin, sessionId: "", fullName: "Demo", email: "", isSystemAdmin: true, mustChangePassword: false, mustEnableTwoFactor: false, roles: [] };
   for (const type of ["participation", "award"] as const) {
     await saveCertificateTemplate(db, admin, eventId, type, { design: { ...CERTIFICATE_TYPES[type].design, signerName: "Ekin Organizatör", signerTitle: "Etkinlik sorumlusu" }, conditions: {} });
     await issueCertificates(db, admin, eventId, type);

@@ -40,7 +40,7 @@ export default async function BudgetPage({ params }: PageProps<"/etkinlikler/[ev
       <section aria-labelledby="rapor">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="rapor" className="text-2xl font-bold">Maliyet raporu</h2>
-          <a className="button button-quiet" href={`/etkinlikler/${eventId}/butce/disa-aktar`} download>CSV indir</a>
+          <a className="button button-quiet" href={`/etkinlikler/${eventId}/butce/disa-aktar`}>CSV indir</a>
         </div>
         <p className="text-3xl font-bold tabular-nums">{formatMoney(income.actual - expense.actual)}</p>
         <p className="mb-6 text-muted">Gerçekleşen gelir ile gider farkı. Planlanan fark {formatMoney(income.planned - expense.planned)}.</p>

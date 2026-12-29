@@ -3,9 +3,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import * as s from "@/db/schema";
 import { isAccountLinkUsable, registerResetRequest, sendPasswordReset, setPasswordWithLink } from "@/modules/auth/account-links";
 import { changePassword } from "@/modules/auth/change-password";
-import { logIn } from "@/modules/auth/login";
+
 import { endSession, resolveActor, revokeOwnSessions, revokeSession } from "@/modules/auth/sessions";
-import { APP_URL, client, createAccount, lastEmail, openSession, randomPassword, tokenFromEmail } from "../setup/auth-fixtures";
+import { APP_URL, client, createAccount, lastEmail, logInWithPassword as logIn, openSession, randomPassword, tokenFromEmail } from "../setup/auth-fixtures";
 import { createUser } from "../setup/fixtures";
 import { openTestDatabase } from "../setup/test-database";
 

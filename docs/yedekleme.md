@@ -22,6 +22,8 @@ Hedef veritabanındaki tablolar silinip yedektekiler yazılır; bu yüzden hedef
 
 Gerçek kayıpta: uygulamayı ve arka plan sürecini durdur, geri yükle, `STORAGE_DIR` değerini yeni klasöre çevir, süreçleri aç.
 
+`.env` yedeğe girmez. `TWO_FACTOR_KEY` olmadan geri yüklenen veritabanında doğrulama uygulaması kodları çalışmaz; bu değeri yedekten ayrı, güvenli bir yerde sakla.
+
 ## Yapılan deneme
 
 28 Aralık 2026'da geliştirme veritabanının yedeği alınıp test veritabanına geri yüklendi. 87 tablonun satır sayısı ve içerik özeti, 3 tetikleyici ve 27 dosya kaynakla karşılaştırıldı, fark çıkmadı.

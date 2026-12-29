@@ -6,7 +6,7 @@ import { adminActor, hours, verifiedApplicant } from "../setup/application-fixtu
 import { jam, setJam, submittedGame } from "../setup/jam-fixtures";
 import { setGamePublished } from "@/modules/games/games";
 import { openTestDatabase } from "../setup/test-database";
-import { accountEmail, expectNoOverflow, signIn } from "./support";
+import { accountEmail, expectNoOverflow, signIn, phoneOptions } from "./support";
 
 const { db, close } = openTestDatabase();
 test.afterAll(close);
@@ -34,7 +34,7 @@ test("organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşiv
   }
   const desk = await (await browser.newContext()).newPage();
   const jury = await (await browser.newContext()).newPage();
-  const visitor = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+  const visitor = await (await browser.newContext(phoneOptions(browser))).newPage();
   await Promise.all([signIn(desk, "organizator"), signIn(jury, "juri")]);
 
   await desk.goto(`/etkinlikler/${event.id}/genel`);
@@ -69,6 +69,8 @@ test("organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşiv
   await visitor.goto("/arsiv");
   await visitor.getByLabel("Etkinlik, tema, oyun veya takım").fill(`GECE TRENİ ${event.slug.slice(-4)}`);
   await visitor.getByRole("button", { name: "Ara", exact: true }).click();
+  await expect(visitor).toHaveURL(/\?/); // sonuç sayfası yüklenmeden ölçülmesin
+  await expect(visitor.getByRole("link", { name: event.name })).toBeVisible();
   await expectNoOverflow(visitor);
   await visitor.screenshot({ path: info.outputPath("arsiv-mobil.png"), fullPage: true });
   await visitor.getByRole("link", { name: event.name }).click();

@@ -1,114 +1,114 @@
 {
-  "tarih": "2026-12-28T18:08:50.428Z",
+  "tarih": "2026-12-28T23:30:34.935Z",
   "esZamanliIstemci": 20,
   "sonuclar": [
     {
       "sayfa": "Ana sayfa",
-      "tekP50": 5,
-      "tekP95": 7,
-      "yukP50": 59,
-      "yukP95": 73,
-      "istekSaniye": 331,
-      "kb": 17
+      "tekP50": 6,
+      "tekP95": 18,
+      "yukP50": 79,
+      "yukP95": 101,
+      "istekSaniye": 238,
+      "kb": 31
     },
     {
       "sayfa": "Etkinlik sayfası",
       "tekP50": 8,
-      "tekP95": 10,
-      "yukP50": 104,
-      "yukP95": 120,
-      "istekSaniye": 192,
+      "tekP95": 12,
+      "yukP50": 102,
+      "yukP95": 119,
+      "istekSaniye": 194,
       "kb": 24
     },
     {
       "sayfa": "Başvuru formu",
-      "tekP50": 8,
-      "tekP95": 10,
-      "yukP50": 106,
-      "yukP95": 123,
-      "istekSaniye": 187,
-      "kb": 29
+      "tekP50": 9,
+      "tekP95": 15,
+      "yukP50": 104,
+      "yukP95": 124,
+      "istekSaniye": 191,
+      "kb": 28
     },
     {
       "sayfa": "Arşiv",
-      "tekP50": 6,
-      "tekP95": 8,
-      "yukP50": 65,
-      "yukP95": 77,
-      "istekSaniye": 304,
-      "kb": 14
+      "tekP50": 4,
+      "tekP95": 6,
+      "yukP50": 63,
+      "yukP95": 79,
+      "istekSaniye": 311,
+      "kb": 15
     },
     {
       "sayfa": "Arşivlenen etkinlik",
       "tekP50": 11,
-      "tekP95": 15,
-      "yukP50": 140,
-      "yukP95": 164,
-      "istekSaniye": 144,
+      "tekP95": 16,
+      "yukP50": 143,
+      "yukP95": 169,
+      "istekSaniye": 141,
       "kb": 43
     },
     {
       "sayfa": "Oyun sayfası",
-      "tekP50": 9,
-      "tekP95": 23,
+      "tekP50": 6,
+      "tekP95": 18,
       "yukP50": 87,
       "yukP95": 102,
-      "istekSaniye": 227,
+      "istekSaniye": 228,
       "kb": 14
     },
     {
       "sayfa": "Küçültülmüş görsel",
       "tekP50": 4,
-      "tekP95": 6,
-      "yukP50": 38,
-      "yukP95": 44,
-      "istekSaniye": 527,
+      "tekP95": 5,
+      "yukP50": 39,
+      "yukP95": 48,
+      "istekSaniye": 508,
       "kb": 3
     },
     {
       "sayfa": "Başvuru listesi (3000 kayıt)",
-      "tekP50": 35,
-      "tekP95": 152,
-      "yukP50": 734,
-      "yukP95": 933,
-      "istekSaniye": 26,
-      "kb": 64
+      "tekP50": 34,
+      "tekP95": 39,
+      "yukP50": 664,
+      "yukP95": 819,
+      "istekSaniye": 30,
+      "kb": 65
     },
     {
       "sayfa": "Başvuru listesi, Türkçe arama",
-      "tekP50": 14,
-      "tekP95": 45,
-      "yukP50": 133,
-      "yukP95": 158,
-      "istekSaniye": 150,
-      "kb": 64
+      "tekP50": 16,
+      "tekP95": 26,
+      "yukP50": 136,
+      "yukP95": 167,
+      "istekSaniye": 145,
+      "kb": 66
     },
     {
       "sayfa": "Devam özeti (6000 yoklama)",
-      "tekP50": 21,
-      "tekP95": 26,
-      "yukP50": 309,
+      "tekP50": 23,
+      "tekP95": 33,
+      "yukP50": 334,
       "yukP95": 398,
-      "istekSaniye": 63,
-      "kb": 288
+      "istekSaniye": 59,
+      "kb": 289
     },
     {
       "sayfa": "Raporlar (3000 başvuru)",
-      "tekP50": 37,
-      "tekP95": 106,
-      "yukP50": 769,
-      "yukP95": 892,
-      "istekSaniye": 25,
-      "kb": 100
+      "tekP50": 61,
+      "tekP95": 267,
+      "yukP50": 1094,
+      "yukP95": 1160,
+      "istekSaniye": 18,
+      "kb": 101
     },
     {
       "sayfa": "Kullanıcı listesi",
       "tekP50": 7,
-      "tekP95": 10,
-      "yukP50": 112,
-      "yukP95": 136,
-      "istekSaniye": 177,
-      "kb": 58
+      "tekP95": 8,
+      "yukP50": 114,
+      "yukP95": 163,
+      "istekSaniye": 169,
+      "kb": 57
     }
   ]
 }

@@ -6,6 +6,8 @@ const LAST_ADMIN = "tests/db/last-admin.test.ts";
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
+    // Testler `.env` dosyasını okur; oradaki gerçek e-posta hesabı boşaltılır.
+    env: { SMTP_USER: "", SMTP_PASSWORD: "" },
     globalSetup: ["./tests/setup/global-setup.ts"],
     projects: [
       {

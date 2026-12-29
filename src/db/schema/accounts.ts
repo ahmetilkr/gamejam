@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  type AnyPgColumn, boolean, check, index, inet, pgEnum, pgTable, text, unique, uniqueIndex, uuid,
+  type AnyPgColumn, bigint, boolean, check, index, inet, pgEnum, pgTable, text, unique, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz } from "./_shared";
 import { applications } from "./applications";
@@ -13,9 +13,11 @@ export const eventRole = pgEnum("event_role", [
 ]);
 export const tokenPurpose = pgEnum("token_purpose", [
   "account_activation", "password_reset", "application_access", "email_verification",
+  /** Şifresi doğrulanmış, kodu beklenen giriş. */
+  "login_challenge",
 ]);
 
-export const attemptKind = pgEnum("attempt_kind", ["login", "password_reset", "password_change", "upload", "application", "application_link", "vote", "signup"]);
+export const attemptKind = pgEnum("attempt_kind", ["login", "password_reset", "password_change", "upload", "application", "application_link", "vote", "signup", "second_factor"]);
 
 export const users = pgTable("users", {
   id: id(),
@@ -73,6 +75,34 @@ export const oneTimeTokens = pgTable("one_time_tokens", {
   index("one_time_tokens_user_id_idx").on(t.userId),
   index("one_time_tokens_application_id_idx").on(t.applicationId),
 ]);
+
+/** Doğrulama uygulamasının anahtarı. `confirmedAt` boşsa kurulum sürüyordur ve giriş etkilenmez. */
+export const twoFactorCredentials = pgTable("two_factor_credentials", {
+  userId: uuid("user_id").primaryKey().references(() => users.id),
+  /** `TWO_FACTOR_KEY` ile şifrelenmiş; anahtar veritabanında bulunmaz. */
+  secretEncrypted: text("secret_encrypted").notNull(),
+  confirmedAt: timestamptz("confirmed_at"),
+  /** Son kabul edilen 30 saniyelik adım; aynı veya eski kod yeniden geçmez. */
+  lastUsedStep: bigint("last_used_step", { mode: "number" }),
+  createdAt: createdAt(),
+});
+
+export const recoveryCodes = pgTable("recovery_codes", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  codeHash: text("code_hash").notNull(),
+  usedAt: timestamptz("used_at"),
+  createdAt: createdAt(),
+}, (t) => [index("recovery_codes_user_id_idx").on(t.userId)]);
+
+/** Bütün uygulamanın ayarları; tek satırdır, satır yoksa varsayılanlar geçerlidir. */
+export const systemSettings = pgTable("system_settings", {
+  id: boolean("id").primaryKey().default(true),
+  requireStaffTwoFactor: boolean("require_staff_two_factor").notNull().default(false),
+  /** Gerçek e-posta gönderiminin açıldığı an; boşsa iletiler klasöre yazılır. */
+  realEmailSince: timestamptz("real_email_since"),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+}, (t) => [check("system_settings_single_row", sql`${t.id}`)]);
 
 export const loginAttempts = pgTable("login_attempts", {
   id: id(),

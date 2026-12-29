@@ -5,12 +5,12 @@ import type { ActionState } from "@/lib/action-state";
 import { AppError, FieldErrors } from "@/lib/errors";
 import { logUnexpectedError } from "@/lib/log-error";
 import type { Actor } from "@/modules/auth/authorization";
-import { assertSameOrigin, getActor } from "./request";
+import { assertSameOrigin, getActor, redirectToPendingStep, type AccountStep } from "./request";
 
-type Handler<S extends z.ZodType, C> = (input: z.output<S>, context: C) => Promise<string | void>;
+type Handler<S extends z.ZodType, C> = (input: z.output<S>, context: C) => Promise<string | void | Pick<ActionState, "message" | "recoveryCodes">>;
 type Action = (previous: ActionState, formData: FormData) => Promise<ActionState>;
 
-const isSecretField = (name: string) => /password|token/i.test(name);
+const isSecretField = (name: string) => /password|token|^code$/i.test(name);
 
 /** Bütün yazma işlemleri buradan geçer: kaynak denetimi, veri doğrulama ve güvenli hata. */
 function createAction<S extends z.ZodType, C>(
@@ -34,8 +34,8 @@ function createAction<S extends z.ZodType, C>(
         for (const issue of parsed.error.issues) fieldErrors[issue.path.join(".")] ??= issue.message;
         return { status: "error", message: "İşaretli alanları düzelt.", fieldErrors, values };
       }
-      const message = await handler(parsed.data, context);
-      return { status: "success", message: message ?? undefined };
+      const result = await handler(parsed.data, context);
+      return { status: "success", ...(typeof result === "string" ? { message: result } : result) };
     } catch (error) {
       unstable_rethrow(error); // redirect ve notFound hata değildir
       if (error instanceof FieldErrors) return { status: "error", message: "İşaretli alanları düzelt.", fieldErrors: error.fields, values };
@@ -52,10 +52,10 @@ export const publicAction = <S extends z.ZodType>(schema: S, handler: Handler<S,
 
 /** Giriş gerektiren işlem. Yetki, çağrılan modül fonksiyonunda ayrıca denetlenir. */
 export const memberAction = <S extends z.ZodType>(
-  schema: S, handler: Handler<S, Actor>, options: { allowPasswordChange?: boolean } = {},
+  schema: S, handler: Handler<S, Actor>, options: AccountStep = {},
 ) => createAction(schema, async () => {
   const actor = await getActor();
   if (!actor) redirect("/giris");
-  if (actor.mustChangePassword && !options.allowPasswordChange) redirect("/sifre-degistir");
+  redirectToPendingStep(actor, options);
   return actor;
 }, handler);
