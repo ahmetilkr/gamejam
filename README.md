@@ -10,6 +10,7 @@ Gerekenler: Node.js 22, PostgreSQL 18. Ayrıntılı kurulum: [docs/kurulum.md](d
 npm install
 Copy-Item .env.example .env   # içindeki değerleri doldur
 npm run db:migrate
+npm run db:seed -- --sifre-uret
 npm run db:seed
 npm run dev
 ```
@@ -20,7 +21,23 @@ Uygulama http://localhost:3000 adresinde açılır. `npm run dev` arka plan sür
 
 ## Örnek veri
 
-`npm run db:seed` üç etkinlik ve her rol için bir hesap kurar. Bütün kişiler uydurmadır. Hesapların ortak şifresi `.env` içindeki `DEMO_PASSWORD` değeridir.
+`npm run db:seed` üç etkinlik ve her rol için bir hesap kurar. Bütün kişiler uydurmadır. Her hesabın şifresi ayrıdır ve `.env` içinde kendi satırında durur.
+
+| Hesap | Rolü | `.env` satırı |
+|---|---|---|
+| `yonetici@example.test` | Sistem yöneticisi | `DEMO_PASSWORD_YONETICI` |
+| `organizator@example.test` | Organizatör | `DEMO_PASSWORD_ORGANIZATOR` |
+| `organizator2@example.test` | İki etkinlikte organizatör | `DEMO_PASSWORD_ORGANIZATOR2` |
+| `egitmen@example.test` | Eğitmen, ikinci etkinlikte jüri | `DEMO_PASSWORD_EGITMEN` |
+| `yardimci@example.test` | Yardımcı eğitmen | `DEMO_PASSWORD_YARDIMCI` |
+| `juri@example.test` | Jüri | `DEMO_PASSWORD_JURI` |
+| `katilimci@example.test` | Katılımcı | `DEMO_PASSWORD_KATILIMCI` |
+| `ilkgiris@example.test` | Katılımcı; ilk girişte şifresini değiştirmesi istenir | `DEMO_PASSWORD_ILKGIRIS` |
+
+- `npm run db:seed -- --sifre-uret` eksik satırları üretip `.env` dosyasına ekler. İlk kurulumda `db:seed` komutundan önce çalıştırılır.
+- `npm run db:seed -- --yalnizca-sifreler`, `.env` içindeki şifreleri değiştirdikten sonra hesaplara uygular; örnek verinin kalanına dokunmaz.
+
+Listelerde görünen `demo-aday-…` kişilerinin şifresi yoktur, onlarla giriş yapılmaz.
 
 | Etkinlik | Durumu |
 |---|---|

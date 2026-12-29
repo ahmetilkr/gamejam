@@ -18,7 +18,7 @@
    node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
    ```
 
-5. `npm run db:migrate`, sonra isteğe bağlı `npm run db:seed`.
+5. `npm run db:migrate`, sonra isteğe bağlı `npm run db:seed -- --sifre-uret` (demo şifrelerini `.env` dosyasına ekler) ve `npm run db:seed`.
 6. `npm run dev` ve http://localhost:3000.
 
 Yerelde e-posta dışarı gönderilmez. İletiler `storage/giden-e-postalar` klasörüne yazılır ve http://localhost:3000/gelistirme/e-postalar sayfasında görünür.
@@ -41,7 +41,7 @@ Değerler sunucu açılırken `src/env.ts` içinde doğrulanır; eksik veya hata
 | `GITHUB_API_URL`, `GITHUB_TOKEN` | Hayır | `off` yazılırsa GitHub'a hiç istek gitmez |
 | `MALWARE_SCANNER` | Hayır | `defender`, `clamav` veya `off` (varsayılan) |
 | `READS_PER_MINUTE` | Hayır | Bir IP'nin dakikadaki okuma sınırı |
-| `TEST_DATABASE_URL`, `DEMO_PASSWORD`, `POSTGRES_ADMIN_PASSWORD` | Yalnızca geliştirme | Test veritabanı, demo şifresi, yönetim şifresi. Yayındaki sunucuya konmaz |
+| `TEST_DATABASE_URL`, `DEMO_PASSWORD_*`, `POSTGRES_ADMIN_PASSWORD` | Yalnızca geliştirme | Test veritabanı, demo hesap başına bir şifre, yönetim şifresi. Yayındaki sunucuya konmaz |
 
 ## Yayına alma
 

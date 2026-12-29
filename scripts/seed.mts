@@ -1,5 +1,5 @@
-import { randomBytes } from "node:crypto";
-import { appendFileSync, readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { createDatabase } from "../src/db/client";
 import * as s from "../src/db/schema";
@@ -7,6 +7,7 @@ import { DEPARTMENTS } from "./departments";
 import { defaultFormFields } from "../src/modules/applications/form-fields";
 import { hashPassword } from "../src/modules/auth/password";
 import { createLocalStorage } from "../src/modules/files/storage";
+import { appendMissingPasswords, DEMO_ACCOUNTS, demoEmail, passwordVariable, readDemoPasswords } from "./demo-accounts.mjs";
 import { createDemoEvents } from "./demo-events.mjs";
 
 // Sentetik demo veri. Yalnızca bu bilgisayardaki geliştirme veritabanında çalışır.
@@ -17,37 +18,42 @@ if (process.env.NODE_ENV === "production" || !["localhost", "127.0.0.1", "[::1]"
   throw new Error("Örnek veri yalnızca yerel ve adı _dev ile biten veritabanında çalışır.");
 }
 
-/** Şifre ekrana yazılmaz; yoksa üretilip .env dosyasının sonuna eklenir. */
-function demoPassword() {
-  if (process.env.DEMO_PASSWORD) return process.env.DEMO_PASSWORD;
-  const password = randomBytes(18).toString("base64url");
-  const newline = readFileSync(".env", "utf8").endsWith("\n") ? "" : "\n";
-  appendFileSync(".env", `${newline}DEMO_PASSWORD=${password}\n`);
-  console.log("DEMO_PASSWORD üretildi ve .env dosyasına eklendi.");
-  return password;
+const option = process.argv[2];
+if (option && !["--sifre-uret", "--yalnizca-sifreler"].includes(option)) throw new Error(`Bilinmeyen seçenek: ${option}`);
+
+/** Eksik şifre satırlarını .env dosyasına ekler; veritabanına dokunmaz, değerleri ekrana yazmaz. */
+if (option === "--sifre-uret") {
+  const envText = readFileSync(".env", "utf8");
+  const { text, added } = appendMissingPasswords(envText, parseEnv(envText));
+  if (added.length) writeFileSync(".env", text);
+  console.log(added.length ? `.env dosyasına eklendi: ${added.join(", ")}` : "Eksik satır yok, .env değişmedi.");
+  process.exit(0);
 }
 
-type Role = (typeof s.eventRoles.$inferInsert)["role"];
-const DEMO: { key: string; name: string; admin?: boolean; mustChange?: boolean; roles?: [event: 0 | 1, role: Role][] }[] = [
-  { key: "yonetici", name: "Deniz Yönetici", admin: true },
-  { key: "organizator", name: "Ekin Organizatör", roles: [[0, "organizer"]] },
-  { key: "organizator2", name: "Umut Organizatör", roles: [[0, "organizer"], [1, "organizer"]] },
-  { key: "egitmen", name: "Defne Eğitmen", roles: [[0, "instructor"], [1, "jury"]] },
-  { key: "yardimci", name: "Kuzey Yardımcı", roles: [[0, "assistant_instructor"]] },
-  { key: "juri", name: "Toprak Jüri", roles: [[0, "jury"]] },
-  { key: "katilimci", name: "Işık Katılımcı", roles: [[0, "participant"]] },
-  { key: "ilkgiris", name: "Yağmur İlkgiriş", mustChange: true, roles: [[0, "participant"]] },
-];
+const passwords = readDemoPasswords(process.env);
+const accountList = DEMO_ACCOUNTS.map(({ key }) => `  ${demoEmail(key)}: ${passwordVariable(key)}`).join("\n");
 const EVENTS = [
   { name: "Demo Bahar Jam", slug: "demo-bahar-jam", year: 2027, status: "published" as const },
   { name: "Demo Güz Jam", slug: "demo-guz-jam", year: 2027, status: "draft" as const },
 ];
 
 const { db, close } = createDatabase(url);
-try {
-  const passwordHash = await hashPassword(demoPassword());
+
+/** Var olan demo hesapların yalnızca şifresini .env ile eşitler; başka hiçbir bilgi değişmez. */
+async function updatePasswordsOnly() {
+  await db.transaction(async (tx) => {
+    for (const { key } of DEMO_ACCOUNTS) {
+      const updated = await tx.update(s.users).set({ passwordHash: await hashPassword(passwords.get(key)!) })
+        .where(sql`lower(${s.users.email}) = ${demoEmail(key)}`).returning({ id: s.users.id });
+      if (updated.length !== 1) throw new Error(`${demoEmail(key)} bulunamadı; hiçbir şifre değişmedi. Önce "npm run db:seed" çalıştır.`);
+    }
+  });
+  console.log(`Demo hesapların şifreleri .env ile eşitlendi:\n${accountList}`);
+}
+
+async function seed() {
   /** Demo hesapta denenen iki aşamalı giriş, sıfırlamada kapanır. */
-  const demoUsers = db.select({ id: s.users.id }).from(s.users).where(inArray(s.users.email, DEMO.map((p) => `${p.key}@example.test`)));
+  const demoUsers = db.select({ id: s.users.id }).from(s.users).where(inArray(s.users.email, DEMO_ACCOUNTS.map((p) => demoEmail(p.key))));
   await db.delete(s.recoveryCodes).where(inArray(s.recoveryCodes.userId, demoUsers));
   await db.delete(s.twoFactorCredentials).where(inArray(s.twoFactorCredentials.userId, demoUsers));
   await db.transaction(async (tx) => {
@@ -72,10 +78,10 @@ try {
     if (!(await tx.$count(s.eventPhases, eq(s.eventPhases.eventId, eventIds[0])))) {
       await tx.insert(s.eventPhases).values({ eventId: eventIds[0], type: "application", startsAt: new Date(), endsAt: new Date(Date.now() + 30 * 86_400_000) });
     }
-    for (const person of DEMO) {
-      const email = `${person.key}@example.test`;
+    for (const person of DEMO_ACCOUNTS) {
+      const email = demoEmail(person.key);
       const values = {
-        fullName: person.name, passwordHash, status: "active" as const,
+        fullName: person.name, passwordHash: await hashPassword(passwords.get(person.key)!), status: "active" as const,
         isSystemAdmin: person.admin ?? false, mustChangePassword: person.mustChange ?? false,
       };
       const [existing] = await tx.update(s.users).set(values).where(sql`lower(${s.users.email}) = ${email}`).returning({ id: s.users.id });
@@ -92,11 +98,15 @@ try {
       }
     }
   });
-  const idOf = async (key: string) => (await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, `${key}@example.test`)))[0].id;
+  const idOf = async (key: string) => (await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, demoEmail(key))))[0].id;
   await createDemoEvents(db, createLocalStorage(process.env.STORAGE_DIR ?? "./storage"), {
     admin: await idOf("yonetici"), organizer: await idOf("organizator"), organizer2: await idOf("organizator2"), instructor: await idOf("egitmen"), assistant: await idOf("yardimci"), jury: await idOf("juri"), participant: await idOf("katilimci"),
   }, (await db.select({ id: s.departments.id }).from(s.departments).orderBy(s.departments.name)).map((d) => d.id));
-  console.log(`Demo hesaplar hazır (şifre: .env içindeki DEMO_PASSWORD):\n${DEMO.map((p) => `  ${p.key}@example.test`).join("\n")}`);
+  console.log(`Demo hesaplar hazır (şifreler .env içinde):\n${accountList}`);
+}
+
+try {
+  await (option === "--yalnizca-sifreler" ? updatePasswordsOnly() : seed());
 } finally {
   await close();
 }
