@@ -13,7 +13,7 @@ Bu dosya projenin haritasıdır. Bir görev veya düzeltme için önce buraya ba
 
 ## Şu anki durum
 
-Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.0.0 yayın adayı. İnternete açılmadı, GitHub deposu yok, e-posta servisi seçilmedi (00.5); e-postalar yerelde klasöre yazılıyor. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
+Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.1.0 yayın adayı. İnternete açılmadı, GitHub deposu yok. E-posta Gmail ile gerçekten gidiyor (hesap `.env` içinde); dosyalar yerel diskte. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
 
 ## Dosya haritası
 
@@ -48,7 +48,7 @@ Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.0.0 yayın aday�
 | `src/lib/` | İş kuralı hataları, form şemaları, etiketler, güvenli hata kaydı | Ortak yardımcı gerekince |
 | `drizzle/` | Üretilen SQL migrasyonları; uygulanmış dosya değiştirilmez, yenisi eklenir | Migrasyon işlerinde |
 | `drizzle.config.ts`, `scripts/migrate.mts` | Migrasyon üretme ayarı ve uygulama betiği | Migrasyon akışı değişince |
-| `tests/e2e/`, `playwright.config.ts` | Tarayıcı testleri; `support.ts` giriş yardımcıları | Ekran akışı test edilirken |
+| `tests/e2e/`, `playwright.config.ts` | Tarayıcı testleri; `support.ts` giriş yardımcıları, `servers.mts` HTTP ve HTTPS test sunucuları, `ports.ts` kapılar | Ekran akışı test edilirken |
 | `src/server/event-page.ts` | Etkinlik sayfalarının ortak yetki girişi | Etkinliğe yeni sayfa eklenince (menü: `event-navigation.ts`) |
 | `tests/unit/`, `tests/db/` | Kural testleri ve gerçek veritabanı testleri; `tests/setup/` hazırlık ve sentetik veri | Test yazarken |
 | `package.json`, `tsconfig.json`, `eslint.config.mjs`, `next.config.ts`, `vitest.config.mts` | Paketler ve araç ayarları | Paket veya araç ayarı değişince |
@@ -75,7 +75,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Game Jam süreci | 11 | `src/modules/jam/` (`jam` tema/uzatma/izleme, `deadline` teslim zamanı, `support` destek); ekranlar `yarisma`, `destek`; test `tests/db/games.test.ts` |
 | Oyun teslim ve yayınlama | 12 | `src/modules/games/` (`games` teslim ve yayın, `html5` imzalı adres ve arşivden okuma, `game-server` ayrı kökendeki sunucu), `scripts/games-server.mts`; ekranlar `takimlar/[teamId]/oyun`, `src/app/oyun/`, `src/app/etkinlik/[slug]/oyunlar`; test `tests/e2e/jam.spec.ts` |
 | Jüri değerlendirmesi | 13 | `src/modules/jury/` (`jury-criteria`, `evaluations`, `results`), `src/modules/voting/`, `src/modules/users/registration.ts` izleyici hesabı; ekranlar `juri`, `degerlendirme`, `src/app/etkinlik/[slug]/sonuclar`, `src/app/(hesap)/kayit`; test `tests/db/jury.test.ts`, `tests/unit/ranking.test.ts` |
-| Duyuru, bildirim ve e-posta | 14 | `src/modules/announcements/`, ekran `duyurular`; `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP), `src/modules/jobs/`, `src/modules/notifications/notify.ts` uygulama içi bildirim, `src/app/(uygulama)/bildirimler/`, `scripts/worker.mts` |
+| Duyuru, bildirim ve e-posta | 14 | `src/modules/announcements/`, ekran `duyurular`; `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP ve örnek adres koruması, `delivery-mode` gerçek gönderimin açıldığı an), `scripts/email-test.mts`, `src/modules/jobs/`, `src/modules/notifications/notify.ts` uygulama içi bildirim, `src/app/(uygulama)/bildirimler/`, `scripts/worker.mts` |
 | Medya ve sosyal paylaşım | 15 | `src/modules/media/media.ts` (görünürlük kuralı `visibleTo` içinde tek yerde), `src/components/media-card.tsx`; ekranlar `medya`, `medya/denetim`, `src/app/duvar`, `src/app/galeri`, `src/app/etkinlik/[slug]/medya`; test `tests/db/announcements-media.test.ts` |
 | Sertifika ve belgeler | 16 | `src/modules/certificates/` (`certificates` koşul, düzenleme, iptal, doğrulama; `certificate-pdf` çizim), `src/lib/pdf.ts`; ekranlar `sertifikalar`, `src/app/(uygulama)/belgelerim`, `src/app/belge`; test `tests/db/certificates.test.ts` |
 | Sponsor, kaynak ve bütçe | 17 | `src/modules/resources/` (`sponsors`, `budget` maliyet raporu ve ikram, `inventory` ekipman, alan, ayırma, organizatör görevleri); ekranlar `sponsorlar`, `butce`, `envanter`, `gorevler`; test `tests/db/resources.test.ts`, `tests/e2e/resources.spec.ts` |
@@ -84,7 +84,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Yapılandırma ayarları | 20 | `src/modules/events/configuration.ts`, etkinlik menüsündeki Ayarlar, Tarihler, Tema sayfaları |
 | Mimari, hata yönetimi, arka plan işleri | 21 | `src/env.ts`, `src/instrumentation.ts`, `src/lib/errors.ts` |
 | Veritabanı şeması, migrasyon, örnek veri | 21 | `docs/veri-modeli.md`, `src/db/`, `drizzle/`, `tests/db/` |
-| Kimlik doğrulama ve yetkilendirme | 22 | `src/modules/auth/`, `src/server/`, `src/app/(hesap)/`; testler `tests/db/authentication.test.ts`, `tests/db/authorization.test.ts`, `tests/db/last-admin.test.ts` |
+| Kimlik doğrulama ve yetkilendirme | 22 | `src/modules/auth/`, `src/server/`, `src/app/(hesap)/`; iki aşamalı giriş `two-factor.ts`, `totp.ts`, ekranlar `giris/kod`, `profil/iki-asamali`, `yonetim/guvenlik`; testler `tests/db/authentication.test.ts`, `two-factor.test.ts`, `tests/db/authorization.test.ts`, `tests/db/last-admin.test.ts` |
 | Web/API güvenliği ve denetim kayıtları | 23 | `src/server/action.ts`, `src/server/request.ts`, `src/proxy.ts`, `src/modules/audit/` (`audit-log` yazma, `list` ekran `/yonetim/denetim`), `next.config.ts` (başlıklar); test `tests/unit/security.test.ts` |
 | Dosya yükleme ve kişisel veri | 24 | `src/modules/files/` (`policies` izinler, `inspect` içerik denetimi, `archive` ZIP denetimi, `uploads` yükleme ve bağlama, `access` okuma yetkisi, `storage` depo arayüzü, `scanner` antivirüs), `src/modules/privacy/retention.ts` saklama süresi, `src/app/api/dosyalar/`; test `tests/db/privacy.test.ts` |
 | Ortak arayüz bileşenleri ve tema | 25 | `src/components/`, `src/app/globals.css` |
@@ -105,7 +105,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Tip kontrolü | `npm run typecheck` |
 | Lint | `npm run lint` |
 | Testler (`gamejam_test` verisini siler, migrasyonları uygular) | `npm test` |
-| Tarayıcı testleri (derler, 3100 portunda test veritabanıyla çalışır, kurulu Edge'i kullanır; sunucu elle açıksa `E2E_REUSE=1` yeniden derlemez) | `npm run test:e2e` |
+| Tarayıcı testleri (derler, 3100–3111 kapılarında test veritabanıyla çalışır; kurulu Edge ve Chrome, proje içindeki Firefox ve WebKit. Önce `npm run browsers`; sunucu elle açıksa `E2E_REUSE=1` yeniden derlemez) | `npm run test:e2e` |
 | Bütün denetimler ve test raporu | `npm run test:report` |
 | Belgeleri koddan üret | `npm run docs` |
 | Yetki matrisini yenile (değişiklik bilerek yapıldıysa) | `$env:UPDATE_MATRIX=1; npx playwright test tests/e2e/quality.spec.ts` |
@@ -152,13 +152,19 @@ Servis Windows açılınca kendiliğinden başlar.
 | Yüklenen görsel WebP'ye yeniden kodlanır | Boyut küçülür, konum bilgisi ve gizlenmiş veri atılır |
 | Tema renkleri kaydedilirken kontrast denetlenir | Okunmayan sayfa yayınlanamaz (metin 7, vurgu 4,5) |
 | Arşivli etkinlik yalnızca sistem yöneticisi tarafından geri açılır | Geçmiş veriler korunur |
-| Tarayıcı testinde kurulu Edge | Ayrı tarayıcı indirmeye gerek yok |
+| Tarayıcı testinde kurulu Edge ve Chrome; Firefox ve WebKit `node_modules` içine iner | Bilgisayara kurulum yapılmaz |
+| Tarayıcı testleri `.next-test` klasörüne derler (`NEXT_DIST_DIR`) | O sırada açık olan site bozulmaz |
+| WebKit testleri HTTPS'li yerel vekil üzerinden çalışır | Safari'nin motoru güvenli çerezi HTTP'de kabul etmez; vekil yayındaki düzene de benzer |
+| İki aşamalı giriş isteğe bağlı; yönetici ve organizatörlere zorunluluk ayarı kapalı gelir, açan yönetici önce kendisi açmış olmalı | Demo hesaplar çalışsın, yönetici kendini dışarıda bırakmasın |
+| Şifre sıfırlama iki aşamalı girişi kapatmaz; kaybeden kişiyi sistem yöneticisi gerekçeyle sıfırlar | E-postası ele geçirilen hesap korunur |
+| Test veritabanına bağlı süreç hiçbir zaman gerçek e-posta göndermez | Testler `.env` dosyasını okuyor; hesap orada yazılı |
+| İndirme bağlantılarında `download` özniteliği yok | Yanıt zaten indirme başlığı taşır; oturum kapanmışsa giriş sayfası dosya diye inmez |
 | Aday hesap açmadan başvurur, e-postasındaki gizli bağlantıyla takip eder | Hesap yalnızca kabul edilene açılır (05.1) |
 | Doğrulanmamış başvuru, aynı numarayla gelen yenisine yerini bırakır | Başkasının numarasını yazan kişi gerçek öğrenciyi engelleyemez |
 | Sonuçlar "Sonuçları duyur" düğmesine kadar adaya görünmez | Liste istenildiği kadar düzeltilebilir |
 | Organizatör diğerlerinin puanını kendi puanını verince görür | Bağımsız değerlendirme (04.5) |
 | Boşalan yere yedek listeden sıradaki aday kendiliğinden çağrılır | 05.7 |
-| E-posta SMTP ayarı yoksa `storage/giden-e-postalar` klasörüne yazılır | Yerelde dışarı e-posta gitmez; servis seçilince yalnızca `.env` değişir |
+| E-posta SMTP ayarı yoksa `storage/giden-e-postalar` klasörüne yazılır; `.env` içinde hesap varsa Gmail'den gider | Servis değişirse yalnızca `.env` değişir. Gerçek gönderim açılmadan kuyruğa giren ileti dışarı çıkmaz |
 | GitHub bilgisi yalnızca organizatör isteyince alınır | Adayın kullanıcı adı gereksiz yere dışarı gönderilmez |
 | Devam oranında yalnızca yoklaması alınmış ve bitmiş oturum sayılır; mazeretli oturum paydadan düşer | Yoklama alınmayan ders kimseyi cezalandırmaz |
 | Organizatör kendi süresini ve hakedişini onaylayamaz | Kendine ödeme çıkaramasın; sistem yöneticisi hariç |

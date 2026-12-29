@@ -2,11 +2,11 @@
 
 Bu dosyayı `npm run docs` üretir; elle değiştirme.
 
-87 tablo, modüllere ayrılmış çizimler halinde. Ana ilişkilerin tek sayfalık özeti ve kararlar [veri modeli](veri-modeli.md) belgesindedir. Çizgide kutusu görünmeyen tablo başka bölümdedir.
+90 tablo, modüllere ayrılmış çizimler halinde. Ana ilişkilerin tek sayfalık özeti ve kararlar [veri modeli](veri-modeli.md) belgesindedir. Çizgide kutusu görünmeyen tablo başka bölümdedir.
 
 ## Hesap ve yetki
 
-Kaynak: `src/db/schema/accounts.ts`, 5 tablo.
+Kaynak: `src/db/schema/accounts.ts`, 8 tablo.
 
 ```mermaid
 erDiagram
@@ -14,7 +14,9 @@ erDiagram
     events ||--o{ event_roles : "event_id"
     users |o--o{ one_time_tokens : "user_id"
     applications |o--o{ one_time_tokens : "application_id"
+    users ||--o{ recovery_codes : "user_id"
     users ||--o{ sessions : "user_id"
+    users ||--o| two_factor_credentials : "user_id"
     files |o--o{ users : "avatar_file_id"
     event_roles {
         uuid id PK
@@ -42,6 +44,13 @@ erDiagram
         timestamptz used_at
         timestamptz created_at
     }
+    recovery_codes {
+        uuid id PK
+        uuid user_id FK
+        text code_hash
+        timestamptz used_at
+        timestamptz created_at
+    }
     sessions {
         uuid id PK
         uuid user_id FK
@@ -51,6 +60,19 @@ erDiagram
         timestamptz revoked_at
         inet ip
         text user_agent
+        timestamptz created_at
+    }
+    system_settings {
+        boolean id PK
+        boolean require_staff_two_factor
+        timestamptz real_email_since
+        timestamptz updated_at
+    }
+    two_factor_credentials {
+        uuid user_id PK, FK
+        text secret_encrypted
+        timestamptz confirmed_at
+        bigint last_used_step
         timestamptz created_at
     }
     users {

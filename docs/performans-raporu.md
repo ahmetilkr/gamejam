@@ -2,24 +2,24 @@
 
 Bu dosyayı `npm run docs` üretir; elle değiştirme. Ölçüm `npm run measure` ile yapılır.
 
-Ölçüm zamanı: 28.12.2026 21:08:50. Üretim derlemesi, test veritabanı, aynı bilgisayardaki istemci. Ağ gecikmesi yoktur; gerçek sunucuda süreler farklı çıkar.
+Ölçüm zamanı: 29.12.2026 02:30:34. Üretim derlemesi, test veritabanı, aynı bilgisayardaki istemci. Ağ gecikmesi yoktur; gerçek sunucuda süreler farklı çıkar.
 
 "Tek" sütunları art arda 20 istek, "yük" sütunları 20 istemcinin 2,5 saniye boyunca aralıksız isteğidir. p95, isteklerin %95'inin altında kaldığı süredir.
 
 | Sayfa | Tek p50 (ms) | Tek p95 (ms) | Yük p50 (ms) | Yük p95 (ms) | İstek/sn | Boyut (KB) |
 |---|--:|--:|--:|--:|--:|--:|
-| Ana sayfa | 5 | 7 | 59 | 73 | 331 | 17 |
-| Etkinlik sayfası | 8 | 10 | 104 | 120 | 192 | 24 |
-| Başvuru formu | 8 | 10 | 106 | 123 | 187 | 29 |
-| Arşiv | 6 | 8 | 65 | 77 | 304 | 14 |
-| Arşivlenen etkinlik | 11 | 15 | 140 | 164 | 144 | 43 |
-| Oyun sayfası | 9 | 23 | 87 | 102 | 227 | 14 |
-| Küçültülmüş görsel | 4 | 6 | 38 | 44 | 527 | 3 |
-| Başvuru listesi (3000 kayıt) | 35 | 152 | 734 | 933 | 26 | 64 |
-| Başvuru listesi, Türkçe arama | 14 | 45 | 133 | 158 | 150 | 64 |
-| Devam özeti (6000 yoklama) | 21 | 26 | 309 | 398 | 63 | 288 |
-| Raporlar (3000 başvuru) | 37 | 106 | 769 | 892 | 25 | 100 |
-| Kullanıcı listesi | 7 | 10 | 112 | 136 | 177 | 58 |
+| Ana sayfa | 6 | 18 | 79 | 101 | 238 | 31 |
+| Etkinlik sayfası | 8 | 12 | 102 | 119 | 194 | 24 |
+| Başvuru formu | 9 | 15 | 104 | 124 | 191 | 28 |
+| Arşiv | 4 | 6 | 63 | 79 | 311 | 15 |
+| Arşivlenen etkinlik | 11 | 16 | 143 | 169 | 141 | 43 |
+| Oyun sayfası | 6 | 18 | 87 | 102 | 228 | 14 |
+| Küçültülmüş görsel | 4 | 5 | 39 | 48 | 508 | 3 |
+| Başvuru listesi (3000 kayıt) | 34 | 39 | 664 | 819 | 30 | 65 |
+| Başvuru listesi, Türkçe arama | 16 | 26 | 136 | 167 | 145 | 66 |
+| Devam özeti (6000 yoklama) | 23 | 33 | 334 | 398 | 59 | 289 |
+| Raporlar (3000 başvuru) | 61 | 267 | 1094 | 1160 | 18 | 101 |
+| Kullanıcı listesi | 7 | 8 | 114 | 163 | 169 | 57 |
 
 ## Alınan önlemler
 

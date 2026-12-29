@@ -33,7 +33,7 @@ PDF bunları belirtmiyor; öğretim elemanına sorulmalı veya birlikte karar ve
 - [x] 00.2 Bireysel mi, takım mı olduğu (PDF "bireysel savunma" diyor, takım büyüklüğü yazmıyor) (ahmet biliyor, sorun değil)
 - [x] 00.3 Teslimin nereye yapılacağı (ahmet biliyor, sorun değil)
 - [x] 00.4 Teknoloji seçimi: PDF'te TypeScript ve ilişkisel veritabanı var; çatı, veritabanı ürünü ve barındırma serbest (Next.js + PostgreSQL + Drizzle; barındırma sonraya bırakıldı)
-- [ ] 00.5 E-posta gönderim servisi ve dosya depolama servisi
+- [ ] 00.5 E-posta gönderim servisi ve dosya depolama servisi (e-posta: Gmail, çalışıyor; dosyalar: şimdilik yerel disk, yayında yeniden seçilecek)
 
 ## Önerilen yapım sırası (öneri)
 
@@ -73,7 +73,7 @@ Yetki ve hesap:
 - [x] 01.12 Profil düzenleme
 - [x] 01.13 Hesap etkinleştirme ve pasifleştirme
 - [x] 01.14 Şifre değiştirme
-- [x] 01.15 Şifre sıfırlama
+- [ ] 01.15 Şifre sıfırlama (çalışıyor ve testli; gerçek e-postayla uçtan uca deneme bekliyor)
 
 ## 02 Etkinlik ve görsel tema
 

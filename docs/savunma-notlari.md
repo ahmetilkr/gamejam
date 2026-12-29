@@ -35,7 +35,8 @@ Sunumdan önce okunacak kısa özet. Her cevabın yanında gösterilecek dosya v
 - **CSRF?** `Origin` denetimi ve `SameSite` çerez.
 - **Yüklenen oyun siteyi ele geçirebilir mi?** Ayrı adreste, kısıtlı çerçevede açılıyor; oturum çerezini göremiyor (`src/modules/games/game-server.ts`).
 - **Şifreler?** Argon2id özeti. Şifre e-postayla gönderilmez, süreli ve tek kullanımlık bağlantı gider.
-- **Eksik ne?** İki aşamalı giriş, dış sızma testi, yayın ortamının HTTPS ayarları. Tamamı `docs/sinirliliklar.md` içinde; sorulunca saklama.
+- **İki aşamalı giriş nasıl çalışıyor?** Telefon ve sunucu aynı gizli anahtarı bilir, ikisi de saatten 30 saniyelik kod üretir. Şifre tek başına oturum açmaz. Kullanılan kod ikinci kez geçmez (`src/modules/auth/two-factor.ts`).
+- **Eksik ne?** Dış sızma testi, yayın ortamının HTTPS ayarları. Tamamı `docs/sinirliliklar.md` içinde; sorulunca saklama.
 
 ## S.4 Canlı değişiklik provası
 
