@@ -11,6 +11,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Tarayıcı testleri ayrı klasöre derler; o sırada açık olan sitenin dosyaları değişmez.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   // Yazı tipi verilerini kendi klasöründen okur; paketlenirse bulamaz.
   serverExternalPackages: ["pdfkit"],

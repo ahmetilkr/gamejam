@@ -5,7 +5,7 @@ import { generate } from "selfsigned";
 import { HTTPS_APP_PORT, HTTPS_GAMES_PORT, INNER_APP_PORT, INNER_GAMES_PORT, HTTP_APP_PORT, HTTP_GAMES_PORT } from "./ports";
 
 /**
- * Test sunucuları. Uygulama bir kez derlenir ve iki kez açılır: Edge ve Firefox düz HTTP'yi, WebKit ise yayındaki gibi
+ * Test sunucuları. Uygulama bir kez derlenir ve iki kez açılır: Edge, Chrome ve Firefox düz HTTP'yi, WebKit ise yayındaki gibi
  * HTTPS'li bir ters vekil sunucuyu kullanır. Safari'nin motoru `Secure` çerezleri localhost'ta bile HTTP'den kabul etmez.
  */
 const children: ChildProcess[] = [];

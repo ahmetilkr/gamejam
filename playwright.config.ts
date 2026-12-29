@@ -16,7 +16,7 @@ const isServerRunning = process.env.E2E_REUSE === "1";
 
 const env = {
   DATABASE_URL: testDatabaseUrl(), STORAGE_DIR: path.join(tmpdir(), "gamejam-e2e-storage"),
-  SMTP_USER: "", SMTP_PASSWORD: "",
+  SMTP_USER: "", SMTP_PASSWORD: "", NEXT_DIST_DIR: ".next-test",
   GAMES_SECRET: randomBytes(32).toString("base64url"), TWO_FACTOR_KEY: randomBytes(32).toString("base64url"),
 };
 
@@ -27,7 +27,7 @@ export default defineConfig({
   outputDir: "test-results",
   workers: 4,
   timeout: 60_000,
-  // Üç tarayıcı aynı anda çalışırken bilgisayar yavaşlar.
+  // Tarayıcılar aynı anda çalışırken bilgisayar yavaşlar.
   expect: { timeout: 10_000 },
   forbidOnly: true,
   use: { baseURL: url, actionTimeout: 8_000, navigationTimeout: 20_000, locale: "tr-TR", timezoneId: "Europe/Istanbul" },
@@ -38,7 +38,8 @@ export default defineConfig({
     { name: "chrome", testIgnore: POLICY, use: { ...devices["Desktop Chrome"], channel: "chrome" } },
     { name: "firefox", testIgnore: POLICY, use: { ...devices["Desktop Firefox"] } },
     // Safari'nin motoru; Windows'taki WebKit gerçek Safari değildir.
-    { name: "webkit", testIgnore: POLICY, use: { ...devices["Desktop Safari"], baseURL: httpsUrl, ignoreHTTPSErrors: true } },
+    // Windows'taki WebKit dört pencere birden açıkken ara sıra kare çizmeyi bırakıyor; bu yüzden en çok iki.
+    { name: "webkit", workers: 2, testIgnore: POLICY, use: { ...devices["Desktop Safari"], baseURL: httpsUrl, ignoreHTTPSErrors: true } },
     // Bütün hesapları etkileyen ayarı değiştirdiği için diğerlerinden sonra tek başına çalışır.
     { name: "zorunluluk", testMatch: POLICY, dependencies: ["edge", "chrome", "firefox", "webkit"], use: { ...devices["Desktop Edge"], channel: "msedge" } },
   ],

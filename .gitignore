@@ -5,6 +5,7 @@ node_modules
 
 # üretilen dosyalar
 /.next/
+/.next-test/
 /out/
 /build/
 /coverage/
