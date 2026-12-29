@@ -114,8 +114,18 @@ test("form alanı, kriter ve e-posta metni ekrandan değişir", async ({ page })
   await page.getByRole("button", { name: "Kriter ekle" }).click();
   await page.getByRole("textbox", { name: "1. kriter: Kriter" }).fill("Portfolyo");
   await page.getByRole("spinbutton", { name: /Ağırlık/ }).fill("60");
+  // Odak iletiyle aynı anda taşınmalı; sonradan taşınırsa kullanıcının o arada yazdığı kaybolur.
+  const focusedWithMessage = page.evaluate(() => new Promise<boolean>((resolve) => {
+    new MutationObserver((_, observer) => {
+      const message = document.querySelector("form [role=alert]");
+      if (!message) return;
+      observer.disconnect();
+      resolve(document.activeElement === message);
+    }).observe(document.body, { childList: true, subtree: true });
+  }));
   await page.getByRole("button", { name: "Kriterleri kaydet" }).click();
   await expect(page.getByText("Ağırlıkların toplamı 100 olmalı. Şu an 60.")).toBeVisible();
+  expect(await focusedWithMessage).toBe(true);
   await page.getByRole("spinbutton", { name: /Ağırlık/ }).fill("100");
   await page.getByRole("button", { name: "Kriterleri kaydet" }).click();
   await expect(page.getByText("Değerlendirme kriterleri kaydedildi.")).toBeVisible();

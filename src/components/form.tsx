@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, Fragment, use, useActionState, useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { createContext, Fragment, use, useActionState, useId, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { idleState, type ActionState } from "@/lib/action-state";
 import { showToast } from "./toaster";
@@ -57,8 +57,8 @@ export function ActionForm({ action, children, className = "grid gap-5", clearOn
     if (target.validity.valid && key in latest.fieldErrors && !fixed.includes(key)) setFixed([...fixed, key]);
   }
 
-  // Hatada odak ilk hatalı alana, yoksa iletiye gider.
-  useEffect(() => {
+  // Hatada odak ilk hatalı alana, yoksa iletiye gider. İletiyle aynı anda taşınır; sonradan taşınırsa o arada yazılan kaybolur.
+  useLayoutEffect(() => {
     if (state.status !== "error" && !clientErrors) return;
     const invalid = formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]");
     (invalid ?? messageRef.current)?.focus();

@@ -69,6 +69,8 @@ test("organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşiv
   await visitor.goto("/arsiv");
   await visitor.getByLabel("Etkinlik, tema, oyun veya takım").fill(`GECE TRENİ ${event.slug.slice(-4)}`);
   await visitor.getByRole("button", { name: "Ara", exact: true }).click();
+  await expect(visitor).toHaveURL(/\?/); // sonuç sayfası yüklenmeden ölçülmesin
+  await expect(visitor.getByRole("link", { name: event.name })).toBeVisible();
   await expectNoOverflow(visitor);
   await visitor.screenshot({ path: info.outputPath("arsiv-mobil.png"), fullPage: true });
   await visitor.getByRole("link", { name: event.name }).click();
