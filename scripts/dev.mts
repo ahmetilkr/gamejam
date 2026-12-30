@@ -1,9 +1,10 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { connect } from "node:net";
+import { warmRoutes } from "./warm-routes.mjs";
 
 /**
  * Uygulamayı, arka plan sürecini ve oyun sunucusunu birlikte açar ve birlikte kapatır.
- *   npm run dev    Geliştirme: kod değişince yenilenir, her sayfa ilk açılışta derlendiği için yavaştır.
+ *   npm run dev    Geliştirme: kod değişince yenilenir. Sayfalar açılıştan sonra arka planda hazırlanır (warm-routes.mts).
  *   npm run hizli  Önce hepsini derler, sonra yayındaki gibi hızlı çalışır; kod değişince yeniden başlatmak gerekir.
  */
 const [mode, ...rest] = process.argv.slice(2);
@@ -39,13 +40,16 @@ const children: ChildProcess[] = [
   background("scripts/worker.mts"),
   background("scripts/games-server.mts"),
 ];
+const warming = new AbortController();
 let isClosing = false;
 function closeAll(code: number) {
   if (isClosing) return;
   isClosing = true;
+  warming.abort();
   for (const child of children) child.kill();
   process.exitCode = code;
 }
 for (const child of children) child.on("exit", (code) => closeAll(code ?? 0));
 process.on("SIGINT", () => closeAll(0));
 process.on("SIGTERM", () => closeAll(0));
+if (!isFast) await warmRoutes(`http://localhost:${port}`, warming.signal);

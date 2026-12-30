@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Yazı tipi verilerini kendi klasöründen okur; paketlenirse bulamaz.
   serverExternalPackages: ["pdfkit"],
+  // Açılıştaki ön hazırlık istekleri terminali doldurmasın (scripts/warm-routes.mts); yalnızca geliştirmede geçerli.
+  logging: { incomingRequests: { ignore: [/[?&]on-hazirlik=1/] } },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   // cacheComponents bilerek kapalı: açıkken yetkisiz sayfalar 404 yerine 200 döner. Sayfaların çoğu kişiye özeldir.
   turbopack: {
