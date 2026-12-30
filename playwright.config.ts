@@ -25,7 +25,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
   outputDir: "test-results",
-  workers: 4,
+  workers: 2,
   timeout: 60_000,
   // Tarayıcılar aynı anda çalışırken bilgisayar yavaşlar.
   expect: { timeout: 10_000 },

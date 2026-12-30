@@ -2,24 +2,24 @@
 
 Bu dosyayı `npm run test:report` üretir; elle değiştirme. Test verisinin tamamı sentetiktir.
 
-Son çalıştırma: 29.12.2026 03:15:33, Node v22.15.0, win32
+Son çalıştırma: 30.12.2026 12:49:42, Node v22.15.0, win32
 
 | Denetim | Komut | Sonuç | Süre |
 |---|---|---|---|
-| Birim ve veritabanı testleri | `npx vitest run` | Geçti | 32 sn |
-| Tip denetimi | `npm run typecheck` | Geçti | 24 sn |
-| Lint | `npm run lint` | Geçti | 41 sn |
+| Birim ve veritabanı testleri | `npx vitest run` | Geçti | 27 sn |
+| Tip denetimi | `npm run typecheck` | Geçti | 18 sn |
+| Lint | `npm run lint` | Geçti | 39 sn |
 | Bağımlılık güvenlik denetimi (yayına giden paketler) | `npm audit --omit=dev` | Geçti | 3 sn |
-| Tarayıcı testleri (üretim derlemesiyle) | `npx playwright test --trace off` | Geçti | 389 sn |
+| Tarayıcı testleri (üretim derlemesiyle) | `npx playwright test --trace off` | Geçti | 626 sn |
 
-Birim ve veritabanı testleri: 240/240. Tarayıcı testleri: 65/65.
+Birim ve veritabanı testleri: 269/269. Tarayıcı testleri: 105/105.
 
 | Tarayıcı | Geçen |
 |---|---|
-| Microsoft Edge | 16/16 |
-| Google Chrome | 16/16 |
-| Firefox | 16/16 |
-| WebKit (Safari'nin motoru, HTTPS ile) | 16/16 |
+| Microsoft Edge | 26/26 |
+| Google Chrome | 26/26 |
+| Firefox | 26/26 |
+| WebKit (Safari'nin motoru, HTTPS ile) | 26/26 |
 | Microsoft Edge, zorunlu iki aşamalı giriş (diğerlerinden sonra) | 1/1 |
 
 WebKit, Safari'nin motorudur. Testler Windows'taki WebKit ile çalışır; gerçek Safari'de deneme yapılmadı.
@@ -48,6 +48,7 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 |---|---|
 | duyuru yalnızca seçilen role, zamanı gelince görünür ve bir kez bildirilir | Geçti |
 | medya onay bekleyen paylaşımı yalnızca sahibi ve organizatör görür; onaylanınca görünürlüğüne göre açılır | Geçti |
+| medya tarih süzgeci çekim zamanına bakar; eski kayıtta paylaşım zamanı geçer | Geçti |
 | medya beğeni tekildir; yorum, bildirim ve etiket yalnızca etkinlik üyelerine açıktır | Geçti |
 | medya silinen paylaşımın dosyası depodan kalkar; arşivlenen etkinliğe paylaşım yapılmaz | Geçti |
 
@@ -66,6 +67,7 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | değerlendirme ağırlık toplamı 100 değilse kaydetmez; puan verilen kriterin aralığı değişmez | Geçti |
 | değerlendirme değerlendirmeler bağımsızdır: puanını tamamlamayan başkasınınkini, kimse başkasının notunu göremez | Geçti |
 | değerlendirme önceki yıl reddedileni tanır, ek puan ve sınıf önceliği verir (26.03) | Geçti |
+| değerlendirme arama Türkçe harfleri büyük küçük ayırmadan bulur (04.1) | Geçti |
 | GitHub (26.21) profil adresini ayıklar, bilgiyi kaydeder; servis kapalıyken değerlendirme sürer | Geçti |
 
 ### tests/db/archive-reports.test.ts
@@ -320,6 +322,55 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | takım üyeliği ikinci aktif üyeliği reddeder, ayrıldıktan sonra kabul eder | Geçti |
 | oyun sürümü oyun başına ikinci kesin sürümü reddeder, kesin olmayana izin verir | Geçti |
 
+### tests/unit/arcade-fight.test.ts
+
+| Test | Sonuç |
+|---|---|
+| ana sayfadaki dövüş oyunu bilgisayar iki dövüşçüyü de oynatır, maç biter ve yenisi başlar | Geçti |
+| ana sayfadaki dövüş oyunu oyuncunun vuruşu yakındaki rakibin canını azaltır, uzaktakine değmez | Geçti |
+| ana sayfadaki dövüş oyunu geri basan dövüşçü korunur ve az hasar alır | Geçti |
+| ana sayfadaki dövüş oyunu raunt başlamadan vuruş yapılamaz; enerji yetmezse özel hareket güçlü vuruşa döner | Geçti |
+| ana sayfadaki dövüş oyunu süre dolunca canı çok olan kazanır, eşitlikte kazanan olmaz | Geçti |
+| ana sayfadaki dövüş oyunu on karakterin özellik toplamı eşittir; seçilen karakter seçilen rolde başlar, rakip başkası olur | Geçti |
+| ana sayfadaki dövüş oyunu özellikler dövüşü değiştirir | Geçti |
+| ana sayfadaki dövüş oyunu hiçbir karakter açık ara güçlü ya da zayıf değildir | Geçti |
+
+### tests/unit/certificate-color.test.ts
+
+| Test | Sonuç |
+|---|---|
+| belgedeki isim her vurgu renginde beyaz kâğıtta okunur | Geçti |
+| zaten okunan renge dokunmaz | Geçti |
+
+### tests/unit/demo-accounts.test.ts
+
+| Test | Sonuç |
+|---|---|
+| demo hesap şifreleri her hesaba kurala uyan ayrı bir şifre üretir | Geçti |
+| demo hesap şifreleri var olan satırları değiştirmez, yalnızca eksikleri ekler | Geçti |
+| demo hesap şifreleri eksik satırı adıyla söyler | Geçti |
+| demo hesap şifreleri aynı veya kısa şifreyi değerini göstermeden reddeder | Geçti |
+
+### tests/unit/first-name.test.ts
+
+| Test | Sonuç |
+|---|---|
+| selamlama yalnızca ilk adı kullanır, unvanı atlar | Geçti |
+
+### tests/unit/home-page.test.ts
+
+| Test | Sonuç |
+|---|---|
+| ana sayfa kartları mevsim önce etkinliğin adından, yoksa yarışmanın ayından bulunur | Geçti |
+| ana sayfa kartları tarih aralığı aynı ayda kısalır, farklı ayda iki ay da yazılır | Geçti |
+| ana sayfa kartları durum yazısı o anki aşamayı söyler | Geçti |
+
+### tests/unit/notification-inbox.test.ts
+
+| Test | Sonuç |
+|---|---|
+| bildirimin etkinliği önce bağlantıdan, yoksa metindeki en uzun addan bulunur | Geçti |
+
 ### tests/unit/password.test.ts
 
 | Test | Sonuç |
@@ -368,6 +419,14 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | zararlı bulunan, taranamayan ve programı olmayan dosya reddedilir | Geçti |
 | beklenmeyen hata kaydına sorgu değeri ve ileti yazılmaz (24.14) | Geçti |
 
+### tests/unit/street.test.ts
+
+| Test | Sonuç |
+|---|---|
+| etkinliğin sokağı durak, süren aşamayı; aradaki günlerde sıradaki işi gösterir | Geçti |
+| etkinliğin sokağı eksik aşama atlanır; taslak başlamamış, arşiv bitmiş sayılır | Geçti |
+| etkinliğin sokağı bütün karakterlerin yürüyüşü vardır; bozuk seçimde kişiye her zaman aynı karakter düşer | Geçti |
+
 ### tests/unit/teams.test.ts
 
 | Test | Sonuç |
@@ -377,6 +436,21 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 | takım üretimi üst sınıflar bir takımda toplanmaz | Geçti |
 | takım üretimi tasarımcı veya programcı yetmezse takım üretilmez | Geçti |
 | takım üretimi artan kişiler takım boylarını en çok bir kişi farklı yapar | Geçti |
+
+### tests/unit/tile-spans.test.ts
+
+| Test | Sonuç |
+|---|---|
+| etkinlik sayfasındaki kutular her satırı doldurur | Geçti |
+
+### tests/unit/timeline.test.ts
+
+| Test | Sonuç |
+|---|---|
+| galerinin zaman çizgisi fotoğrafları saat sırasına koyar, yakın olanları aynı destede toplar | Geçti |
+| galerinin zaman çizgisi fotoğrafsız tam günleri çıkarır, günün saati aynı kalır | Geçti |
+| galerinin zaman çizgisi çizgideki noktayı en yakın durağa göre zamana çevirir | Geçti |
+| galerinin zaman çizgisi fotoğraf yoksa boş döner | Geçti |
 
 ### tests/unit/two-factor.test.ts
 
@@ -434,108 +508,168 @@ Parantez içindeki numaralar `agent.md` maddeleridir. Performans ölçümü ayr�
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | edge | Geçti | 12.4 sn |
-| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | chrome | Geçti | 6.8 sn |
-| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | firefox | Geçti | 27.0 sn |
-| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | webkit | Geçti | 13.4 sn |
-| form alanı, kriter ve e-posta metni ekrandan değişir | edge | Geçti | 2.7 sn |
-| form alanı, kriter ve e-posta metni ekrandan değişir | chrome | Geçti | 8.2 sn |
-| form alanı, kriter ve e-posta metni ekrandan değişir | firefox | Geçti | 6.9 sn |
-| form alanı, kriter ve e-posta metni ekrandan değişir | webkit | Geçti | 4.9 sn |
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | edge | Geçti | 8.7 sn |
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | chrome | Geçti | 4.6 sn |
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | firefox | Geçti | 11.2 sn |
+| aday telefondan başvurur, organizatör seçer, aday daveti kabul eder | webkit | Geçti | 19.3 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | edge | Geçti | 2.9 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | chrome | Geçti | 1.7 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | firefox | Geçti | 5.3 sn |
+| form alanı, kriter ve e-posta metni ekrandan değişir | webkit | Geçti | 7.7 sn |
 
 ### tests/e2e/archive-reports.spec.ts
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | edge | Geçti | 9.1 sn |
-| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | chrome | Geçti | 11.5 sn |
-| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | firefox | Geçti | 20.1 sn |
-| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | webkit | Geçti | 11.2 sn |
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | edge | Geçti | 9.7 sn |
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | chrome | Geçti | 6.5 sn |
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | firefox | Geçti | 11.6 sn |
+| organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşivde bulur | webkit | Geçti | 14.5 sn |
 
 ### tests/e2e/camp.spec.ts
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | edge | Geçti | 15.5 sn |
-| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | chrome | Geçti | 32.3 sn |
-| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | firefox | Geçti | 33.9 sn |
-| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | webkit | Geçti | 21.3 sn |
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | edge | Geçti | 7.7 sn |
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | chrome | Geçti | 7.9 sn |
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | firefox | Geçti | 15.6 sn |
+| eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir | webkit | Geçti | 20.8 sn |
 
 ### tests/e2e/event-setup.spec.ts
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | edge | Geçti | 1.6 sn |
-| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | chrome | Geçti | 2.9 sn |
-| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | firefox | Geçti | 6.5 sn |
-| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | webkit | Geçti | 2.4 sn |
-| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | edge | Geçti | 10.7 sn |
-| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | chrome | Geçti | 12.8 sn |
-| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | firefox | Geçti | 14.7 sn |
-| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | webkit | Geçti | 12.8 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | edge | Geçti | 1.2 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | chrome | Geçti | 1.0 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | firefox | Geçti | 3.1 sn |
+| rolü olmayan kişi etkinlik yönetim adreslerinde 404 alır | webkit | Geçti | 2.8 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | edge | Geçti | 5.3 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | chrome | Geçti | 3.7 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | firefox | Geçti | 8.7 sn |
+| yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes görür | webkit | Geçti | 15.5 sn |
+
+### tests/e2e/home.spec.ts
+
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| atari makinesindeki oyun klavyeyle açılır, oynanır ve Esc ile kapanır | edge | Geçti | 4.1 sn |
+| atari makinesindeki oyun klavyeyle açılır, oynanır ve Esc ile kapanır | chrome | Geçti | 3.5 sn |
+| atari makinesindeki oyun klavyeyle açılır, oynanır ve Esc ile kapanır | firefox | Geçti | 6.6 sn |
+| atari makinesindeki oyun klavyeyle açılır, oynanır ve Esc ile kapanır | webkit | Geçti | 10.0 sn |
+| site koyu açılır, görünüm düğmesi seçimi saklar, durdur düğmesi ve hareketi azaltma ayarı çalışır | edge | Geçti | 1.5 sn |
+| site koyu açılır, görünüm düğmesi seçimi saklar, durdur düğmesi ve hareketi azaltma ayarı çalışır | chrome | Geçti | 1.1 sn |
+| site koyu açılır, görünüm düğmesi seçimi saklar, durdur düğmesi ve hareketi azaltma ayarı çalışır | firefox | Geçti | 3.7 sn |
+| site koyu açılır, görünüm düğmesi seçimi saklar, durdur düğmesi ve hareketi azaltma ayarı çalışır | webkit | Geçti | 4.6 sn |
+| telefonda dokunmatik düğmelerle oynanır, sayfa taşmaz | edge | Geçti | 2.0 sn |
+| telefonda dokunmatik düğmelerle oynanır, sayfa taşmaz | chrome | Geçti | 1.8 sn |
+| telefonda dokunmatik düğmelerle oynanır, sayfa taşmaz | firefox | Geçti | 4.0 sn |
+| telefonda dokunmatik düğmelerle oynanır, sayfa taşmaz | webkit | Geçti | 3.3 sn |
 
 ### tests/e2e/jam.spec.ts
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | edge | Geçti | 20.7 sn |
-| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | chrome | Geçti | 36.6 sn |
-| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | firefox | Geçti | 41.9 sn |
-| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | webkit | Geçti | 26.4 sn |
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | edge | Geçti | 10.7 sn |
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | chrome | Geçti | 7.2 sn |
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | firefox | Geçti | 21.0 sn |
+| takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç açıklanır | webkit | Geçti | 24.8 sn |
+
+### tests/e2e/login.spec.ts
+
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| giriş formu atari makinesindedir: şifre gösterilir, yanlış şifre iletisi çıkar, doğru şifre panele götürür | edge | Geçti | 1.4 sn |
+| giriş formu atari makinesindedir: şifre gösterilir, yanlış şifre iletisi çıkar, doğru şifre panele götürür | chrome | Geçti | 0.8 sn |
+| giriş formu atari makinesindedir: şifre gösterilir, yanlış şifre iletisi çıkar, doğru şifre panele götürür | firefox | Geçti | 3.3 sn |
+| giriş formu atari makinesindedir: şifre gösterilir, yanlış şifre iletisi çıkar, doğru şifre panele götürür | webkit | Geçti | 2.6 sn |
+| hesap sayfaları telefonda ve açık görünümde taşmaz, erişilebilirdir | edge | Geçti | 6.3 sn |
+| hesap sayfaları telefonda ve açık görünümde taşmaz, erişilebilirdir | chrome | Geçti | 4.2 sn |
+| hesap sayfaları telefonda ve açık görünümde taşmaz, erişilebilirdir | firefox | Geçti | 11.5 sn |
+| hesap sayfaları telefonda ve açık görünümde taşmaz, erişilebilirdir | webkit | Geçti | 10.5 sn |
+
+### tests/e2e/own-pages.spec.ts
+
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| bildirim seçilince büyüğü açılır ve okunmuş olur; mevsim resmi kutusuna kırpılmadan oturur | edge | Geçti | 3.1 sn |
+| bildirim seçilince büyüğü açılır ve okunmuş olur; mevsim resmi kutusuna kırpılmadan oturur | chrome | Geçti | 1.8 sn |
+| bildirim seçilince büyüğü açılır ve okunmuş olur; mevsim resmi kutusuna kırpılmadan oturur | firefox | Geçti | 7.7 sn |
+| bildirim seçilince büyüğü açılır ve okunmuş olur; mevsim resmi kutusuna kırpılmadan oturur | webkit | Geçti | 4.2 sn |
+| profilde sokaktan seçilen karakter üst çubukta da değişir, yenilemede kalır ve telefonda görünür | edge | Geçti | 2.7 sn |
+| profilde sokaktan seçilen karakter üst çubukta da değişir, yenilemede kalır ve telefonda görünür | chrome | Geçti | 1.7 sn |
+| profilde sokaktan seçilen karakter üst çubukta da değişir, yenilemede kalır ve telefonda görünür | firefox | Geçti | 8.5 sn |
+| profilde sokaktan seçilen karakter üst çubukta da değişir, yenilemede kalır ve telefonda görünür | webkit | Geçti | 2.9 sn |
 
 ### tests/e2e/quality.spec.ts
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | edge | Geçti | 2.3 sn |
-| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | chrome | Geçti | 4.7 sn |
-| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | firefox | Geçti | 2.5 sn |
-| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | webkit | Geçti | 1.0 sn |
-| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | edge | Geçti | 2.8 sn |
-| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | chrome | Geçti | 4.7 sn |
-| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | firefox | Geçti | 7.6 sn |
-| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | webkit | Geçti | 1.1 sn |
-| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | edge | Geçti | 79.8 sn |
-| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | chrome | Geçti | 83.3 sn |
-| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | firefox | Geçti | 118.4 sn |
-| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | webkit | Geçti | 58.1 sn |
-| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | edge | Geçti | 23.8 sn |
-| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | chrome | Geçti | 32.9 sn |
-| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | firefox | Geçti | 28.8 sn |
-| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | webkit | Geçti | 14.1 sn |
-| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | edge | Geçti | 3.4 sn |
-| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | chrome | Geçti | 1.8 sn |
-| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | firefox | Geçti | 2.6 sn |
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | edge | Geçti | 0.7 sn |
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | chrome | Geçti | 0.8 sn |
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | firefox | Geçti | 3.5 sn |
+| başka siteden gelen yazma isteği oturum açıkken bile reddedilir, dosya kaydedilmez | webkit | Geçti | 0.8 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | edge | Geçti | 1.1 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | chrome | Geçti | 0.9 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | firefox | Geçti | 20.0 sn |
+| başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı ve görünüm seçimi çalışır | webkit | Geçti | 1.2 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | edge | Geçti | 69.5 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | chrome | Geçti | 46.9 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | firefox | Geçti | 199.8 sn |
+| bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer | webkit | Geçti | 57.6 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | edge | Geçti | 19.3 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | chrome | Geçti | 8.7 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | firefox | Geçti | 26.7 sn |
+| her rol yalnızca yetki matrisindeki adresleri açar (22.9, 23.4) | webkit | Geçti | 11.2 sn |
+| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | edge | Geçti | 1.0 sn |
+| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | chrome | Geçti | 0.7 sn |
+| sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | firefox | Geçti | 3.7 sn |
 | sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa gelince kalkar | webkit | Geçti | 1.0 sn |
-| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | edge | Geçti | 2.1 sn |
-| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | chrome | Geçti | 1.2 sn |
-| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | firefox | Geçti | 3.0 sn |
-| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | webkit | Geçti | 1.0 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | edge | Geçti | 1.0 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | chrome | Geçti | 0.8 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | firefox | Geçti | 5.8 sn |
+| sayfaya yazılan HTML metin olarak görünür, betik çalışmaz (23.2) | webkit | Geçti | 0.9 sn |
 
 ### tests/e2e/resources.spec.ts
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | edge | Geçti | 23.4 sn |
-| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | chrome | Geçti | 34.8 sn |
-| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | firefox | Geçti | 38.8 sn |
-| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | webkit | Geçti | 20.5 sn |
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | edge | Geçti | 18.0 sn |
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | chrome | Geçti | 10.3 sn |
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | firefox | Geçti | 36.0 sn |
+| duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışır | webkit | Geçti | 20.7 sn |
+
+### tests/e2e/street.spec.ts
+
+| Test | Tarayıcı | Sonuç | Süre |
+|---|---|---|---|
+| animasyon durdurulunca karakter yürümeden yerine geçer; seçilen karakter yenilemede kalır | edge | Geçti | 3.3 sn |
+| animasyon durdurulunca karakter yürümeden yerine geçer; seçilen karakter yenilemede kalır | chrome | Geçti | 1.6 sn |
+| animasyon durdurulunca karakter yürümeden yerine geçer; seçilen karakter yenilemede kalır | firefox | Geçti | 6.0 sn |
+| animasyon durdurulunca karakter yürümeden yerine geçer; seçilen karakter yenilemede kalır | webkit | Geçti | 3.3 sn |
+| sokakta karakter ileri düz yürür, geriye giderken döner, varınca yeniden öne bakar | edge | Geçti | 6.6 sn |
+| sokakta karakter ileri düz yürür, geriye giderken döner, varınca yeniden öne bakar | chrome | Geçti | 5.5 sn |
+| sokakta karakter ileri düz yürür, geriye giderken döner, varınca yeniden öne bakar | firefox | Geçti | 9.8 sn |
+| sokakta karakter ileri düz yürür, geriye giderken döner, varınca yeniden öne bakar | webkit | Geçti | 7.7 sn |
+| telefonda sokak kendi içinde kayar ve seçili durak görünür | edge | Geçti | 1.7 sn |
+| telefonda sokak kendi içinde kayar ve seçili durak görünür | chrome | Geçti | 1.2 sn |
+| telefonda sokak kendi içinde kayar ve seçili durak görünür | firefox | Geçti | 5.1 sn |
+| telefonda sokak kendi içinde kayar ve seçili durak görünür | webkit | Geçti | 1.8 sn |
 
 ### tests/e2e/two-factor.spec.ts
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | edge | Geçti | 19.0 sn |
-| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | chrome | Geçti | 26.6 sn |
-| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | firefox | Geçti | 26.7 sn |
-| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | webkit | Geçti | 12.6 sn |
-| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | edge | Geçti | 5.3 sn |
-| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | chrome | Geçti | 12.2 sn |
-| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | firefox | Geçti | 9.3 sn |
-| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | webkit | Geçti | 6.1 sn |
+| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | edge | Geçti | 18.6 sn |
+| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | chrome | Geçti | 8.3 sn |
+| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | firefox | Geçti | 30.3 sn |
+| iki aşamalı giriş açılır, girişte kod ister, kurtarma kodu bir kez geçer ve kapatılır | webkit | Geçti | 11.9 sn |
+| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | edge | Geçti | 9.6 sn |
+| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | chrome | Geçti | 4.7 sn |
+| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | firefox | Geçti | 17.4 sn |
+| yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle girer | webkit | Geçti | 7.7 sn |
 
 ### tests/e2e/two-factor-policy.spec.ts
 
 | Test | Tarayıcı | Sonuç | Süre |
 |---|---|---|---|
-| yönetici zorunlu yapınca organizatör kurulumu bitirmeden ilerleyemez | zorunluluk | Geçti | 2.4 sn |
+| yönetici zorunlu yapınca organizatör kurulumu bitirmeden ilerleyemez | zorunluluk | Geçti | 3.1 sn |

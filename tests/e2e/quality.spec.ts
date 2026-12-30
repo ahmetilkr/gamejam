@@ -106,20 +106,24 @@ async function inspect(page: Page, paths: string[]) {
   }
   return problems;
 }
-const open = async (browser: Browser, colorScheme: "light" | "dark", isMobile: boolean) => (await browser.newContext({ colorScheme, ...(isMobile ? phoneOptions(browser) : { viewport: { width: 1280, height: 800 } }) })).newPage();
+async function open(browser: Browser, colorScheme: "light" | "dark", isMobile: boolean) {
+  const context = await browser.newContext(isMobile ? phoneOptions(browser) : { viewport: { width: 1280, height: 800 } });
+  await context.addCookies([{ name: "gorunum", value: colorScheme, url: test.info().project.use.baseURL! }]);
+  return context.newPage();
+}
 const publicPaths = () => routes.filter((r) => !r.isMember && !r.path.startsWith("/api/") && !/gelistirme|takvim\.ics|basvurum|\/basvur$|sifre-belirle/.test(r.path)).map((r) => fill(r.path)).concat(`/etkinlik/${DEMO_SLUGS.open}`, `/etkinlik/${DEMO_SLUGS.open}/basvur`, `/etkinlik/${DEMO_SLUGS.running}`, "/oyun/demo-guz-1").filter((p) => p !== `/oyun/${DEMO_SLUGS.archived}`);
 
 test("bütün sayfalar telefonda ve masaüstünde, açık ve koyu görünümde erişilebilirlik denetiminden geçer", async ({ browser }) => {
   test.setTimeout(240_000);
   const matrix = JSON.parse(readFileSync("tests/e2e/access-matrix.json", "utf8")) as Record<string, string[]>;
-  const pagesOf = (role: string) => Object.entries(matrix).filter(([path, roles]) => roles.includes(role) && !/disa-aktar|onizleme|^\/api|\[token\]|^\/sifre-degistir/.test(path)).map(([path]) => fill(path)).filter((p) => p !== `/etkinlikler/${params.eventId}`);
+  const pagesOf = (role: string) => Object.entries(matrix).filter(([path, roles]) => roles.includes(role) && !/disa-aktar|onizleme|^\/api|\[token\]|^\/sifre-degistir/.test(path)).map(([path]) => fill(path));
   const run = async (key: Parameters<typeof signIn>[1] | null, paths: string[], scheme: "light" | "dark", isMobile: boolean) => {
     const page = await open(browser, scheme, isMobile);
     if (key) await signIn(page, key);
     return (await inspect(page, paths)).map((p) => `[${key ?? "ziyaretçi"}, ${scheme}, ${isMobile ? "telefon" : "masaüstü"}] ${p}`);
   };
-  const jury = pagesOf("juri").filter((p) => !pagesOf("organizator").includes(p));
-  const participant = pagesOf("katilimci").filter((p) => /takimlar|girdiler|devam|panel|medya|egitimler|oyun/.test(p));
+  const jury = pagesOf("juri").filter((p) => !pagesOf("organizator").includes(p) || p === `/etkinlikler/${params.eventId}`);
+  const participant = pagesOf("katilimci").filter((p) => /takimlar|girdiler|devam|panel|medya|egitimler|oyun/.test(p) || p === `/etkinlikler/${params.eventId}`);
   const problems = (await Promise.all([
     run(null, publicPaths(), "light", true), run(null, publicPaths(), "dark", false),
     run("organizator", pagesOf("organizator"), "light", true), run("organizator", pagesOf("organizator"), "dark", false),
@@ -142,12 +146,12 @@ test("başvuru yalnızca klavyeyle doldurulabilir, içeriğe geç bağlantısı 
   else await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "İçeriğe geç" })).toBeFocused();
   await page.goto("/profil");
-  await page.getByLabel("Görünüm").selectOption("dark");
+  await page.getByLabel("Görünüm", { exact: true }).selectOption("dark");
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const dark = await background();
   await page.reload();
   expect(await background()).toBe(dark);
-  await page.getByLabel("Görünüm").selectOption("light");
+  await page.getByLabel("Görünüm", { exact: true }).selectOption("light");
   expect(await background()).not.toBe(dark);
 });
 
@@ -186,6 +190,6 @@ test("sayfa geç gelirse tıklamadan sonra ilerleme çubuğu görünür, sayfa g
   await page.getByRole("link", { name: "Profil" }).click();
   await expect(page.getByTestId("gecis-cubugu")).toBeAttached();
   release();
-  await expect(page.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Bilgilerin" })).toBeVisible();
   await expect(page.getByTestId("gecis-cubugu")).toHaveCount(0);
 });
