@@ -6,6 +6,7 @@ import { files, type certificates } from "@/db/schema";
 import { parseIstanbul } from "@/lib/istanbul-time";
 import { formatDate } from "@/lib/labels";
 import { createPdf } from "@/lib/pdf";
+import { readableOnPaper } from "../events/theme-options";
 import type { FileStorage } from "../files/storage";
 
 /** Belgeyi düzenlendiği andaki metinle çizer. QR kodu doğrulama sayfasını açar. */
@@ -29,7 +30,7 @@ export async function renderCertificate(db: Database, storage: FileStorage, cert
     let size = 30;
     doc.font("serifBold").fontSize(size);
     while (size > 12 && doc.widthOfString(c.fullName) > text.width) doc.fontSize(--size);
-    doc.fillColor(c.accent).text(c.fullName, side, 224, text);
+    doc.fillColor(readableOnPaper(c.accent)).text(c.fullName, side, 224, text);
     doc.font("regular").fontSize(14).fillColor("#1a1a1a").text(c.body, side + 40, 286, { ...text, width: text.width - 80, height: 90, ellipsis: true, lineGap: 5 });
     doc.font("bold").fontSize(12).text(c.signerName, side, height - 150, { width: 260 }).font("regular").fontSize(11).fillColor("#444444").text(c.signerTitle, { width: 260 });
     doc.fontSize(10).text(formatDate(parseIstanbul(c.issuedOn)), side, height - 90).text(`Belge no: ${certificate.certificateNo}`);

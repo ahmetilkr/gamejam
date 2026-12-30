@@ -10,7 +10,7 @@ import { calculateAttendance } from "../attendance/attendance";
 import { writeAudit } from "../audit/audit-log";
 import { authorize, can, type Actor } from "../auth/authorization";
 import { lockEditableEvent } from "../events/event-guard";
-import { DEFAULT_COLORS } from "../events/theme-options";
+import { DEFAULT_CERTIFICATE_ACCENT } from "../events/theme-options";
 import { enqueueJob } from "../jobs/queue";
 import { notifyUsers } from "../notifications/notify";
 
@@ -78,7 +78,7 @@ const createNumber = (year: number) => `GJ${year}-${Array.from({ length: 8 }, ()
 
 type Template = typeof certificateTemplates.$inferSelect;
 const buildContent = (template: Template, event: typeof events.$inferSelect, theme: typeof eventThemes.$inferSelect | undefined, r: Recipient) => ({
-  ...template.design, fullName: r.fullName, eventName: event.name, accent: theme?.colors.accent ?? DEFAULT_COLORS.accent, logoFileId: theme?.logoFileId ?? null, issuedOn: istanbulDay(new Date()),
+  ...template.design, fullName: r.fullName, eventName: event.name, accent: theme?.colors.accent ?? DEFAULT_CERTIFICATE_ACCENT, logoFileId: theme?.logoFileId ?? null, issuedOn: istanbulDay(new Date()),
   body: template.design.body.replaceAll("{ad}", r.fullName).replaceAll("{etkinlik}", event.name).replaceAll("{yil}", String(event.year)).replaceAll("{detay}", r.detail),
 });
 async function insertCertificates(tx: Transaction, eventId: string, template: Template, recipients: Recipient[]) {

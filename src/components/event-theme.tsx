@@ -11,8 +11,8 @@ export function EventTheme({ theme, children }: { theme: Theme; children: ReactN
   const style = {
     "--page": c.background, "--surface": c.surface, "--ink": c.text, "--accent": c.accent, "--on-accent": readableOn(c.accent),
     "--muted": mix(80), "--line": mix(60), "--rule": mix(20),
-    colorScheme: readableOn(c.background) === "#ffffff" ? "dark" : "light", fontFamily: resolveFont(theme?.fontFamily),
+    fontFamily: resolveFont(theme?.fontFamily),
     ...(theme?.backgroundFileId && { backgroundImage: `url(/api/dosyalar/${theme.backgroundFileId}?g=1280)`, backgroundSize: "480px" }),
   } as CSSProperties;
-  return <div className="flex-1 bg-page text-ink" style={style}>{children}</div>;
+  return <div className="flex-1 bg-page text-ink" data-gorunum={readableOn(c.background) === "#ffffff" ? "dark" : "light"} style={style}>{children}</div>;
 }

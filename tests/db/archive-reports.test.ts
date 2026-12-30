@@ -3,6 +3,7 @@ import { afterAll, expect, test } from "vitest";
 import * as s from "@/db/schema";
 import { getArchive, listArchive } from "@/modules/archive/archive";
 import { setEventStatus } from "@/modules/events/management";
+import { DEFAULT_COLORS } from "@/modules/events/theme-options";
 import { setGamePublished } from "@/modules/games/games";
 import { withdrawParticipant } from "@/modules/participants/withdraw";
 import { compareEvents, getEventReports } from "@/modules/reports/reports";
@@ -36,7 +37,8 @@ test("arşiv, etkinliğin o anki hâlini saklar; kişisel veri ve açıklanmamı
   await db.insert(s.eventThemes).values({ eventId: event.id, colors: { accent: "#7a1f5a" } }).onConflictDoUpdate({ target: s.eventThemes.eventId, set: { colors: { accent: "#7a1f5a" } } });
   await setEventStatus(db, admin, event.id, "archived");
   const first = (await getArchive(db, event.id))!;
-  expect(first.themeSnapshot.colors.accent).toBe("#7a1f5a");
+  // Seçilmemiş renkler de saklanır; sitenin varsayılanı değişince arşiv değişmez (18.1).
+  expect(first.themeSnapshot.colors).toEqual({ ...DEFAULT_COLORS, accent: "#7a1f5a" });
   expect(first.summary).toMatchObject({ topic: "Işığın Sesi", results: null, stats: { applications: 1, participants: 2, teams: 2, games: 1 } });
   expect(first.summary.games.map((g) => g.name)).toEqual(["Yankı Vadisi"]);
   const text = JSON.stringify(first.summary);

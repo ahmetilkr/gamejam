@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import type { Database, Transaction } from "@/db/client";
 import { eventArchives, events, eventThemes, type ArchiveSummary } from "@/db/schema";
 import { calculateAttendance } from "../attendance/attendance";
+import { DEFAULT_COLORS } from "../events/theme-options";
 import { getResults } from "../jury/results";
 
 /** Yalnızca herkese açık bilgiler seçilir. Ayrılan katılımcı, yayınlanmamış oyun ve açıklanmamış sonuç alınmaz. */
@@ -44,7 +45,9 @@ export async function saveArchive(tx: Transaction, eventId: string) {
   const summary = await buildSummary(tx, eventId);
   const [theme] = await tx.select({ colors: eventThemes.colors, fontFamily: eventThemes.fontFamily, logoFileId: eventThemes.logoFileId, coverFileId: eventThemes.coverFileId, backgroundFileId: eventThemes.backgroundFileId })
     .from(eventThemes).where(eq(eventThemes.eventId, eventId));
-  const values = { summary, themeSnapshot: theme ?? { colors: {}, fontFamily: null, logoFileId: null, coverFileId: null, backgroundFileId: null }, archivedAt: new Date() };
+  // Seçilmemiş renkler de yazılır; sitenin varsayılanı sonra değişse bile arşiv aynı görünür.
+  const themeSnapshot = { ...(theme ?? { fontFamily: null, logoFileId: null, coverFileId: null, backgroundFileId: null }), colors: { ...DEFAULT_COLORS, ...theme?.colors } };
+  const values = { summary, themeSnapshot, archivedAt: new Date() };
   await tx.insert(eventArchives).values({ eventId, ...values }).onConflictDoUpdate({ target: eventArchives.eventId, set: values });
 }
 /** Yetkiyi (etkinlik sayfasının görünürlüğü) çağıran sayfa denetler. */

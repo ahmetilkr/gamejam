@@ -20,7 +20,12 @@ export const HOME_SECTIONS = {
 } as const;
 export type HomeSection = keyof typeof HOME_SECTIONS;
 
-export const DEFAULT_COLORS: ThemeColors = { background: "#f3f5f1", surface: "#ffffff", text: "#17211c", accent: "#14634a" };
+/** Rengi seçilmemiş etkinlik de site gibi koyu açılır. */
+export const DEFAULT_COLORS: ThemeColors = { background: "#0b0830", surface: "#17114a", text: "#f4f0ff", accent: "#c0aaff" };
+/** Rengi seçilmeden arşivlenmiş eski etkinliklerin o günkü görünümü. Yeni arşivler renkleri kendi kaydında taşır; bu değerler değişmez. */
+export const PAST_DEFAULT_COLORS: ThemeColors = { background: "#f3f5f1", surface: "#ffffff", text: "#17211c", accent: "#14634a" };
+/** Belge beyaz kâğıda basılır; açık renk vurgu orada okunmaz. */
+export const DEFAULT_CERTIFICATE_ACCENT = "#14634a";
 
 const isKeyOf = <T extends object>(object: T, key: unknown): key is keyof T => typeof key === "string" && Object.hasOwn(object, key);
 
@@ -44,6 +49,20 @@ const luminance = (hex: string) => 0.2126 * channel(hex, 1) + 0.7152 * channel(h
 export function contrast(a: string, b: string) {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (light + 0.05) / (dark + 0.05);
+}
+/** Vurgu rengini beyaz kâğıtta okunana kadar koyulaştırır; tonu ve doygunluğu korunur. Zaten okunan renk değişmez. */
+export function readableOnPaper(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255);
+  const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)];
+  const lightness = (max + min) / 2;
+  const reach = Math.min(lightness, 1 - lightness);
+  let color = hex;
+  for (let l = lightness; l > 0 && contrast(color, "#ffffff") < 4.5; l -= 0.01) {
+    // Her kanalın açıklıktan uzaklığı, yeni açıklığın izin verdiği aralığa oranlanır (HSL).
+    const scale = reach > 0 ? Math.min(l, 1 - l) / reach : 0;
+    color = `#${[r, g, b].map((c) => Math.round(Math.min(1, Math.max(0, l + (c - lightness) * scale)) * 255).toString(16).padStart(2, "0")).join("")}`;
+  }
+  return color;
 }
 /** Metin için 7 aranır; ikincil metin bu rengin soluk hali olduğu için o da 4,5'in üstünde kalır. */
 export function contrastProblems(colors: ThemeColors) {
