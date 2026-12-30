@@ -1,9 +1,30 @@
 import { createHash, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { strToU8, zipSync } from "fflate";
 import sharp from "sharp";
 import type { Database } from "../src/db/client";
 import { files } from "../src/db/schema";
 import type { FileStorage } from "../src/modules/files/storage";
+
+/** Galerideki örnek fotoğraflar (CC BY 2.0, kaynaklar docs/gorsel-kaynaklari.md içinde). Aralar en az beş saattir; her biri galeride ayrı durur. */
+export const DEMO_PHOTOS: { name: string; event: "running" | "archived"; day: 0 | 1; time: string; caption: string; alt: string; credit: string; /** Onay ekranında bekleyen örnek. */ isPending?: true }[] = [
+  { name: "salon", event: "running", day: 0, time: "21:10", caption: "Masalar hazır, kapı birazdan açılıyor", alt: "Uzun masaların dizildiği boş salon", credit: "lablog activities" },
+  { name: "gece", event: "running", day: 0, time: "04:05", caption: "Gecenin dördü, lambalar hâlâ açık", alt: "Karanlık salonda masa lambalarıyla aydınlanan çalışma masası", credit: "Sascha Pohflepp" },
+  { name: "mola", event: "running", day: 0, time: "10:20", caption: "Sabah kahvaltısı geldi", alt: "Tabaklarda küçük sandviçler ve bir kâse sos", credit: "Jeremy Keith" },
+  { name: "lan", event: "running", day: 0, time: "16:00", caption: "Kendi kasasını getiren takım", alt: "Kapağı açık kırmızı bilgisayar kasası ve fare", credit: "Sinchen.Lin" },
+  { name: "plan", event: "running", day: 1, time: "21:30", caption: "İş planı duvara asıldı", alt: "Kahverengi kâğıda yapıştırılmış el yazısı notlar", credit: "Cristiano Betta" },
+  { name: "ekran", event: "running", day: 1, time: "03:40", caption: "İki ekran, bir hata, uzun bir gece", alt: "Loş odada yan yana iki dizüstü bilgisayar", credit: "Takumi Suidu" },
+  { name: "tahta", event: "running", day: 1, time: "10:00", caption: "Tahtada herkesin imzası var", alt: "Üzeri yazı ve imza dolu beyaz tahta", credit: "MyLifeStory" },
+  { name: "turuncu", event: "running", day: 1, time: "15:40", caption: "Son derleme, parmaklar çapraz", alt: "Turuncu duvarın önünde açık bir dizüstü bilgisayar", credit: "Dudu Pontes", isPending: true },
+  { name: "atolye", event: "archived", day: 0, time: "21:10", caption: "Kurallar anlatılıyor", alt: "Beyaz tahtanın önünde konuşan biri ve dinleyen iki kişi", credit: "andydrizen" },
+  { name: "robot", event: "archived", day: 0, time: "04:05", caption: "Kumandayı da kendileri yaptı", alt: "Masada kablolu küçük bir araba ve üzerinde çalışan eller", credit: ".dh" },
+  { name: "cizim", event: "archived", day: 0, time: "10:20", caption: "Doku denemeleri kumaşla başladı", alt: "Kesim altlığında renkli kumaş üçgenleri", credit: "Tim Regan" },
+  { name: "kol", event: "archived", day: 0, time: "16:00", caption: "İlk oynanış testi", alt: "Yeşil saydam oyun kolu", credit: "Cristiano Betta" },
+  { name: "ders", event: "archived", day: 1, time: "21:30", caption: "Çarpışma hesabı tahtada", alt: "Yeşil tahtaya yazan biri, arkadan", credit: "chia ying Yang" },
+  { name: "kek", event: "archived", day: 1, time: "03:40", caption: "Gece sürprizi: kek", alt: "Kutuda kremalı küçük kekler", credit: "Gavin Tapp" },
+  { name: "sahne", event: "archived", day: 1, time: "10:00", caption: "Sunumlar başladı, salon dolu", alt: "Kırmızı koltuklu salonda sunumu izleyenler, arkadan", credit: "Maurice Svay" },
+  { name: "kupa", event: "archived", day: 1, time: "15:40", caption: "Kupa sahibini bekliyor", alt: "Panjurun önünde iki katlı altın rengi kupa", credit: "Emi Yañez" },
+];
 
 type File = typeof files.$inferInsert;
 
@@ -17,7 +38,7 @@ async function store(db: Database, storage: FileStorage, data: Uint8Array, file:
 }
 
 /** Tepeler, ay ve bir ışık yolundan oluşan sahne; renkler ve `seed` her görseli farklı yapar. */
-export async function scene(db: Database, storage: FileStorage, options: { purpose: "theme_image" | "game_image" | "media" | "sponsor_logo"; eventId: string; name: string; colors: [string, string, string]; seed: number; uploadedBy?: string }) {
+export async function scene(db: Database, storage: FileStorage, options: { purpose: "theme_image" | "game_image" | "sponsor_logo"; eventId: string; name: string; colors: [string, string, string]; seed: number; uploadedBy?: string }) {
   const [sky, hill, light] = options.colors;
   const wave = (base: number, height: number, phase: number) => `M0 900 L0 ${base} ${Array.from({ length: 9 }, (_, i) => `L${i * 200} ${base - Math.round(height * Math.abs(Math.sin(i * 0.9 + phase + options.seed)))}`).join(" ")} L1600 900 Z`;
   const stars = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 397 + options.seed * 71) % 1600}" cy="${(i * 211 + options.seed * 37) % 480}" r="${1 + (i % 3)}"/>`).join("");
@@ -28,6 +49,9 @@ export async function scene(db: Database, storage: FileStorage, options: { purpo
     purpose: options.purpose, eventId: options.eventId, originalName: `${options.name}.webp`, mimeType: "image/webp", visibility: options.purpose === "theme_image" || options.purpose === "sponsor_logo" ? "public" : "private", uploadedBy: options.uploadedBy,
   });
 }
+
+export const demoPhoto = async (db: Database, storage: FileStorage, options: { eventId: string; name: string; uploadedBy: string }) =>
+  store(db, storage, await readFile(`scripts/demo-fotograflar/${options.name}.webp`), { purpose: "media", eventId: options.eventId, originalName: `ornek-${options.name}.webp`, mimeType: "image/webp", visibility: "private", uploadedBy: options.uploadedBy });
 
 /** Tarayıcıda gerçekten oynanan küçük oyun: düşen ışıkları topla. */
 export async function playableGame(db: Database, storage: FileStorage, options: { eventId: string; title: string; colors: [string, string, string]; uploadedBy: string }) {

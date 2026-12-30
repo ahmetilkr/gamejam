@@ -1,4 +1,4 @@
-import { and, eq, inArray, like, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
 import type { Database } from "../src/db/client";
 import * as s from "../src/db/schema";
 import { defaultFormFields } from "../src/modules/applications/form-fields";
@@ -6,7 +6,8 @@ import type { Actor } from "../src/modules/auth/authorization";
 import { CERTIFICATE_TYPES, issueCertificates, saveCertificateTemplate } from "../src/modules/certificates/certificates";
 import { setEventStatus } from "../src/modules/events/management";
 import type { FileStorage } from "../src/modules/files/storage";
-import { playableGame, scene } from "./demo-media.mjs";
+import { releaseFile } from "../src/modules/files/uploads";
+import { DEMO_PHOTOS, demoPhoto, playableGame, scene } from "./demo-media.mjs";
 
 // Üç örnek etkinlik (27.23-27.25). Bütün kişiler ve metinler uydurmadır; adresler ayrılmış example.test alanındadır.
 // Dolu etkinliğe ikinci kez yazılmaz; yalnızca süresi yaklaşan aşamalar ileri alınır.
@@ -23,20 +24,30 @@ const pick = <T,>(list: readonly T[], n: number) => list[n % list.length];
 
 const EVENTS = {
   open: { name: "Demo Bahar Jam", year: 2027, location: "Balıkesir Üniversitesi, Çağış Kampüsü", status: "published" as const, phases: { application: [-5, 25], training: [35, 42], jam: [45, 47], results: [49, 50] },
-    description: "Önce iki hafta sonu eğitim, ardından 48 saat boyunca takımınla oyun geliştirme.\nDeneyimin yoksa da başvurabilirsin; eğitimler sıfırdan başlar.", colors: { background: "#fff8ec", surface: "#ffffff", text: "#2a1a12", accent: "#9a3412" }, scene: ["#ffd9a8", "#9a3412", "#fff4d6"] as Colors, font: "nunito" },
-  running: { name: "Demo Kış Jam", year: 2026, location: "Balıkesir Üniversitesi, Mühendislik Fakültesi", status: "published" as const, phases: { application: [-40, -30], training: [-14, -7], jam: [-1, 10], results: [12, 13] },
+    description: "Önce iki hafta sonu eğitim, ardından 48 saat boyunca takımınla oyun geliştirme.\nDeneyimin yoksa da başvurabilirsin; eğitimler sıfırdan başlar.", colors: { background: "#0f0835", surface: "#1d1150", text: "#f8f0ff", accent: "#ff9ec4" }, scene: ["#ffd9a8", "#9a3412", "#fff4d6"] as Colors, font: "nunito" },
+  running: { name: "Demo Kış Jam", year: 2026, location: "Balıkesir Üniversitesi, Mühendislik Fakültesi", status: "published" as const, phases: { application: [-40, -30], training: [-14, -7], jam: [-3, 10], results: [12, 13] },
     description: "Eğitimler bitti, takımlar oyunlarını geliştiriyor.", colors: { background: "#0f1b2d", surface: "#182841", text: "#eef4ff", accent: "#8fc7ff" }, scene: ["#12233d", "#2f5d8a", "#e8f4ff"] as Colors, font: "grotesk" },
   archived: { name: "Demo Güz Jam 2025", year: 2025, location: "Balıkesir Üniversitesi, Kongre Merkezi", status: "published" as const, phases: { application: [-430, -415], training: [-400, -393], jam: [-390, -388], results: [-387, -386] },
     description: "On beş kişi, beş takım ve bir kelime: Yankı.\nİlk demo yılımızda bütün takımlar oyununu yetiştirdi.", colors: { background: "#1d1326", surface: "#2a1c37", text: "#f8effc", accent: "#f0a6ca" }, scene: ["#2b1838", "#6d3b6f", "#ffd6e8"] as Colors, font: "fraunces" },
 };
 
+/** Bahar jam'in 1.1 sürümündeki açık renkleri; ekrandan değiştirilmediyse koyu temayla yenilenir. */
+const OLD_OPEN_COLORS = [
+  { background: "#fff8ec", surface: "#ffffff", text: "#2a1a12", accent: "#9a3412" },
+  { background: "#0d2018", surface: "#163226", text: "#effaf0", accent: "#ff9ec4" },
+];
+
 export async function createDemoEvents(db: Database, storage: FileStorage, staff: Staff, departmentIds: string[]) {
   const ids = {} as Record<keyof typeof EVENTS, string>;
   for (const key of ["archived", "running", "open"] as const) {
-    ids[key] = await prepareEvent(db, storage, key, staff);
+    ids[key] = await prepareEvent(db, key, staff);
     const [event] = await db.select().from(s.events).where(eq(s.events.id, ids[key]));
-    if (event.status === "archived") continue;
-    if (await db.$count(s.applications, and(eq(s.applications.eventId, ids[key]), like(s.applications.email, "demo-aday-%")))) { await keepOpen(db, ids[key], key); continue; }
+    if (event.status === "archived") { await renewGallery(db, storage, ids[key], "archived"); continue; }
+    if (await db.$count(s.applications, and(eq(s.applications.eventId, ids[key]), like(s.applications.email, "demo-aday-%")))) {
+      await keepOpen(db, ids[key], key);
+      if (key === "running") await renewGallery(db, storage, ids[key], key);
+      continue;
+    }
     // Yarıda kalırsa etkinlik boş kalır, sonraki çalıştırma baştan doldurur.
     await db.transaction(async (transaction) => {
       const tx = transaction as unknown as Database;
@@ -49,12 +60,14 @@ export async function createDemoEvents(db: Database, storage: FileStorage, staff
 }
 
 /** Eksik bilgileri tamamlar; ekrandan değiştirilmiş açıklama, tema ve tarihe dokunmaz. */
-async function prepareEvent(db: Database, storage: FileStorage, key: keyof typeof EVENTS, staff: Staff) {
+async function prepareEvent(db: Database, key: keyof typeof EVENTS, staff: Staff) {
   const e = EVENTS[key];
   await db.insert(s.events).values({ name: e.name, slug: DEMO_SLUGS[key], year: e.year, status: e.status }).onConflictDoNothing();
   const [event] = await db.select().from(s.events).where(eq(s.events.slug, DEMO_SLUGS[key]));
-  if (event.status === "archived") return event.id;
   const eventId = event.id;
+  await removeOldCover(db, eventId);
+  if (key === "open") await db.update(s.eventThemes).set({ colors: e.colors }).where(and(eq(s.eventThemes.eventId, eventId), or(...OLD_OPEN_COLORS.map((colors) => sql`${s.eventThemes.colors} = ${JSON.stringify(colors)}::jsonb`))));
+  if (event.status === "archived") return eventId;
   await db.update(s.events).set({
     description: event.description ?? e.description, location: event.location ?? e.location, contactEmail: event.contactEmail ?? "demo-jam@example.test",
     rules: event.rules ?? "Oyunu yarışma süresi içinde geliştir.\nBaşkasının çizimini veya sesini kullanırsan kaynağını yaz.\nTakımındaki herkese saygılı davran.",
@@ -62,10 +75,7 @@ async function prepareEvent(db: Database, storage: FileStorage, key: keyof typeo
   await db.insert(s.eventSettings).values({ eventId, attendanceThresholdPercent: 70, lateAttendancePercent: 50, invitationResponseHours: 72, teamCount: key === "archived" ? 5 : 8, programmersPerTeam: 2, designersPerTeam: 1 }).onConflictDoNothing();
   await db.insert(s.eventQuotas).values([{ eventId, category: "programmer", capacity: 16 }, { eventId, category: "designer", capacity: 8 }]).onConflictDoNothing();
   await db.insert(s.formFields).values(defaultFormFields(eventId)).onConflictDoNothing();
-  if (!(await db.$count(s.eventThemes, eq(s.eventThemes.eventId, eventId)))) {
-    const coverFileId = await scene(db, storage, { purpose: "theme_image", eventId, name: "kapak", colors: e.scene, seed: e.year });
-    await db.insert(s.eventThemes).values({ eventId, colors: e.colors, fontFamily: e.font, coverFileId });
-  }
+  await db.insert(s.eventThemes).values({ eventId, colors: e.colors, fontFamily: e.font }).onConflictDoNothing();
   await db.insert(s.eventPhases).values((Object.entries(e.phases) as [keyof typeof e.phases, number[]][]).map(([type, [start, end]]) => ({ eventId, type, startsAt: at(start), endsAt: at(end) }))).onConflictDoNothing();
   if (!(await db.$count(s.eventFaqs, eq(s.eventFaqs.eventId, eventId)))) await db.insert(s.eventFaqs).values([
     { eventId, question: "Hiç oyun yapmadım, başvurabilir miyim?", answer: "Evet. Eğitimler temelden başlıyor.", position: 0 }, { eventId, question: "Takımımı kendim seçebilir miyim?", answer: "Takımlar kura ile oluşur; programcı ve tasarımcı dengesi gözetilir.", position: 1 },
@@ -74,6 +84,19 @@ async function prepareEvent(db: Database, storage: FileStorage, key: keyof typeo
   const roles = [[staff.organizer, "organizer"], [staff.organizer2, "organizer"], [staff.instructor, "instructor"], [staff.assistant, "assistant_instructor"], [staff.jury, "jury"]] as const;
   await db.insert(s.eventRoles).values(roles.map(([userId, role]) => ({ eventId, userId, role }))).onConflictDoNothing();
   return eventId;
+}
+
+/** Eski sürümlerin ürettiği kapağı kaldırır; kapaksız etkinlikte mevsimin sahnesi görünür. Elle yüklenen kapağa dokunmaz. */
+async function removeOldCover(db: Database, eventId: string) {
+  await db.transaction(async (tx) => {
+    const old = await tx.select({ id: s.files.id }).from(s.files).where(and(eq(s.files.eventId, eventId), eq(s.files.purpose, "theme_image"), inArray(s.files.originalName, ["kapak.webp", "mevsim.webp"]), isNull(s.files.uploadedBy)));
+    for (const { id } of old) {
+      await tx.update(s.eventThemes).set({ coverFileId: null }).where(and(eq(s.eventThemes.eventId, eventId), eq(s.eventThemes.coverFileId, id)));
+      // Arşiv, temanın arşivlendiği andaki kopyasını gösterir.
+      await tx.update(s.eventArchives).set({ themeSnapshot: sql`jsonb_set(${s.eventArchives.themeSnapshot}, '{coverFileId}', 'null')` }).where(and(eq(s.eventArchives.eventId, eventId), sql`${s.eventArchives.themeSnapshot}->>'coverFileId' = ${id}`));
+      await releaseFile(tx, id);
+    }
+  });
 }
 
 /** Süren aşama iki günden az kaldıysa ileri alınır; demo açıldığında süresi geçmiş olmaz. */
@@ -199,13 +222,7 @@ async function fillCompetition(db: Database, storage: FileStorage, eventId: stri
   await db.insert(s.organizerTasks).values([{ eventId, title: "Yaka kartlarını bastır", assigneeId: staff.organizer, status: "done" }, { eventId, title: "Salonun anahtarını teslim et", assigneeId: staff.organizer2, status: isArchived ? "done" : "todo", dueAt: at(jamEnd) }]);
   const [announcement] = await db.insert(s.announcements).values({ eventId, title: isArchived ? "Sonuçlar açıklandı" : "Yarışma başladı", body: isArchived ? "Bütün takımlara teşekkürler. Oyunlar etkinlik sayfasında." : "Tema açıklandı. Sorun yaşarsan takım sayfandan destek iste.", publishAt: at(isArchived ? jamEnd + 2 : jamStart), createdBy: staff.organizer }).returning();
   await db.insert(s.announcementRoles).values((["participant", "instructor", "assistant_instructor", "jury"] as const).map((role) => ({ announcementId: announcement.id, role })));
-  const [album] = await db.insert(s.albums).values({ eventId, title: "Yarışma günleri", visibility: "public", createdBy: staff.organizer }).returning();
-  for (const [i, caption] of ["Açılış akşamı", "Takımlar masalarında", "Gece vardiyası", "Son düzeltmeler"].entries()) {
-    const authorId = byTeam[i][2].userId;
-    const [post] = await db.insert(s.mediaPosts).values({ eventId, albumId: album.id, authorId, caption, visibility: "public", moderationStatus: i === 3 && !isArchived ? "pending" : "approved", createdAt: at(jamStart, i * 5) }).returning();
-    await db.insert(s.mediaItems).values({ postId: post.id, altText: `${caption}: örnek görsel`, fileId: await scene(db, storage, { purpose: "media", eventId, name: "kare", colors: e.scene, seed: 11 + i * 4, uploadedBy: authorId }) });
-    await db.insert(s.mediaLikes).values(people.slice(0, 3 + i * 2).map((userId) => ({ postId: post.id, userId })));
-  }
+  await addGallery(db, storage, eventId, key, staff.organizer);
   if (!isArchived) {
     const [request] = await db.insert(s.supportRequests).values({ teamId: teams[1].id, subject: "Web çıktısı açılmıyor", status: "open" }).returning();
     await db.insert(s.supportMessages).values({ requestId: request.id, authorId: byTeam[1][0].userId, body: "Tarayıcıda siyah ekran görüyoruz." });
@@ -229,4 +246,43 @@ async function fillCompetition(db: Database, storage: FileStorage, eventId: stri
     await issueCertificates(db, admin, eventId, type);
   }
   await setEventStatus(db, admin, eventId, "archived");
+}
+
+/** Günün belli saatinde çekilmiş sayılan sekiz fotoğraf yarışmanın iki gününe yayılır; galeride gece ve gündüz görünür. */
+async function addGallery(db: Database, storage: FileStorage, eventId: string, key: "running" | "archived", organizerId: string) {
+  const photos = DEMO_PHOTOS.filter((p) => p.event === key);
+  const [jam] = await db.select().from(s.eventPhases).where(and(eq(s.eventPhases.eventId, eventId), eq(s.eventPhases.type, "jam")));
+  const members = await db.select({ userId: s.participants.userId }).from(s.participants).where(eq(s.participants.eventId, eventId));
+  const [album] = await db.select().from(s.albums).where(and(eq(s.albums.eventId, eventId), eq(s.albums.title, "Yarışma günleri")));
+  const albumId = album?.id ?? (await db.insert(s.albums).values({ eventId, title: "Yarışma günleri", visibility: "public", createdBy: organizerId }).returning())[0].id;
+  for (const [i, photo] of photos.entries()) {
+    const takenAt = new Date(+nextTime(jam.startsAt, photo.time) + photo.day * 86_400_000);
+    if (takenAt > new Date()) continue;
+    const authorId = members[i % members.length].userId;
+    const [post] = await db.insert(s.mediaPosts).values({ eventId, albumId, authorId, caption: `${photo.caption}\nFotoğraf: ${photo.credit}, CC BY 2.0`, visibility: "public", moderationStatus: photo.isPending ? "pending" : "approved", createdAt: new Date(Math.min(+takenAt + 1_800_000, Date.now())) }).returning();
+    await db.insert(s.mediaItems).values({ postId: post.id, altText: photo.alt, takenAt, fileId: await demoPhoto(db, storage, { eventId, name: photo.name, uploadedBy: authorId }) });
+    await db.insert(s.mediaLikes).values(members.slice(0, 2 + ((i * 5) % 9)).map(({ userId }) => ({ postId: post.id, userId })));
+  }
+}
+
+/** Verilen andan sonra İstanbul'da saatin "HH:MM" olduğu ilk an. */
+function nextTime(from: Date, time: string) {
+  const sameDay = new Date(`${new Date(+from + 3 * 3_600_000).toISOString().slice(0, 10)}T${time}:00+03:00`);
+  return sameDay >= from ? sameDay : new Date(+sameDay + 86_400_000);
+}
+
+/** 1.2'den önceki çizim kareleri örnek fotoğraflarla değişir; örnek fotoğrafı olan veya kareleri silinmiş etkinliğe dokunmaz. */
+async function renewGallery(db: Database, storage: FileStorage, eventId: string, key: "running" | "archived") {
+  const old = await db.select({ postId: s.mediaItems.postId, fileId: s.mediaItems.fileId, authorId: s.mediaPosts.authorId }).from(s.mediaItems).innerJoin(s.files, eq(s.files.id, s.mediaItems.fileId)).innerJoin(s.mediaPosts, eq(s.mediaPosts.id, s.mediaItems.postId))
+    .where(and(eq(s.mediaPosts.eventId, eventId), eq(s.files.originalName, "kare.webp")));
+  if (!old.length) return;
+  await db.transaction(async (transaction) => {
+    const tx = transaction as unknown as Database;
+    const ids = old.map((o) => o.postId);
+    await tx.delete(s.mediaItems).where(inArray(s.mediaItems.postId, ids));
+    for (const table of [s.mediaLikes, s.mediaComments, s.mediaTags, s.mediaReports] as const) await tx.delete(table).where(inArray(table.postId, ids));
+    await tx.delete(s.mediaPosts).where(inArray(s.mediaPosts.id, ids));
+    for (const { fileId } of old) await releaseFile(transaction, fileId);
+    await addGallery(tx, storage, eventId, key, old[0].authorId);
+  });
 }
