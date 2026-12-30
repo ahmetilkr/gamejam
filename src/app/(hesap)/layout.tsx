@@ -1,10 +1,15 @@
-import Link from "next/link";
+import { cookies } from "next/headers";
+import { LoginCabinet } from "@/components/login/login-cabinet";
+import { SiteHeader } from "@/components/site-header";
+import { readWalker, WALKER_COOKIE } from "@/components/street/walker";
+import { COLOR_SCHEME_COOKIE, readColorScheme } from "@/lib/color-scheme";
 
-export default function AccountLayout({ children }: { children: React.ReactNode }) {
+export default async function AccountLayout({ children }: { children: React.ReactNode }) {
+  const jar = await cookies();
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-10">
-      <Link href="/" className="font-semibold text-accent">Game Jam Yönetim Platformu</Link>
-      <div className="panel">{children}</div>
-    </main>
+    <>
+      <SiteHeader />
+      <LoginCabinet colorScheme={readColorScheme(jar.get(COLOR_SCHEME_COOKIE)?.value)} walker={readWalker(jar.get(WALKER_COOKIE)?.value, "")}>{children}</LoginCabinet>
+    </>
   );
 }

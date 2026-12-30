@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm, Field, SubmitButton } from "@/components/form";
+import { CabinetPlate } from "@/components/login/login-cabinet";
 import { PageHeader } from "@/components/page-header";
 import { getActor } from "@/server/request";
 import { loginAction } from "../actions";
@@ -20,11 +21,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
       {durum === "sure-doldu" && <p role="status" className="notice mb-5">Giriş süren doldu. Şifrenle yeniden giriş yap.</p>}
       <ActionForm action={loginAction}>
         <Field label="E-posta" name="email" type="email" autoComplete="username" required />
-        <Field label="Şifre" name="password" type="password" autoComplete="current-password" required />
+        <Field label="Şifre" name="password" type="password" autoComplete="current-password" required canReveal />
         <SubmitButton pendingText="Giriş yapılıyor…">Giriş yap</SubmitButton>
       </ActionForm>
-      <p className="mt-6"><Link href="/sifremi-unuttum" className="link">Şifremi unuttum</Link></p>
-      <p className="mt-2 text-muted">Oylamaya katılmak için <Link href="/kayit" className="link">hesap aç</Link></p>
+      <p className="mt-3"><Link href="/sifremi-unuttum" className="link">Şifremi unuttum</Link></p>
+      <CabinetPlate>Oylamaya katılmak için <Link href="/kayit" className="link">hesap aç</Link></CabinetPlate>
     </>
   );
 }

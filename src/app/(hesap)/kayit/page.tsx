@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm, CheckboxField, Field, SubmitButton } from "@/components/form";
+import { CabinetPlate } from "@/components/login/login-cabinet";
 import { PageHeader } from "@/components/page-header";
 import { signUpAction } from "../actions";
 
@@ -16,7 +17,7 @@ export default function SignUpPage() {
         <CheckboxField label={<><Link href="/aydinlatma-metni" className="link" target="_blank">Aydınlatma metnini</Link> okudum</>} name="notice" required />
         <SubmitButton pendingText="Gönderiliyor…">Hesap aç</SubmitButton>
       </ActionForm>
-      <p className="mt-6"><Link href="/giris" className="link">Hesabım var, giriş yap</Link></p>
+      <CabinetPlate><Link href="/giris" className="link">Hesabım var, giriş yap</Link></CabinetPlate>
     </>
   );
 }
