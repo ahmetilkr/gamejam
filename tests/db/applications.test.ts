@@ -183,6 +183,17 @@ describe("değerlendirme", () => {
     expect((await listApplications(db, admin, event.id, { ...filter, previouslyRejected: true })).total).toBe(1);
     expect((await listApplications(db, admin, event.id, { ...filter, gradeYear: 4, category: "programmer", search: "SENTETİK" })).total).toBe(1);
   });
+
+  it("arama Türkçe harfleri büyük küçük ayırmadan bulur (04.1)", async () => {
+    const event = await openEvent(db, admin);
+    for (const fullName of ["Irmak Ergin", "Lara Işık", "İlker Şahin"]) await verifiedApplicant(db, admin, event.id, { fullName });
+    const find = async (search: string) => (await listApplications(db, admin, event.id, { ...filter, search })).rows.map((r) => r.fullName);
+    for (const search of ["Irmak", "ırmak", "IRMAK", "irmak"]) expect(await find(search)).toEqual(["Irmak Ergin"]);
+    for (const search of ["Işık", "IŞIK", "isik"]) expect(await find(search)).toEqual(["Lara Işık"]);
+    expect(await find("ilker şahin")).toEqual(["İlker Şahin"]);
+    expect(await find("%")).toEqual([]);
+    expect(await find("  ")).toHaveLength(3);
+  });
 });
 
 describe("GitHub (26.21)", () => {

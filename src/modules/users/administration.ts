@@ -3,6 +3,7 @@ import type { Database } from "@/db/client";
 import { twoFactorCredentials, users } from "@/db/schema";
 import { normalizeEmail } from "@/lib/email-address";
 import { AppError } from "@/lib/errors";
+import { matchesSearch } from "@/lib/name-search";
 import { writeAudit } from "../audit/audit-log";
 import { expireOpenTokens, sendAccountLink } from "../auth/account-links";
 import { authorize, type Actor } from "../auth/authorization";
@@ -10,23 +11,9 @@ import { revokeUserSessions } from "../auth/sessions";
 
 export const USERS_PER_PAGE = 20;
 
-// Türkçe harfler sadeleştirilir: "ilker isik" araması "İlker Işık" kaydını bulur.
-// "İ" küçülünce "i" ve birleşen nokta (U+0307) olur; karşılığı olmayan son karakter silinir.
-const FOLD_FROM = "ışçğöü\u0307";
-const FOLD_TO = "iscgou";
-const foldForSearch = (text: string) =>
-  [...text.toLowerCase()].map((c) => (FOLD_FROM.includes(c) ? FOLD_TO[FOLD_FROM.indexOf(c)] ?? "" : c)).join("");
-const matchesSearch = (search: string) => {
-  const folded = foldForSearch(search.trim());
-  if (!folded) return undefined;
-  const haystack = sql`translate(lower(${users.fullName} || ' ' || ${users.email}), ${FOLD_FROM}, ${FOLD_TO})`;
-  // `position` kullanılır; aranan metindeki % ve _ özel anlam taşımaz.
-  return sql`position(${folded} in ${haystack}) > 0`;
-};
-
 export async function listUsers(db: Database, actor: Actor, query: { search: string; page: number }) {
   authorize(actor, "users.manage");
-  const where = matchesSearch(query.search);
+  const where = matchesSearch(query.search, sql`${users.fullName} || ' ' || ${users.email}`);
   const total = await db.$count(users, where);
   const pageCount = Math.max(1, Math.ceil(total / USERS_PER_PAGE));
   const page = Math.min(Math.max(1, query.page), pageCount);

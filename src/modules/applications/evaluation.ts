@@ -5,6 +5,7 @@ import {
   githubSnapshots, invitations, selectionCriteria, selectionDecisions, users,
 } from "@/db/schema";
 import { AppError, FieldErrors } from "@/lib/errors";
+import { matchesSearch } from "@/lib/name-search";
 import { writeAudit } from "../audit/audit-log";
 import { authorize, type Actor } from "../auth/authorization";
 import { lockEditableEvent } from "../events/event-guard";
@@ -36,7 +37,6 @@ export type ApplicationFilter = {
 };
 
 function whereFor(eventId: string, filter: Partial<ApplicationFilter>): SQL | undefined {
-  const search = filter.search?.trim().toLocaleLowerCase("tr");
   return and(
     eq(applications.eventId, eventId),
     filter.status && eq(applications.status, filter.status), filter.category && eq(applications.category, filter.category),
@@ -44,7 +44,7 @@ function whereFor(eventId: string, filter: Partial<ApplicationFilter>): SQL | un
     filter.verified === "yes" ? and(isNotNull(applications.emailVerifiedAt), isNotNull(applications.studentVerifiedAt)) : undefined,
     filter.verified === "no" ? sql`(${applications.emailVerifiedAt} is null or ${applications.studentVerifiedAt} is null)` : undefined,
     filter.previouslyRejected ? previouslyRejected : undefined,
-    search ? sql`position(${search} in lower(${applications.fullName} || ' ' || ${applications.studentNo} || ' ' || ${applications.email})) > 0` : undefined,
+    matchesSearch(filter.search, sql`${applications.fullName} || ' ' || ${applications.studentNo} || ' ' || ${applications.email}`),
   );
 }
 
