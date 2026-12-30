@@ -1,17 +1,23 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActionForm, SubmitButton } from "@/components/form";
+import { ViewControls } from "@/components/home/view-controls";
+import { readWalker, WALKER_COOKIE } from "@/components/street/walker";
+import { WalkerPicker } from "@/components/street/walker-picker";
 import { getDb } from "@/db/client";
+import { COLOR_SCHEME_COOKIE, readColorScheme } from "@/lib/color-scheme";
 import { can, isRestricted, managesAnyEvent } from "@/modules/auth/authorization";
 import { countUnread } from "@/modules/notifications/notify";
 import { getActor } from "@/server/request";
 import { logoutAction } from "../(hesap)/actions";
+import styles from "./uygulama.module.css";
 
 /** Menü yalnızca kolaylık içindir; yetki her sayfada ve işlemde ayrıca denetlenir. */
 async function Navigation() {
   const actor = await getActor();
   if (!actor) return null;
-  const unread = await countUnread(getDb(), actor);
+  const [unread, store] = await Promise.all([countUnread(getDb(), actor), cookies()]);
   const links = isRestricted(actor) ? [] : [
     ["/panel", "Etkinliklerim"],
     ["/bildirimler", unread ? `Bildirimler (${unread})` : "Bildirimler"],
@@ -22,32 +28,32 @@ async function Navigation() {
     ["/profil", "Profil"],
   ];
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <>
       <nav aria-label="Ana menü">
-        <ul className="flex flex-wrap gap-x-5">
-          {links.map(([href, label]) => (
-            <li key={href}><Link href={href} prefetch={false} className="inline-flex min-h-11 items-center hover:underline">{label}</Link></li>
-          ))}
-        </ul>
+        <ul>{links.map(([href, label]) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
       </nav>
-      <ActionForm action={logoutAction} className="flex items-center gap-2">
-        <SubmitButton variant="quiet" pendingText="Çıkılıyor…">Çıkış yap</SubmitButton>
-      </ActionForm>
-    </div>
+      <div className={styles.tools}>
+        <ViewControls current={readColorScheme(store.get(COLOR_SCHEME_COOKIE)?.value)} />
+        <ActionForm action={logoutAction} className="flex items-center gap-2">
+          <SubmitButton variant="quiet" pendingText="Çıkılıyor…">Çıkış yap</SubmitButton>
+        </ActionForm>
+        <WalkerPicker initial={readWalker(store.get(WALKER_COOKIE)?.value, actor.userId)} />
+      </div>
+    </>
   );
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className={styles.shell}>
       <a href="#icerik" className="sr-only focus:not-sr-only focus:p-3">İçeriğe geç</a>
-      <div className="border-b border-rule bg-surface">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3">
-          <Link href="/panel" className="font-semibold text-accent">Game Jam Yönetim</Link>
+      <header className={styles.header}>
+        <div className={styles.bar}>
+          <Link href="/panel" prefetch={false} className={styles.logo}>Game Jam</Link>
           <Suspense fallback={<div className="min-h-11" />}><Navigation /></Suspense>
         </div>
-      </div>
-      <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">{children}</main>
-    </>
+      </header>
+      <main id="icerik" className={styles.main}><div>{children}</div></main>
+    </div>
   );
 }

@@ -9,6 +9,7 @@ import { getSessionAttendance } from "@/modules/attendance/attendance";
 import { can } from "@/modules/auth/authorization";
 import { orNotFound, requireEventActor } from "@/server/event-page";
 import { saveAttendanceAction } from "../../camp-actions";
+import styles from "../../../../uygulama.module.css";
 
 export const metadata: Metadata = { title: "Yoklama" };
 
@@ -32,10 +33,10 @@ export default async function SessionPage({ params }: PageProps<"/etkinlikler/[e
               <li key={`${r.participantId}${r.status}`}>
                 <fieldset className="grid gap-2 md:grid-cols-[1fr_auto] md:items-center">
                   <legend className="contents"><span className="font-semibold">{r.fullName}{r.method === "qr" && <span className="font-normal text-muted"> QR ile</span>}</span></legend>
-                  <div className="flex flex-wrap gap-x-5">
+                  <div className={styles.segments}>
                     {Object.entries(ATTENDANCE_LABELS).map(([value, label]) => (
-                      <label key={value} className="inline-flex min-h-11 items-center gap-2">
-                        <input type="radio" name={`durum_${r.participantId}`} value={value} defaultChecked={r.status === value} className="size-5 accent-accent" />{label}
+                      <label key={value}>
+                        <input type="radio" name={`durum_${r.participantId}`} value={value} defaultChecked={r.status === value} />{label}
                       </label>
                     ))}
                   </div>

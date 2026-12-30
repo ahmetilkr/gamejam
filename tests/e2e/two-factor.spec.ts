@@ -93,5 +93,5 @@ test("yönetici gerekçe yazarak sıfırlar; kişi yeniden yalnızca şifreyle g
   await submitPassword(own, user.email, password);
   await expect(own).toHaveURL(/\/panel/);
   await own.goto("/bildirimler");
-  await expect(own.getByText("İki aşamalı girişin sıfırlandı")).toBeVisible();
+  await expect(own.getByRole("heading", { name: "İki aşamalı girişin sıfırlandı" })).toBeVisible();
 });

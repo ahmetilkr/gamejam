@@ -6,7 +6,7 @@ import { can, type Actor } from "@/modules/auth/authorization";
 import { getTeamDeadline } from "@/modules/jam/deadline";
 import { listOwnEvaluations } from "@/modules/jury/evaluations";
 
-export type PanelTask = { eventId: string; text: string; href: string; action: string };
+export type PanelTask = { eventId: string; text: string; href: string; action: string; /** Menüde sayfanın yanında yazan sayı. */ count?: number };
 
 /** Panelde kişinin rolüne göre bekleyen işler (25.3). Yalnızca yayındaki etkinlikler; yalnızca yetkisi olan sayfalara gider. */
 export async function listPanelTasks(db: Database, actor: Actor, eventIds: string[]): Promise<PanelTask[]> {
@@ -40,20 +40,20 @@ export async function listPanelTasks(db: Database, actor: Actor, eventIds: strin
   ]);
 
   const tasks: PanelTask[] = [];
-  const add = (eventId: string, text: string, page: string, action: string) => tasks.push({ eventId, text, href: `/etkinlikler/${eventId}/${page}`, action });
+  const add = (eventId: string, text: string, page: string, action: string, count?: number) => tasks.push({ eventId, text, href: `/etkinlikler/${eventId}/${page}`, action, count });
   for (const r of unmarked) add(r.eventId, `${r.title}, ${formatDateTime(r.startsAt)}: yoklama alınmadı`, `oturumlar/${r.id}`, "Yoklama al");
   for (const r of teaching) add(r.eventId, `Sıradaki dersin ${r.title}, ${formatDateTime(r.startsAt)}`, `oturumlar/${r.id}`, "Oturumu aç");
   const [evaluations, deadlines] = await Promise.all([Promise.all(judged.map((id) => listOwnEvaluations(db, actor, id))), Promise.all(ownTeams.map((t) => getTeamDeadline(db, t.eventId, t.id)))]);
   judged.forEach((id, i) => {
     const left = evaluations[i].games.filter((g) => g.evaluation?.status !== "submitted").length;
-    if (left) add(id, `${left} oyun puanını bekliyor`, "degerlendirme", "Puan ver");
+    if (left) add(id, `${left} oyun puanını bekliyor`, "degerlendirme", "Puan ver", left);
   });
   ownTeams.forEach((t, i) => (deadlines[i]?.isOpen
     ? add(t.eventId, `${t.name}: oyunu ${formatDateTime(deadlines[i]!.deadline)} tarihine kadar teslim edin`, `takimlar/${t.id}/oyun`, "Oyun sayfası")
     : add(t.eventId, `Takımın: ${t.name}`, `takimlar/${t.id}`, "Takımı aç")));
   for (const r of attending) add(r.eventId, `Sıradaki eğitim ${r.title}, ${formatDateTime(r.startsAt)}${r.location ? `, ${r.location}` : ""}`, "program", "Programı aç");
-  for (const r of unreviewed) add(r.eventId, `${r.n} başvuru değerlendirilmedi`, "basvurular", "Başvurulara bak");
-  for (const r of requests) add(r.eventId, `${r.n} destek isteği cevap bekliyor`, "destek", "Cevapla");
-  for (const r of posts) add(r.eventId, `${r.n} paylaşım onay bekliyor`, "medya/denetim", "Paylaşımlara bak");
+  for (const r of unreviewed) add(r.eventId, `${r.n} başvuru değerlendirilmedi`, "basvurular", "Başvurulara bak", r.n);
+  for (const r of requests) add(r.eventId, `${r.n} destek isteği cevap bekliyor`, "destek", "Cevapla", r.n);
+  for (const r of posts) add(r.eventId, `${r.n} paylaşım onay bekliyor`, "medya/denetim", "Paylaşımlara bak", r.n);
   return tasks;
 }

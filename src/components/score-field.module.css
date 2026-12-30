@@ -1,0 +1,7 @@
+.score { display: grid; gap: 8px; }
+.score :global(.control) { max-width: 7rem; font: 400 28px / 1 var(--pixel-font); }
+.points { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 480px) { .points { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.points button { min-height: 44px; background: var(--rule); font: 400 24px / 1 var(--pixel-font); cursor: pointer; }
+.points button:hover { outline: 2px solid var(--ink); }
+.points button[data-filled] { background: var(--highlight); color: var(--on-highlight); }

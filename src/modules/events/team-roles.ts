@@ -7,7 +7,7 @@ import { writeAudit } from "../audit/audit-log";
 import { authorize, can, type Actor, type EventRole } from "../auth/authorization";
 import { lockEditableEvent } from "./event-guard";
 
-const eventSummary = { id: events.id, name: events.name, slug: events.slug, year: events.year, status: events.status };
+const eventSummary = { id: events.id, name: events.name, slug: events.slug, year: events.year, status: events.status, visibility: events.visibility };
 
 /** Sistem yöneticisi hepsini, diğerleri yalnızca rolü olan etkinlikleri görür. */
 export async function listAccessibleEvents(db: Database, actor: Actor) {

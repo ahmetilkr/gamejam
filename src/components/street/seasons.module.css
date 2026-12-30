@@ -1,0 +1,20 @@
+/* Mevsimin renkleri (home.module.css ile aynı) ve sahnesi. Resim kutusunu kırpılmadan, tekrar etmeden doldurur; kutu resimle aynı orandadır. */
+.season[data-season="bahar"] { --tree: 0; --card: light-dark(#ffe0ec, #48143a); --card-ink: light-dark(#3b0a2a, #ffeaf4); --card-rule: light-dark(#efb3cd, #7c2c63); }
+.season[data-season="yaz"] { --tree: 1; --card: light-dark(#dff5dc, #123d2a); --card-ink: light-dark(#0c2f1c, #e8fbe9); --card-rule: light-dark(#a9d8a5, #2f6b4b); }
+.season[data-season="guz"] { --tree: 2; --card: light-dark(#ffe6c4, #4f210f); --card-ink: light-dark(#3d1605, #fff0dd); --card-rule: light-dark(#ecc18a, #86431f); }
+.season[data-season="kis"] { --tree: 3; --card: light-dark(#dcecff, #112b57); --card-ink: light-dark(#0b2145, #eaf4ff); --card-rule: light-dark(#a9c9ee, #2d5393); }
+.picture { aspect-ratio: 16 / 9; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+[data-season="bahar"] > .picture { background-image: url("../application/images/bahce-bahar-gece.png"); }
+[data-season="yaz"] > .picture { background-image: url("../application/images/bahce-yaz-gece.png"); }
+[data-season="guz"] > .picture { background-image: url("../application/images/bahce-guz-gece.png"); }
+[data-season="kis"] > .picture { background-image: url("../application/images/bahce-kis-gece.png"); }
+:global([data-gorunum="light"]) [data-season="bahar"] > .picture { background-image: url("../application/images/bahce-bahar-gunduz.png"); }
+:global([data-gorunum="light"]) [data-season="yaz"] > .picture { background-image: url("../home/images/mevsim-yaz.png"); }
+:global([data-gorunum="light"]) [data-season="guz"] > .picture { background-image: url("../home/images/mevsim-guz.png"); }
+:global([data-gorunum="light"]) [data-season="kis"] > .picture { background-image: url("../home/images/mevsim-kis.png"); }
+@media (prefers-color-scheme: light) {
+  :global([data-gorunum="device"]) [data-season="bahar"] > .picture { background-image: url("../application/images/bahce-bahar-gunduz.png"); }
+  :global([data-gorunum="device"]) [data-season="yaz"] > .picture { background-image: url("../home/images/mevsim-yaz.png"); }
+  :global([data-gorunum="device"]) [data-season="guz"] > .picture { background-image: url("../home/images/mevsim-guz.png"); }
+  :global([data-gorunum="device"]) [data-season="kis"] > .picture { background-image: url("../home/images/mevsim-kis.png"); }
+}

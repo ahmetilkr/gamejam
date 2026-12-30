@@ -63,6 +63,7 @@ Hepsi aynı kaynaktan gelen `POST` isteğidir ve `src/server/action.ts` içinden
 - `revokeRoleAction`
 - `respondToInvitationAction`
 - `openNotificationAction`
+- `markNotificationReadAction`
 - `readAllNotificationsAction`
 
 ### `(uygulama)/etkinlikler/[eventId]/application-actions.ts`

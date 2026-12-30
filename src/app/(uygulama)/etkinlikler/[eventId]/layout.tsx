@@ -1,28 +1,21 @@
-import Link from "next/link";
-import { TabLinks } from "@/components/tab-links";
-import { getDb } from "@/db/client";
+import { cookies } from "next/headers";
+import { StreetMap } from "@/components/street/street-map";
+import { readWalker, WALKER_COOKIE } from "@/components/street/walker";
 import { EVENT_STATUS_LABELS } from "@/lib/labels";
 import { can } from "@/modules/auth/authorization";
-import { getEventSummary } from "@/modules/events/team-roles";
-import { requireEventActor, orNotFound } from "@/server/event-page";
-import { eventNavigation } from "./event-navigation";
+import { canViewEventPage } from "@/modules/events/public-page";
+import { requireEventActor } from "@/server/event-page";
+import { loadStreet } from "./event-street";
 
 export default async function EventLayout({ children, params }: LayoutProps<"/etkinlikler/[eventId]">) {
   const { actor, eventId } = await requireEventActor(params, (a, id) => can(a, "event.view", { eventId: id }));
-  const event = await orNotFound(getEventSummary(getDb(), actor, eventId));
+  const { event, stops, groups, base } = await loadStreet(actor, eventId);
   return (
     <>
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-muted">{event.year}, {EVENT_STATUS_LABELS[event.status]}</p>
-          <h1 className="text-3xl font-bold tracking-tight text-balance">{event.name}</h1>
-        </div>
-        <Link href={`/etkinlik/${event.slug}`} className="button button-quiet">
-          {event.status === "draft" ? "Ön izle" : "Etkinlik sayfası"}
-        </Link>
-      </header>
-      {event.status === "archived" && <p className="notice mb-5">Bu etkinlik arşivde. Kayıtlar okunabilir ama değiştirilemez.</p>}
-      <TabLinks items={eventNavigation(actor, eventId)} label="Etkinlik menüsü" />
+      <StreetMap base={base} title={event.name} note={`${event.year}, ${EVENT_STATUS_LABELS[event.status]}`} stops={stops} groups={groups}
+        publicLink={canViewEventPage(actor, event) ? { href: `/etkinlik/${event.slug}`, label: event.status === "draft" ? "Ön izle" : "Etkinlik sayfası" } : undefined}
+        walker={readWalker((await cookies()).get(WALKER_COOKIE)?.value, actor.userId)} />
+      {event.status === "archived" && <p className="notice my-5">Bu etkinlik arşivde. Kayıtlar okunabilir ama değiştirilemez.</p>}
       {children}
     </>
   );

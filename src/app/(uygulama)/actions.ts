@@ -150,6 +150,11 @@ export const openNotificationAction = memberAction(z.object({ notificationId: id
   if (href) redirect(href);
   return "Okundu sayıldı.";
 });
+/** Listeden seçilen bildirim, sayfadan ayrılmadan okunmuş olur. */
+export const markNotificationReadAction = memberAction(z.object({ notificationId: idField }), async ({ notificationId }, actor) => {
+  await markRead(getDb(), actor, notificationId);
+  revalidatePath("/", "layout");
+});
 export const readAllNotificationsAction = memberAction(z.object({}), async (_input, actor) => {
   await markRead(getDb(), actor, null);
   revalidatePath("/", "layout");

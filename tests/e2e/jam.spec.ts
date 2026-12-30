@@ -107,7 +107,10 @@ test("takım kurulur, HTML5 oyun teslim edilir, puanlanır, oylanır ve sonuç a
   await signIn(jury, "juri");
   await jury.goto(`${base}/degerlendirme`);
   await jury.getByRole("link", { name: "Yankı" }).click();
-  await jury.getByLabel("Oynanış").fill("8.5");
+  // Tek basış kutuyu doldurur; ara değer kutuya yazılır.
+  await jury.getByRole("button", { name: "8 puan: Oynanış" }).click();
+  await expect(jury.getByRole("spinbutton", { name: "Oynanış" })).toHaveValue("8");
+  await jury.getByRole("spinbutton", { name: "Oynanış" }).fill("8.5");
   await jury.getByLabel("Takıma geri bildirim").fill("Ses tasarımı çok iyi.");
   await jury.getByRole("button", { name: "Taslağı kaydet" }).click();
   await expect(jury.getByText("Taslak kaydedildi.")).toBeVisible();

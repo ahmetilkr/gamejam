@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { ActionForm, Field, SelectField, SubmitButton, TextAreaField } from "@/components/form";
+import { ActionForm, SelectField, SubmitButton, TextAreaField } from "@/components/form";
+import { ScoreField } from "@/components/score-field";
 import { getDb } from "@/db/client";
 import { APPLICATION_STATUS_LABELS, CATEGORY_LABELS, formatDateTime, gradeLabel, INVITATION_STATUS_LABELS } from "@/lib/labels";
 import { can } from "@/modules/auth/authorization";
@@ -84,7 +85,7 @@ export default async function ApplicationPage({ params }: PageProps<"/etkinlikle
               <ActionForm action={saveReviewAction}>
                 <input type="hidden" name="applicationId" value={applicationId} />
                 {v.criteria.map((c) => (
-                  <Field key={c.id} label={`${c.name} (${Number(c.minScore)}-${Number(c.maxScore)}, ağırlık %${Number(c.weight)})`} name={`puan_${c.id}`} type="number" step="0.5" required
+                  <ScoreField key={c.id} title={c.name} label={`${c.name} (${Number(c.minScore)}-${Number(c.maxScore)}, ağırlık %${Number(c.weight)})`} name={`puan_${c.id}`} required
                     min={Number(c.minScore)} max={Number(c.maxScore)} defaultValue={v.own.scores[c.id] === undefined ? undefined : Number(v.own.scores[c.id])} />
                 ))}
                 <TextAreaField label="Özel notum" name="note" defaultValue={v.own.note} rows={3} maxLength={3000} hint="Yalnızca sen görürsün." />

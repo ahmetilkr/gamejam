@@ -1,0 +1,29 @@
+/* Paneldeki etkinlik listesi. */
+.list { display: grid; gap: 20px; }
+.event { --ground: 34px; position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr) auto; gap: 0 20px; background: linear-gradient(var(--card) calc(100% - var(--ground)), var(--card-rule) 0); color: var(--card-ink); }
+.text { min-width: 0; padding: 26px 0 calc(var(--ground) + 18px) 24px; }
+.list .text h3 { font-size: 42px; }
+.event .open { align-self: center; margin: 0 24px var(--ground) 0; border-color: currentColor; background: var(--card); color: inherit; }
+.event .open:hover { background: var(--card-rule); }
+.event .open:focus-visible { outline-color: var(--card-ink); }
+
+.trees { --w: 112px; align-self: end; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-top: 34px; }
+.trees li { position: relative; display: grid; justify-items: center; min-width: 0; }
+.trees i { width: var(--w); height: calc(var(--w) * 31 / 28); margin-inline: -20px; background: url("./images/agaclar.png") calc(var(--tree) * var(--w) * -1) 0 / calc(var(--w) * 4) auto no-repeat; image-rendering: pixelated; }
+.trees [data-state="next"] i { filter: brightness(0); opacity: 0.32; }
+.trees span { height: var(--ground); font-size: 14px; font-weight: 600; line-height: var(--ground); white-space: nowrap; }
+.trees [data-state="now"] span { margin-inline: -6px; padding-inline: 8px; background: #ff4f9e; color: #22021a; }
+.trees [data-state="now"]::before { content: ""; position: absolute; top: -24px; border: 11px solid transparent; border-top-color: light-dark(#b8126a, #ffd23e); }
+
+@media (max-width: 1100px) {
+  .event { grid-template-columns: minmax(0, 1fr) auto; }
+  .text { padding: 18px 0 0 18px; }
+  .event .open { margin: 18px 18px 0 0; }
+  .trees { grid-column: 1 / -1; order: 3; padding-inline: 26px; }
+}
+/* Telefonda yalnızca şimdiki durağın adı yazar. */
+@media (max-width: 760px) {
+  .trees { --w: 48px; padding-inline: 16px; }
+  .trees span { visibility: hidden; margin-inline: -40px; }
+  .trees [data-state="now"] span { visibility: visible; margin-inline: -40px; }
+}

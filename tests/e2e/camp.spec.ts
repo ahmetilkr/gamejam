@@ -80,6 +80,7 @@ test("eğitim planlanır, QR ile yoklama alınır, süre onaylanıp ödenir", as
   expect((await phone.goto(`${base}/oturumlar/${session.id}`))!.status()).toBe(404);
 
   await teacher.goto("/bildirimler");
+  await teacher.getByRole("listitem").getByRole("button", { name: /^Yeni soru: Unity'ye giriş/ }).click();
   await teacher.getByRole("button", { name: "Yeni soru: Unity'ye giriş: aç" }).click();
   await teacher.getByLabel("Cevabın").fill("Bu sayfadan.");
   await teacher.getByRole("button", { name: "Cevapla" }).click();

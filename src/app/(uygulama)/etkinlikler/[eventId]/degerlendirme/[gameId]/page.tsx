@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ActionForm, Field, TextAreaField } from "@/components/form";
+import { ActionForm, TextAreaField } from "@/components/form";
+import { ScoreField } from "@/components/score-field";
 import { getDb } from "@/db/client";
 import { formatDateTime, formatScore } from "@/lib/labels";
 import { can } from "@/modules/auth/authorization";
@@ -34,7 +35,7 @@ export default async function EvaluationPage({ params }: PageProps<"/etkinlikler
         <ActionForm action={saveEvaluationAction}>
           <input type="hidden" name="gameId" value={gameId} />
           {criteria.map((c) => (
-            <Field key={c.id} label={c.name} hint={`${formatScore(c.minScore)}-${formatScore(c.maxScore)} arası, ağırlık %${formatScore(c.weight)}`} name={`puan_${c.id}`} type="number" step="0.5" min={Number(c.minScore)} max={Number(c.maxScore)}
+            <ScoreField key={c.id} title={c.name} label={c.name} hint={`${formatScore(c.minScore)}-${formatScore(c.maxScore)} arası, ağırlık %${formatScore(c.weight)}`} name={`puan_${c.id}`} min={Number(c.minScore)} max={Number(c.maxScore)}
               defaultValue={game.scores[c.id] === undefined ? undefined : Number(game.scores[c.id])} />
           ))}
           <TextAreaField label="Takıma geri bildirim" name="feedback" rows={5} maxLength={5000} defaultValue={game.evaluation?.feedback ?? ""} hint="Sonuçlar açıklanınca takım adını görmeden okur." />
