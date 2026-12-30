@@ -35,7 +35,13 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   await phone.getByLabel("Fakülte veya yüksekokul ve bölüm").selectOption(department.id);
   await phone.getByLabel("Sınıf").selectOption("2");
   await phone.getByLabel("Genel not ortalaması").fill("3,25");
-  await phone.getByLabel("Kategori").selectOption("programmer");
+  await phone.getByRole("radio", { name: /Programcı/ }).check({ force: true });
+  const card = phone.getByRole("complementary", { name: "Oyuncu kartın" });
+  await expect(card).toContainText("Çağla Şükrü Işık");
+  await expect(card).toContainText("Programcı");
+  // Karakter yalnızca kartta görünür, formla gönderilmez.
+  await phone.getByRole("radio", { name: "Gözlüklü" }).check({ force: true });
+  expect(await phone.locator("main form").evaluate((form) => new FormData(form as HTMLFormElement).has("karakter"))).toBe(false);
   await phone.getByLabel("Transkript").setInputFiles({ name: "transkript.pdf", mimeType: "application/pdf", buffer: PDF });
   await expect(phone.getByText(/transkript.pdf hazır/)).toBeVisible();
   await phone.getByLabel(/Aydınlatma metnini/).check();
@@ -56,8 +62,8 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   desk.on("pageerror", (e) => errors.push(e.message));
   await signIn(desk, "organizator");
   await desk.getByRole("link", { name: `Aç: ${event.name}` }).click();
-  await desk.getByRole("link", { name: "Adaylar" }).click();
-  await desk.getByRole("link", { name: "Başvurular" }).click();
+  await desk.getByRole("link", { name: /^Başvuru (Bitti|Şimdi|Sırada)/ }).click();
+  await desk.getByRole("link", { name: /^Başvurular(?!a)/ }).click();
   await desk.screenshot({ path: info.outputPath("basvurular.png"), fullPage: true });
   await desk.getByRole("link", { name: "Çağla Şükrü Işık" }).click();
   await desk.getByRole("button", { name: "Öğrenciliği onayla" }).click();
@@ -72,7 +78,7 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   expect(await csv.text()).toContain("Çağla Şükrü Işık");
   expect((await phone.request.get(`/etkinlikler/${event.id}/basvurular/disa-aktar`)).status()).toBe(404);
 
-  await desk.getByRole("link", { name: "Kabul", exact: true }).click();
+  await desk.getByRole("link", { name: /^Kabul (Bitti|Şimdi|Sırada)/ }).click();
   await desk.getByRole("button", { name: "Listeyi kur: Programcı" }).click();
   await expect(desk.getByText("1 aday sıralandı: 1 asil, 0 yedek.")).toBeVisible();
   await phone.goto("/basvurum");
@@ -81,7 +87,7 @@ test("aday telefondan başvurur, organizatör seçer, aday daveti kabul eder", a
   await desk.getByRole("button", { name: "Evet" }).click();
   await expect(desk.getByText(/Sonuçlar duyuruldu, 1 davet/)).toBeVisible();
   await desk.screenshot({ path: info.outputPath("kabul.png"), fullPage: true });
-  await desk.getByRole("link", { name: "Paylaşım", exact: true }).first().click();
+  await desk.getByRole("link", { name: "Kaynaklar", exact: true }).click();
   await desk.getByRole("link", { name: "E-postalar" }).click();
   await expect(desk.getByText(`Kabul edildin: ${event.name}`)).toBeVisible();
 

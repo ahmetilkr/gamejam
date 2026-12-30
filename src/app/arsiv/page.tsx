@@ -1,44 +1,51 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ArchiveShelf, type ArchivedEvent } from "@/components/archive/archive-shelf";
+import styles from "@/components/archive/archive.module.css";
 import { Field, SelectField } from "@/components/form";
 import { Pagination } from "@/components/pagination";
-import { PublicHeader } from "@/components/public-header";
-import { StoredImage } from "@/components/stored-image";
+import { SiteHeader } from "@/components/site-header";
 import { getDb } from "@/db/client";
 import { readParams } from "@/lib/search-params";
 import { listArchive } from "@/modules/archive/archive";
+import { seasonOf } from "@/modules/events/home-page";
+import { PAST_DEFAULT_COLORS, readableOn } from "@/modules/events/theme-options";
 
 export const metadata: Metadata = { title: "Arşiv" };
+
+function toCartridge({ id, slug, summary: a, theme }: Awaited<ReturnType<typeof listArchive>>["rows"][number]): ArchivedEvent {
+  const winner = a.results?.ranking.find((r) => r.rank === 1);
+  const jam = a.phases.find((p) => p.type === "jam");
+  const color = theme.colors.accent ?? PAST_DEFAULT_COLORS.accent;
+  return {
+    id, slug, name: a.name, year: a.year, topic: a.topic || null, season: seasonOf(a.name, jam && new Date(jam.startsAt)), coverFileId: theme.coverFileId ?? null,
+    color, ink: readableOn(color), participants: a.stats.participants, games: a.stats.games, winner: winner ? `${winner.name}, ${winner.team}` : null,
+    otherGames: a.games.map((g) => g.name).filter((name) => name !== winner?.name).slice(0, 3),
+  };
+}
 
 export default async function ArchiveListPage({ searchParams }: PageProps<"/arsiv">) {
   const read = readParams(await searchParams);
   const [query, year] = [read.text("ara").trim(), read.number("yil")];
   const { rows, total, page, pageCount, years } = await listArchive(getDb(), { query, year: year && year >= 2000 && year <= 2200 ? year : undefined, page: read.page() });
+  const events = rows.map(toCartridge);
   return (
     <>
-      <PublicHeader />
-      <main className="mx-auto w-full max-w-5xl px-5 py-14">
-        <h1 className="mb-8 text-4xl font-bold tracking-tight">Geçmiş etkinlikler</h1>
-        <form className="mb-8 flex flex-wrap items-end gap-4">
-          <Field label="Etkinlik, tema, oyun veya takım" name="ara" type="search" defaultValue={query} maxLength={100} />
-          <SelectField label="Yıl" name="yil" placeholder="Hepsi" defaultValue={year?.toString()} options={years.map((y) => ({ value: String(y), label: String(y) }))} />
-          <button className="button button-quiet">Ara</button>
-        </form>
-        <p role="status" className="mb-4 text-muted">{total} etkinlik</p>
-        <ul className="grid gap-6 sm:grid-cols-2">
-          {rows.map(({ id, slug, summary: a, theme }) => {
-            const winner = a.results?.ranking.find((r) => r.rank === 1);
-            return (
-              <li key={id} className="panel relative overflow-hidden" style={{ borderTop: `6px solid ${theme.colors.accent ?? "var(--accent)"}` }}>
-                {theme.coverFileId && <StoredImage fileId={theme.coverFileId} alt="" sizes="(min-width: 640px) 50vw, 100vw" className="mb-4 h-40 w-full rounded object-cover" />}
-                <h2 className="text-xl font-bold"><Link href={`/etkinlik/${slug}`} className="after:absolute after:inset-0 hover:underline">{a.name}</Link></h2>
-                <p className="text-muted">{[a.year, a.topic && `Tema: ${a.topic}`, `${a.stats.participants} katılımcı`, `${a.stats.games} oyun`].filter(Boolean).join(", ")}</p>
-                {winner && <p>Kazanan: {winner.name}, {winner.team}</p>}
-              </li>
-            );
-          })}
-        </ul>
-        <Pagination path="/arsiv" query={{ ara: query, yil: year?.toString() }} page={page} pageCount={pageCount} />
+      <SiteHeader />
+      <main className={styles.page}>
+        <div>
+          <div className={styles.head}>
+            <h1>Arşiv</h1>
+            <form>
+              <Field label="Etkinlik, tema, oyun veya takım" name="ara" type="search" defaultValue={query} maxLength={100} />
+              <SelectField label="Yıl" name="yil" placeholder="Hepsi" defaultValue={year?.toString()} options={years.map((y) => ({ value: String(y), label: String(y) }))} />
+              <button className="button button-quiet">Ara</button>
+            </form>
+          </div>
+          <p role="status" className={styles.count}>{total > 0 ? `${total} etkinlik. Televizyonda açmak için raftan bir kartuş seç.` : query || year ? "Bu aramaya uyan etkinlik yok. Başka bir kelime dene." : "Henüz arşivlenmiş etkinlik yok."}</p>
+          {/* Arama değişince raf ilk kartuşla yeniden başlar. */}
+          {events.length > 0 && <ArchiveShelf key={events.map((e) => e.id).join()} events={events} />}
+          <Pagination path="/arsiv" query={{ ara: query, yil: year?.toString() }} page={page} pageCount={pageCount} />
+        </div>
       </main>
     </>
   );

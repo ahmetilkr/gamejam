@@ -1,0 +1,78 @@
+/* Başvuru sayfası: arkada mevsim bahçesi, ortada tek panel. Renkler etkinliğin temasından gelir; kartın iki rol rengi (yeşil, turuncu) sabittir. */
+.page { --night-shade: #c2247a; --day-ink: #5a1145; position: relative; isolation: isolate; min-height: 100%; }
+.page[data-season="yaz"] { --night-shade: #1d7a4a; --day-ink: #0b3a5c; }
+.page[data-season="guz"] { --night-shade: #b8431a; --day-ink: #5c1f0a; }
+.page[data-season="kis"] { --night-shade: #2f63b8; --day-ink: #12305c; }
+.garden { position: fixed; inset: 0 0 auto; z-index: -1; height: 100lvh; background: center bottom / cover no-repeat; image-rendering: pixelated; }
+.garden canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.wrap { width: min(820px, 100% - 40px); margin-inline: auto; }
+.top { display: grid; justify-items: start; gap: 18px; width: min(1200px, 100% - 40px); margin-inline: auto; padding-block: 56px max(120px, calc(100svh - 480px)); }
+.top h1 { font: 400 clamp(100px, 10vw, 140px) / 0.82 var(--pixel-font); color: light-dark(var(--day-ink), #fff); text-shadow: 0 0.04em 0 light-dark(#fff, var(--night-shade)); }
+.top p { max-width: 350px; padding: 8px 14px; background: light-dark(#fff, #120a44); color: light-dark(#1b0f52, #fff); font-weight: 600; }
+.top a { text-decoration: underline; text-underline-offset: 4px; }
+/* Yüklenen arka planın ne renk olduğu bilinmez; başlık kendi zeminini taşır. */
+.page[data-plain] .top { padding-bottom: 48px; }
+.page[data-plain] h1 { padding: 0.12em 0.14em 0.2em; background: light-dark(#fff, #120a44); text-shadow: none; }
+.closed { padding-bottom: 90px; }
+
+.form { padding-bottom: 90px; }
+.main { display: grid; gap: 52px; padding: 44px 48px 52px; border: 5px solid var(--edge); background: var(--page); }
+.form, .card { --edge: light-dark(#160c45, #f4f0ff); }
+.main :global(.control) { min-height: 50px; border: 2px solid var(--line); border-radius: 0; }
+.main :global(.control[aria-invalid="true"]) { border-color: var(--danger); }
+.main > :global(.button) { justify-self: start; min-height: 56px; padding-inline: 34px; border-radius: 0; font-size: 17px; }
+
+/* Alan grupları güncelleme ekranında da kullanılır. */
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; min-width: 0; }
+.fields > * { grid-column: 1 / -1; }
+.fields > .half { grid-column: span 1; }
+.fields legend { margin-bottom: 18px; font: 400 46px / 0.95 var(--pixel-font); }
+.note { color: var(--muted); }
+
+.roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.roles label, .characters label { position: relative; border: 3px solid var(--rule); background: var(--surface); cursor: pointer; }
+.roles label { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px; }
+.roles input, .characters input { position: absolute; opacity: 0; }
+.roles strong { display: block; font: 400 34px / 1 var(--pixel-font); }
+.roles small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.icon { width: 96px; height: 96px; background: #dcd3f7 center / 88% no-repeat; image-rendering: pixelated; }
+.roles label:hover, .characters label:hover { border-color: var(--line); }
+.roles label:has(:checked), .characters label:has(:checked) { border-color: var(--accent); box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 40%, var(--page)); }
+.fields[aria-invalid="true"] .roles label { border-color: var(--danger); }
+.roles label:has(:focus-visible), .characters label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.characters { --z: 1.9px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.characters label { display: grid; justify-items: center; overflow: hidden; padding-top: 4px; }
+
+.card { --role: #b9a8f0; display: grid; grid-template-columns: 230px minmax(0, 1fr); border: 5px solid var(--edge); border-bottom: 0; background: var(--surface); }
+.card[data-role="programmer"] { --role: #4be3a4; }
+.card[data-role="designer"] { --role: #ffb84d; }
+.stage { --z: 3.4px; display: grid; place-items: end center; min-height: 230px; overflow: hidden; border-right: 5px solid var(--edge); background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+.info { display: grid; gap: 14px; padding: 18px 20px 20px; }
+.name { font: 400 42px / 0.92 var(--pixel-font); overflow-wrap: anywhere; }
+.role { justify-self: start; padding: 3px 12px; background: var(--role); color: #160c45; font-weight: 700; }
+.info dl { display: grid; gap: 8px; }
+.info dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; }
+.info dt { padding-top: 2px; font-size: 14px; color: var(--muted); }
+.info dd { font-weight: 600; overflow-wrap: anywhere; }
+.info dd[data-empty] { font-weight: 400; color: var(--muted); }
+.progress { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.progress > div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; min-height: 14px; }
+.progress i { height: 14px; background: var(--rule); }
+.progress i[data-on] { background: var(--accent); }
+
+@media (max-width: 999px) {
+  .top { justify-items: center; text-align: center; }
+  .top h1 { font-size: clamp(84px, 13vw, 130px); }
+}
+@media (max-width: 620px) {
+  .fields > .half { grid-column: 1 / -1; }
+  .roles { grid-template-columns: minmax(0, 1fr); }
+  .characters { --z: 1.1px; gap: 6px; }
+  .main { padding: 28px 16px 32px; }
+  .card { grid-template-columns: 104px minmax(0, 1fr); }
+  .stage { --z: 2.1px; }
+  .name { font-size: 34px; }
+  .info { padding: 14px; }
+  .info dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .main > :global(.button) { justify-self: stretch; }
+}

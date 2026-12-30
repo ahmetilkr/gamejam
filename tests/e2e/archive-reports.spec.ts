@@ -19,7 +19,7 @@ test("organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşiv
   await verifiedApplicant(db, admin, event.id, { category: "designer", gradeYear: 2 });
   const names = ["Gece Treni", "Kayıp Fener", "Buz Yolu"];
   const games = [];
-  for (const [i, t] of teams.entries()) games.push(await submittedGame(db, t.actor, t.team.id, `${names[i]} ${event.slug.slice(-4)}`));
+  for (const [i, t] of teams.entries()) games.push(await submittedGame(db, t.actor, t.team.id, `${names[i]} ${event.id.slice(0, 8)}`));
   await setJam(db, admin, event.id, -5, -0.001);
   for (const g of games) await setGamePublished(db, admin, g.id, true);
   await db.insert(s.jamTopics).values({ eventId: event.id, topic: "Işığın Sesi", revealAt: hours(-4) });
@@ -67,12 +67,19 @@ test("organizatör raporları indirir, etkinlik arşivlenir ve ziyaretçi arşiv
   await expect(desk.getByText(/rşivlen/).first()).toBeVisible();
 
   await visitor.goto("/arsiv");
-  await visitor.getByLabel("Etkinlik, tema, oyun veya takım").fill(`GECE TRENİ ${event.slug.slice(-4)}`);
+  await visitor.getByLabel("Etkinlik, tema, oyun veya takım").fill(`GECE TRENİ ${event.id.slice(0, 8)}`);
   await visitor.getByRole("button", { name: "Ara", exact: true }).click();
   await expect(visitor).toHaveURL(/\?/); // sonuç sayfası yüklenmeden ölçülmesin
   await expect(visitor.getByRole("link", { name: event.name })).toBeVisible();
   await expectNoOverflow(visitor);
   await visitor.screenshot({ path: info.outputPath("arsiv-mobil.png"), fullPage: true });
+  // Kartuş klavyeyle de takılır; animasyon bitince televizyon yeniden açılır.
+  const cartridge = visitor.getByRole("list", { name: "Etkinlik kartuşları" }).getByRole("button");
+  await cartridge.focus();
+  await visitor.keyboard.press("Enter");
+  await expect(visitor.locator("[data-off]")).toHaveCount(1);
+  await expect(visitor.locator("[data-off]")).toHaveCount(0);
+  await expect(cartridge).toHaveAttribute("aria-pressed", "true");
   await visitor.getByRole("link", { name: event.name }).click();
   await expect(visitor.getByRole("heading", { level: 1, name: event.name })).toBeVisible();
   await expect(visitor.getByText("Işığın Sesi")).toBeVisible();

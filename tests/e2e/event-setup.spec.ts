@@ -44,9 +44,9 @@ test("yönetici etkinlik açar, temasını değiştirir, yayınlar ve herkes gö
 
   await page.getByRole("link", { name: "Tema", exact: true }).click();
   const accent = page.getByLabel("Vurgu");
-  await accent.fill("#ffffff");
+  await accent.fill("#101010");
   await expect(page.getByText(/yeterince okunmuyor/).first()).toBeVisible();
-  await accent.fill("#7a1f5c");
+  await accent.fill("#ffb3d1");
   await page.getByLabel("Yazı tipi").selectOption({ index: 1 });
   await page.getByRole("button", { name: "Konum ve iletişim bölümünü yukarı taşı" }).click();
   await page.getByLabel("Kapak görseli").setInputFiles({ name: "kapak.png", mimeType: "image/png", buffer: Buffer.from("sahte") });

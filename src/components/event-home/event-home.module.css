@@ -1,0 +1,87 @@
+/* Etkinliğin genel sayfası ve arşiv sayfası: renkli kutular. Yüzey ve vurgu etkinliğin temasından, öteki kutu renkleri mevsimden gelir. */
+.page { --deep: #b02c74; --cool: #c9b8ff; --light: #ffe0ec; --day-ink: #5a1145; --shade: #c2247a; position: relative; isolation: isolate; min-height: 100%; }
+/* Kutu vurgu rengini kendi yazısına çevirse de düğme ve rozet etkinliğin rengini bulur. */
+.grid { --event-accent: var(--accent); }
+.page[data-season="yaz"] { --deep: #1a6e43; --cool: #a9e8f5; --light: #dff7d3; --day-ink: #0b3a5c; --shade: #1d7a4a; }
+.page[data-season="guz"] { --deep: #a53a14; --cool: #ffc98a; --light: #ffe6d0; --day-ink: #5c1f0a; --shade: #b8431a; }
+.page[data-season="kis"] { --deep: #2a58a6; --cool: #b3d8fb; --light: #e6efff; --day-ink: #12305c; --shade: #2f63b8; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; width: min(1200px, 100% - 40px); margin-inline: auto; padding-block: 28px 90px; }
+
+.tile { grid-column: span var(--span, 12); padding: 26px; border: 5px solid light-dark(#160c45, #050024); background: var(--surface); }
+.tile h2 { margin-bottom: 14px; font: 400 46px / 0.92 var(--pixel-font); color: var(--accent); }
+/* Renkli kutularda bağlantı ve ikincil yazı kutunun kendi yazı rengini alır. */
+.tile[data-tone]:not([data-tone="surface"]) { --muted: currentColor; --accent: currentColor; --rule: color-mix(in srgb, currentColor 30%, transparent); }
+.tile[data-tone="cool"], .tile[data-tone="light"], .tile[data-tone="cream"] { --surface: #fff; color: #160c45; }
+.tile[data-tone="cool"] { background: var(--cool); }
+.tile[data-tone="light"] { background: var(--light); }
+.tile[data-tone="cream"] { background: #fffbe6; }
+.tile[data-tone="deep"] { background: var(--deep); color: #fff; }
+.side .tile[data-tone="accent"] { --muted: var(--on-accent); background: var(--event-accent); color: var(--on-accent); }
+.tile :global(.panel) { border: 0; border-radius: 0; }
+.tile :global(.button) { min-height: 56px; border-width: 2px; border-radius: 0; font-size: 17px; }
+
+.hero { position: relative; display: grid; align-content: start; min-height: 520px; overflow: hidden; background: var(--page) center bottom / cover no-repeat; image-rendering: pixelated; }
+.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+/* Yarısı kapak olan kutuda ağaç başlığın altına girer, düz zemin kalır. */
+.hero[data-split] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hero[data-split] .cover { left: 50%; width: 50%; }
+.intro { position: relative; display: grid; justify-items: start; gap: 18px; }
+.hero h1 { max-width: 5.4em; font: 400 clamp(60px, 7.6vw, 110px) / 0.86 var(--pixel-font); color: light-dark(var(--day-ink), #fff); text-shadow: 0 0.04em 0 light-dark(#fff, var(--shade)); overflow-wrap: anywhere; }
+.hero h1[data-long] { max-width: 11em; font-size: clamp(44px, 5vw, 72px); }
+/* Kapağın ne renk olduğu bilinmez; başlık kendi zeminini taşır. */
+.hero[data-cover] h1, .hero h1[data-long], .plate { background: light-dark(#fff, #120a44); color: light-dark(#1b0f52, #fff); }
+.hero[data-cover] h1, .hero h1[data-long] { padding: 0.12em 0.16em 0.2em; text-shadow: none; }
+.plate { display: grid; gap: 4px; max-width: 420px; padding: 12px 16px 14px; }
+.plate a { color: inherit; }
+.logo { width: fit-content; height: 80px; object-fit: contain; }
+
+.side { grid-column: span 4; display: grid; grid-auto-rows: 1fr; gap: 16px; }
+.side .tile { grid-column: auto; }
+.countdown [role="timer"] > p:first-child { margin-bottom: 18px; font: 400 40px / 0.92 var(--pixel-font); }
+.countdown [role="timer"] > p:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.countdown [role="timer"] p > span > span:first-child { font: 400 92px / 0.78 var(--pixel-font); }
+.countdown [role="timer"] p > span > span:last-child { font-size: 16px; font-weight: 700; }
+.actions { display: grid; align-content: center; gap: 12px; }
+.actions h2 { margin: 0 0 4px; }
+/* Açık temada vurgu rengi koyudur, koyu kutuda seçilmez. */
+.actions :global(.button-primary) { background: light-dark(#fff, var(--event-accent)); color: light-dark(#160c45, var(--on-accent)); }
+.actions :global(.button-quiet) { border-color: #fff; }
+.actions :global(.button-quiet):hover { background: rgb(255 255 255 / 0.16); }
+.lead { max-width: 60ch; font-size: 22px; line-height: 1.5; white-space: pre-line; }
+
+.phases { display: grid; gap: 14px; }
+.phases > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.phases dt { font: 400 30px / 1 var(--pixel-font); }
+.phases dd { font-size: 15px; }
+.phases .bar { position: relative; flex: 0 0 100%; height: 26px; margin-top: 4px; background: var(--page); }
+.bar i { position: absolute; inset-block: 0; min-width: 10px; max-width: 100%; background: var(--accent); }
+.phases > div:nth-child(4n + 2) i { background: light-dark(var(--deep), var(--cool)); }
+.phases > div:nth-child(4n + 3) i { background: light-dark(var(--day-ink), #fffbe6); }
+.phases > div:nth-child(4n) i { background: light-dark(var(--shade), #7fd4ff); }
+.now { margin-left: 10px; padding: 1px 9px; background: var(--accent); color: var(--on-accent); font-size: 22px; }
+
+.people { display: grid; gap: 12px; }
+.people li { display: flex; align-items: center; gap: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.people span { flex: none; display: grid; place-items: center; width: 60px; height: 60px; background: var(--event-accent); color: var(--on-accent); font: 400 36px / 1 var(--pixel-font); }
+.tile[data-tone="cool"] .people span { background: #160c45; color: #fff; }
+.rules { display: grid; gap: 10px; }
+.rules li { position: relative; padding-left: 26px; }
+.rules li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 10px; height: 10px; background: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 16px 20px; }
+.stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.stats dd { font: 400 54px / 0.86 var(--pixel-font); }
+.stats dt { font-size: 15px; }
+.manage { grid-column: 1 / -1; justify-self: start; padding: 10px 16px; background: light-dark(#fff, #120a44); }
+
+@media (max-width: 900px) {
+  .tile, .side { grid-column: 1 / -1; }
+  .side { grid-auto-rows: auto; }
+}
+@media (max-width: 620px) {
+  .tile { padding: 20px 18px; }
+  .tile h2 { font-size: 40px; }
+  .hero { min-height: 460px; }
+  .hero[data-split] { grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 20px; }
+  .hero[data-split] .cover { position: static; width: 100%; height: auto; order: 2; }
+  .lead { font-size: 19px; }
+}
