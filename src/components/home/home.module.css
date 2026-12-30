@@ -1,0 +1,107 @@
+/* Ana sayfanın bölümleri. Renkler globals.css'teki sayfa renklerinden, mevsim renkleri kartın kendisinden gelir. */
+.header { position: sticky; top: 0; z-index: 20; }
+.wrap { width: min(1200px, 100% - 40px); margin-inline: auto; }
+.section { padding-block: clamp(60px, 8vw, 112px); }
+.section h2, .title { font: 400 clamp(46px, 6vw, 80px) / 0.92 var(--pixel-font); text-wrap: balance; }
+.section h3 { font: 400 36px / 0.95 var(--pixel-font); overflow-wrap: anywhere; }
+.head { display: grid; gap: 14px; margin-bottom: 38px; }
+.head p { max-width: 58ch; color: var(--muted); }
+
+/* Atari makinesinin solundaki yazı */
+.title { font-size: clamp(64px, 8.1vw, 117px); line-height: 0.8; color: light-dark(#1b0f52, #fff); text-shadow: 0 0.05em 0 light-dark(#fff, #b0126a); }
+.lead { width: fit-content; max-width: 38ch; padding: 10px 16px; background: light-dark(#fff, #120a44); font-size: clamp(17px, 1.5vw, 20px); font-weight: 600; }
+.next { max-width: 560px; background: light-dark(#fff, #120a44); }
+.next > div { padding: 20px 24px; }
+.nextName { background: light-dark(#1b0f52, #35e0ee); color: light-dark(#fff, #04202a); font-weight: 600; }
+.nextName h2 { margin-bottom: 6px; font: 400 42px / 0.95 var(--pixel-font); overflow-wrap: anywhere; }
+.nextBody { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; }
+/* Geri sayım ortak bileşendir; burada yalnızca rakamları piksel yazıyla gösterilir. */
+.nextBody [role="timer"] > p:first-child { font-size: 15px; font-weight: 400; }
+.nextBody [role="timer"] span > span:first-child { font: 400 54px / 0.8 var(--pixel-font); min-width: 2ch; margin-bottom: 4px; }
+
+/* Etkinlikler */
+.featured, .card { background: var(--card); color: var(--card-ink); overflow: hidden; }
+:is(.featured, .card)[data-season="bahar"] { --card: light-dark(#ffe0ec, #48143a); --card-ink: light-dark(#3b0a2a, #ffeaf4); --card-rule: light-dark(#efb3cd, #7c2c63); }
+:is(.featured, .card)[data-season="yaz"] { --card: light-dark(#dff5dc, #123d2a); --card-ink: light-dark(#0c2f1c, #e8fbe9); --card-rule: light-dark(#a9d8a5, #2f6b4b); }
+:is(.featured, .card)[data-season="guz"] { --card: light-dark(#ffe6c4, #4f210f); --card-ink: light-dark(#3d1605, #fff0dd); --card-rule: light-dark(#ecc18a, #86431f); }
+:is(.featured, .card)[data-season="kis"] { --card: light-dark(#dcecff, #112b57); --card-ink: light-dark(#0b2145, #eaf4ff); --card-rule: light-dark(#a9c9ee, #2d5393); }
+.featured { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.body { display: grid; align-content: center; gap: 14px; padding: clamp(22px, 3vw, 44px); }
+.section .featured h3 { font-size: clamp(44px, 4.6vw, 68px); }
+.state { font-size: 15px; font-weight: 700; }
+.featured dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 6px; border-top: 2px solid var(--card-rule); }
+.featured dl > div { padding: 12px 12px 12px 0; border-bottom: 2px solid var(--card-rule); }
+.featured dt { font-size: 14px; }
+.featured dd { font-size: 18px; font-weight: 700; }
+.cardLink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.card { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); min-height: 210px; }
+.section .card h3 { font-size: 42px; }
+.wholeCard::after { content: ""; position: absolute; inset: 0; }
+.featured:hover .wholeCard, .card:hover .wholeCard { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.season, .cover { width: 100%; height: 100%; }
+.season { position: relative; overflow: hidden; }
+.season > *, .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.season > * { image-rendering: pixelated; }
+.featured, .card { position: relative; }
+.featured > .cover { width: 41.67%; }
+.card > .cover { width: 40%; }
+.featured > .body, .card > .body { grid-column: 2; }
+
+/* Süreç */
+.tinted { background: light-dark(#ece8fa, #100b3c); }
+.steps { --progress: 0; position: relative; }
+.steps::before, .steps::after { content: ""; position: absolute; left: 11px; top: 20px; bottom: 20px; width: 6px; background: var(--rule); }
+.steps::after { background: var(--highlight); transform: scaleY(var(--progress)); transform-origin: top; }
+.steps li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: center; gap: clamp(24px, 6vw, 90px); padding: 34px 0 34px 64px; }
+.steps li::before { content: ""; position: absolute; z-index: 1; left: 0; top: calc(50% - 14px); width: 28px; height: 28px; background: var(--surface); border: 6px solid var(--rule); transition: background 0.3s, border-color 0.3s; }
+.steps li[data-reached]::before { background: var(--highlight); border-color: var(--highlight); }
+.steps li > div:first-of-type { display: grid; gap: 10px; }
+.section .steps h3 { font-size: clamp(44px, 4.6vw, 66px); }
+.steps h3 + p { max-width: 50ch; color: var(--muted); font-size: 17px; }
+.date { font-weight: 700; color: var(--highlight); }
+.preview { display: grid; gap: 12px; padding: 22px; background: light-dark(#fff, #1c1558); box-shadow: 8px 8px 0 light-dark(#d3cbf0, #080525); font-size: 15px; }
+.preview em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--highlight); }
+.preview small { display: block; font-size: 13px; color: var(--muted); }
+.row { display: flex; align-items: center; gap: 14px; padding: 9px 12px; border: 2px solid var(--rule); }
+.row[data-on] { border-color: var(--highlight); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-weight: 600; }
+.tabs span { padding: 9px; border: 2px solid var(--rule); }
+.tabs [data-on] { background: var(--highlight); border-color: var(--highlight); color: var(--on-highlight); }
+.team { display: flex; flex-wrap: wrap; gap: 8px; font-weight: 600; }
+.team span { padding: 6px 12px; background: light-dark(#cdf5f1, #0f4f56); }
+.team [data-designer] { background: light-dark(#ffd6e8, #6b1a4d); }
+.bar { height: 14px; background: var(--rule); }
+.bar i { display: block; width: 35%; height: 100%; background: var(--highlight); }
+.preview .clock { font: 400 28px / 1 var(--pixel-font); }
+.mockButton { justify-self: start; padding: 8px 22px; background: var(--highlight); color: var(--on-highlight); font-weight: 700; }
+
+/* Geçmiş oyunlar */
+.night { background: #120a44; color: #fff; }
+.night .head p, .games p { color: #c9c1f2; }
+.games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.games a { display: grid; gap: 4px; }
+.games a:focus-visible, .night .cardLink:focus-visible { outline-color: #35e0ee; }
+.gameCover { width: 100%; aspect-ratio: 16 / 10; margin-bottom: 14px; border: 6px solid #fff; object-fit: cover; }
+span.gameCover { display: grid; place-items: center; padding: 16px; background: #2a1b7a; text-align: center; font: 400 36px / 1 var(--pixel-font); }
+.games a:hover .gameCover { border-color: #ff4f9e; }
+.night .cardLink { margin-top: 30px; }
+
+@media (max-width: 900px) {
+  .featured, .cards { grid-template-columns: minmax(0, 1fr); }
+  .featured > .body { grid-column: 1; }
+  .featured > .cover, .featured > .season { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .steps li { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-left: 52px; }
+  .steps li::before { top: 44px; }
+  .next { max-width: none; }
+  .title { font-size: clamp(60px, 19vw, 130px); }
+}
+@media (max-width: 600px) {
+  .header { position: static; }
+  .card, .games, .featured dl { grid-template-columns: minmax(0, 1fr); }
+  .card > .body { grid-column: 1; }
+  .card > .cover, .card > .season { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .next > div { padding: 16px 18px; }
+  .nextName h2 { font-size: 36px; }
+  .nextBody > a { width: 100%; }
+}

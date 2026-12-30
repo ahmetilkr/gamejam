@@ -1,0 +1,9 @@
+/* Kare 96x63; yalnız ortadaki 48 birim görünür. --z bir pikselin ekrandaki boyudur. */
+.figure { display: block; width: calc(48 * var(--z, 2.6px)); height: calc(60 * var(--z, 2.6px)); background-position: calc(-21 * var(--z, 2.6px)) calc(-3 * var(--z, 2.6px)); background-size: calc(960 * var(--z, 2.6px)) auto; background-repeat: no-repeat; image-rendering: pixelated; }
+.figure[data-body="strong"] { background-position-x: calc(-27 * var(--z, 2.6px)); background-size: calc(384 * var(--z, 2.6px)) auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .figure[data-moving] { animation: breathe 0.6s steps(4) infinite; }
+  .figure[data-moving][data-body="strong"] { animation-name: breathe-strong; }
+}
+@keyframes breathe { to { background-position-x: calc(-405 * var(--z, 2.6px)); } }
+@keyframes breathe-strong { to { background-position-x: calc(-411 * var(--z, 2.6px)); } }

@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "@/db/schema";
 import { getEventConfiguration, saveFaq, updateEventSettings, updateEventTheme, type EditableSettings } from "@/modules/events/configuration";
 import { createEvent, setEventStatus, updateEventDetails, updateEventPhases } from "@/modules/events/management";
+import { getHomePage } from "@/modules/events/home-page";
 import { getEventPage, listPublicEvents } from "@/modules/events/public-page";
 import { DEFAULT_COLORS } from "@/modules/events/theme-options";
 import { findReadableFile } from "@/modules/files/access";
@@ -45,6 +46,8 @@ const png = () => sharp({ create: { width: 40, height: 40, channels: 3, backgrou
 const upload = (actor: Actor | null, eventId: string, name: string, body: Buffer) =>
   receiveUpload(db, storage, actor, { purpose: "theme_image", eventId, name, body: (async function* () { yield body; })() });
 
+const homeEventIds = async () => { const { featured, others } = await getHomePage(db, new Date()); return [featured, ...others].map((e) => e?.id); };
+
 describe("etkinlik yönetimi", () => {
   it("yalnızca sistem yöneticisi etkinlik ekler; organizatör yalnızca kendi etkinliğini değiştirir", async () => {
     const [own, other] = [await newEvent(), await newEvent()];
@@ -66,6 +69,7 @@ describe("etkinlik yönetimi", () => {
     await updateEventPhases(db, admin, event.id, phases);
     await setEventStatus(db, admin, event.id, "published");
     expect((await listPublicEvents(db)).some((e) => e.id === event.id)).toBe(true);
+    expect(await homeEventIds()).toContain(event.id);
   });
 
   it("kopyalanan etkinliğin teması ve ayarları özgün etkinlikten bağımsızdır (26.20)", async () => {
@@ -128,6 +132,7 @@ describe("etkinlik yönetimi", () => {
     expect(await getEventPage(db, null, event.slug)).toBeNull();
     expect(await getEventPage(db, jury, event.slug)).not.toBeNull();
     expect((await listPublicEvents(db)).some((e) => e.id === event.id)).toBe(false);
+    expect(await homeEventIds()).not.toContain(event.id);
   });
 });
 
