@@ -86,18 +86,25 @@ function describeValidity({ validity, validationMessage }: HTMLInputElement | HT
   return validationMessage || "Geçerli bir değer yaz.";
 }
 
-type FieldProps = { label: string; name: string; hint?: string } & ComponentProps<"input">;
+type FieldProps = { label: string; name: string; hint?: string; /** Şifre alanına "Göster" düğmesi ekler. */ canReveal?: boolean } & ComponentProps<"input">;
 
-export function Field({ label, name, hint, defaultValue, type, ...rest }: FieldProps) {
+export function Field({ label, name, hint, defaultValue, type, canReveal = false, ...rest }: FieldProps) {
   const id = useId();
+  const [isRevealed, setRevealed] = useState(false);
   const state = use(FormState);
   const error = state.fieldErrors?.[name];
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="font-medium">{label}</label>
-      <input id={id} name={name} type={type} className="control" aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy} defaultValue={state.values?.[name] ?? defaultValue} {...rest} />
+      <div className="relative">
+        <input id={id} name={name} type={isRevealed ? "text" : type} className={canReveal ? "control pr-24!" : "control"} aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy} defaultValue={state.values?.[name] ?? defaultValue} {...rest} />
+        {canReveal && (
+          <button type="button" aria-pressed={isRevealed} aria-controls={id} onClick={() => setRevealed(!isRevealed)}
+            className="absolute inset-y-0.5 right-0.5 cursor-pointer px-3 text-sm font-semibold text-accent">Göster</button>
+        )}
+      </div>
       {hint && <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>}
       {error && <p id={`${id}-error`} className="text-sm font-medium text-danger">{error}</p>}
     </div>

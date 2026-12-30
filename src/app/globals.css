@@ -1,21 +1,26 @@
 @import "tailwindcss";
 
-:root {
+/* Etkinlik sayfası kendi zeminine göre açık veya koyudur; bu yüzden renkler `data-gorunum` taşıyan kapsayıcıda yeniden hesaplanır. */
+:root, [data-gorunum] {
   color-scheme: light dark;
-  --page: light-dark(#f3f5f1, #131a17);
-  --surface: light-dark(#ffffff, #1c2521);
-  --ink: light-dark(#17211c, #e9efe9);
-  --muted: light-dark(#55635b, #a3b1a8);
-  --line: light-dark(#8a978f, #6b7a71);
-  --rule: light-dark(#d5dcd5, #313d37);
-  --accent: light-dark(#14634a, #7fd6b0);
-  --on-accent: light-dark(#ffffff, #0f1f18);
+  --page: light-dark(#f7f5fd, #0b0830);
+  --surface: light-dark(#ffffff, #17114a);
+  --ink: light-dark(#120c3d, #f4f0ff);
+  --muted: light-dark(#575079, #b9b1e0);
+  --line: light-dark(#8279ad, #8379c4);
+  --rule: light-dark(#d8d2ef, #342b7a);
+  --accent: light-dark(#5a2fc9, #c0aaff);
+  --on-accent: light-dark(#ffffff, #160c45);
+  /* Ana sayfanın pembe vurgusu; düğme ve bağlantı rengi değildir, kırmızı "sil" düğmesiyle karışmasın. */
+  --highlight: light-dark(#b8126a, #ff6db0);
+  --on-highlight: light-dark(#ffffff, #2c0418);
+  --pixel-font: "Jersey 10", ui-monospace, monospace;
   --danger: light-dark(#a3261b, #ffa79d);
   --on-danger: light-dark(#ffffff, #2a0f0c);
 }
 
-:root[data-gorunum="light"] { color-scheme: light; }
-:root[data-gorunum="dark"] { color-scheme: dark; }
+[data-gorunum="light"] { color-scheme: light; }
+[data-gorunum="dark"] { color-scheme: dark; }
 
 @theme inline {
   --color-page: var(--page);
@@ -25,7 +30,8 @@
   --color-rule: var(--rule);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-pixel: var(--pixel-font);
+  --font-sans: "Sora Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 
 @layer base {
