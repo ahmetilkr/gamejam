@@ -150,7 +150,7 @@ erDiagram
 | `email_templates` | →events (boşsa genel), anahtar, konu, gövde | * etkinlik + anahtar |
 | `email_outbox` | alıcı, konu, gövde, status, deneme sayısı, son hata, sonraki deneme, tekrar anahtarı | * tekrar anahtarı |
 | `jobs` | tür, veri, çalışma zamanı, status, tekrar anahtarı | * tekrar anahtarı |
-| `albums`, `media_posts`, `media_items` | →events, paylaşan, açıklama, görünürlük, moderasyon durumu; dosyalar | |
+| `albums`, `media_posts`, `media_items` | →events, paylaşan, açıklama, görünürlük, moderasyon durumu; dosyalar ve çekim zamanları | |
 | `media_likes`, `media_comments`, `media_tags`, `media_reports` | →media_posts ve →users; etikette kişi veya takım | * gönderi + beğenen |
 | `certificate_templates` | →events, tür, tasarım, koşullar | * etkinlik + tür |
 | `certificates` | →events, →users, tür, belge no, doğrulama kodu, PDF →files, iptal zamanı ve nedeni | * belge no; * doğrulama kodu |

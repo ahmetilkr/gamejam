@@ -36,12 +36,19 @@ export const saveAnnouncementAction = memberAction(
 export const deleteAnnouncementAction = memberAction(eventOnly.extend({ announcementId: idField }), async ({ eventId, announcementId }, actor) => { await deleteAnnouncement(getDb(), actor, eventId, announcementId); refresh(); return "Duyuru silindi."; });
 
 const alt = optionalText(200).optional();
-const itemFields = { file1Token: token, file2Token: token, file3Token: token, file4Token: token, alt1: alt, alt2: alt, alt3: alt, alt4: alt };
+const isPast = (date: Date) => date.getTime() <= Date.now() + 60_000;
+const FUTURE = "Çekim zamanı gelecekte olamaz.";
+/** Ek dosyada boş bırakılan çekim zamanı ilk dosyanınkidir. */
+const laterTaken = optionalDateTime.refine((d) => !d || isPast(d), FUTURE).optional();
+const itemFields = {
+  taken1: dateTimeField.refine(isPast, FUTURE), taken2: laterTaken, taken3: laterTaken, taken4: laterTaken,
+   file1Token: token, file2Token: token, file3Token: token, file4Token: token, alt1: alt, alt2: alt, alt3: alt, alt4: alt,
+};
 export const createPostAction = memberAction(
   eventOnly.extend({ caption: optionalText(1000), albumId: optionalId.optional(), visibility: z.enum(mediaVisibility.enumValues), userIds: ids, teamIds: ids }).extend(itemFields),
   async ({ eventId, caption, albumId, visibility, userIds, teamIds, ...files }, actor) => {
-    const items = ([[files.file1Token, files.alt1], [files.file2Token, files.alt2], [files.file3Token, files.alt3], [files.file4Token, files.alt4]] as const)
-      .flatMap(([fileToken, altText]) => (fileToken ? [{ token: fileToken, altText: altText ?? null }] : []));
+    const items = ([[files.file1Token, files.alt1, files.taken1], [files.file2Token, files.alt2, files.taken2], [files.file3Token, files.alt3, files.taken3], [files.file4Token, files.alt4, files.taken4]] as const)
+      .flatMap(([fileToken, altText, takenAt]) => (fileToken ? [{ token: fileToken, altText: altText ?? null, takenAt: takenAt ?? files.taken1 }] : []));
     const post = await createPost(getDb(), actor, eventId, { caption, albumId: albumId ?? null, visibility, items, userIds, teamIds });
     refresh();
     return post.moderationStatus === "pending" ? "Paylaşımın organizatör onayına gönderildi." : "Paylaşıldı.";

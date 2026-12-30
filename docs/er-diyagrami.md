@@ -892,6 +892,7 @@ erDiagram
         uuid post_id FK
         uuid file_id FK
         text alt_text
+        timestamptz taken_at
         integer position
         timestamptz created_at
     }

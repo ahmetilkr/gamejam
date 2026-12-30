@@ -11,13 +11,14 @@ export function MediaItems({ items, fallback, className = "max-h-[32rem] w-full 
 }
 
 /** Ziyaretçi yalnızca görseli, açıklamayı ve beğeni sayısını görür. */
-export function MediaCard({ post, showEvent = false }: { post: MediaPost; showEvent?: boolean }) {
+export function MediaCard({ post }: { post: MediaPost }) {
+  const takenAt = post.items[0]?.takenAt;
   const hidden = <input type="hidden" name="postId" value={post.id} />;
   return (
     <li className="panel grid content-start gap-3">
       <MediaItems items={post.items} fallback={post.caption ?? "Etkinlikten bir kare"} />
       {post.caption && <p className="whitespace-pre-line">{post.caption}</p>}
-      <p className="text-sm text-muted">{[post.author, showEvent && post.eventName, post.album, formatDateTime(post.createdAt)].filter(Boolean).join(", ")}</p>
+      <p className="text-sm text-muted">{[post.author, post.album, takenAt ? `${formatDateTime(takenAt)} tarihinde çekildi` : `${formatDateTime(post.createdAt)} tarihinde paylaşıldı`].filter(Boolean).join(", ")}</p>
       {post.tags.length > 0 && <p className="text-sm">Etiketlenenler: {post.tags.join(", ")}</p>}
       {(post.isOwn || post.moderates) && <p className="text-sm font-medium">{MEDIA_STATUS_LABELS[post.status]}, {MEDIA_VISIBILITY_LABELS[post.visibility].toLocaleLowerCase("tr")}</p>}
       {post.isMember ? (

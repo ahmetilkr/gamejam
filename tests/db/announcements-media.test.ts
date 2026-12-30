@@ -54,7 +54,7 @@ describe("medya", () => {
     const outsider = await roleActor(db, (await openEvent(db, admin)).id, "organizer");
     const upload = async (actor: Actor) => (await receiveUpload(db, disk.storage, actor, { purpose: "media", eventId: event.id, name: "foto.png", body: once(await picture()) })).token;
     const share = async (actor: Actor, visibility: MediaVisibility, over: { albumId?: string; userIds?: string[]; teamIds?: string[] } = {}) => {
-      const post = await createPost(db, actor, event.id, { caption: "Sahne", albumId: null, visibility, items: [{ token: await upload(actor), altText: "Sahne" }], userIds: [], teamIds: [], ...over });
+      const post = await createPost(db, actor, event.id, { caption: "Sahne", albumId: null, visibility, items: [{ token: await upload(actor), altText: "Sahne", takenAt: new Date() }], userIds: [], teamIds: [], ...over });
       const [item] = await db.select().from(s.mediaItems).where(eq(s.mediaItems.postId, post.id));
       return { ...post, fileId: item.fileId };
     };
@@ -90,6 +90,19 @@ describe("medya", () => {
     expect(await Promise.all([member, null].map((a) => sees(a, open)))).toEqual([true, false]);
   });
 
+  test("tarih süzgeci çekim zamanına bakar; eski kayıtta paylaşım zamanı geçer", async () => {
+    const { event, organizer, upload } = await gallery();
+    const [friday, saturday] = [new Date("2026-03-06T18:00:00+03:00"), new Date("2026-03-07T18:00:00+03:00")];
+    const post = await createPost(db, organizer, event.id, { caption: null, albumId: null, visibility: "public", items: [{ token: await upload(organizer), altText: null, takenAt: friday }], userIds: [], teamIds: [] });
+    const count = async (from: Date, to: Date) => (await listPosts(db, organizer, { eventId: event.id, from, to, page: 1 })).total;
+    expect((await listPosts(db, null, { eventId: event.id, page: 1 })).posts[0].items[0].takenAt).toEqual(friday);
+    expect(await count(friday, saturday)).toBe(1);
+    expect(await count(saturday, new Date())).toBe(0);
+    await db.update(s.mediaItems).set({ takenAt: null }).where(eq(s.mediaItems.postId, post.id));
+    expect(await count(friday, saturday)).toBe(0);
+    expect(await count(saturday, new Date(Date.now() + 60_000))).toBe(1);
+  });
+
   test("beğeni tekildir; yorum, bildirim ve etiket yalnızca etkinlik üyelerine açıktır", async () => {
     const { event, organizer, author, member, outsider, share, upload } = await gallery();
     const post = await share(author, "public", { userIds: [member.userId] });
@@ -105,7 +118,7 @@ describe("medya", () => {
     await expect(hideComment(db, author, shown.comments[0].id)).rejects.toMatchObject({ code: "NOT_FOUND" });
     await hideComment(db, organizer, shown.comments[0].id);
     expect((await listPosts(db, member, { eventId: event.id, page: 1 })).posts[0].comments).toEqual([]);
-    await expect(createPost(db, author, event.id, { caption: null, albumId: null, visibility: "public", items: [{ token: await upload(author), altText: null }], userIds: [outsider.userId], teamIds: [] })).rejects.toMatchObject({ code: "INVALID_INPUT" });
+    await expect(createPost(db, author, event.id, { caption: null, albumId: null, visibility: "public", items: [{ token: await upload(author), altText: null, takenAt: new Date() }], userIds: [outsider.userId], teamIds: [] })).rejects.toMatchObject({ code: "INVALID_INPUT" });
 
     await reportPost(db, member, post.id, "Uygunsuz");
     await expect(reportPost(db, member, post.id, "Yine")).rejects.toMatchObject({ code: "CONFLICT" });
@@ -126,6 +139,6 @@ describe("medya", () => {
     expect(await disk.storage.exists(file.storageKey)).toBe(false);
     const token = await upload(author);
     await setEventStatus(db, admin, event.id, "archived");
-    await expect(createPost(db, author, event.id, { caption: null, albumId: null, visibility: "public", items: [{ token, altText: null }], userIds: [], teamIds: [] })).rejects.toMatchObject({ code: "ARCHIVED" });
+    await expect(createPost(db, author, event.id, { caption: null, albumId: null, visibility: "public", items: [{ token, altText: null, takenAt: new Date() }], userIds: [], teamIds: [] })).rejects.toMatchObject({ code: "ARCHIVED" });
   });
 });

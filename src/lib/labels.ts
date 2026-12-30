@@ -34,6 +34,21 @@ const day = new Intl.DateTimeFormat("tr-TR", { dateStyle: "full", timeZone: "Eur
 export const formatDay = (date: Date) => day.format(date);
 const time = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short", timeZone: "Europe/Istanbul" });
 export const formatTime = (date: Date) => time.format(date);
+const stopTime = new Intl.DateTimeFormat("tr-TR", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+/** "Cumartesi 04.00" */
+export function formatStopTime(date: Date | number) {
+  const part = (type: string) => stopTime.formatToParts(date).find((p) => p.type === type)?.value;
+  return `${part("weekday")} ${part("hour")}.${part("minute")}`;
+}
+const dayMonth = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
+export const formatDayMonth = (date: Date | number) => dayMonth.format(date);
+/** "12-14 Şubat" veya "30 Ocak - 2 Şubat". */
+export function formatDayRange(start: Date, end: Date) {
+  const [from, to] = [formatDayMonth(start), formatDayMonth(end)];
+  const [day, month] = from.split(" ");
+  if (from === to) return to;
+  return to.endsWith(` ${month}`) ? `${day}-${to}` : `${from} - ${to}`;
+}
 const lira = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
 export const formatMoney = (amount: number | string) => lira.format(Number(amount));
 export const formatMinutes = (minutes: number) => [Math.floor(minutes / 60) && `${Math.floor(minutes / 60)} sa`, minutes % 60 && `${minutes % 60} dk`].filter(Boolean).join(" ") || "0 dk";

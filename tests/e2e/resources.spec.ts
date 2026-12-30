@@ -40,6 +40,13 @@ test("duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışı
   await player.getByText("Fotoğraf veya video paylaş").click();
   await player.getByLabel("Dosya", { exact: true }).setInputFiles({ name: "sahne.png", mimeType: "image/png", buffer: await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#c2571a" } }).png().toBuffer() });
   await expect(player.getByText(/sahne.png hazır/)).toBeVisible();
+  // Çekim zamanı zorunludur ve gelecekte olamaz.
+  await player.getByRole("button", { name: "Paylaş", exact: true }).click();
+  await expect(player.getByText("Bu alan zorunlu.")).toBeVisible();
+  await player.getByLabel("Ne zaman çekildi", { exact: true }).fill("2099-01-01T10:00");
+  await player.getByRole("button", { name: "Paylaş", exact: true }).click();
+  await expect(player.getByText("Çekim zamanı gelecekte olamaz.")).toBeVisible();
+  await player.getByLabel("Ne zaman çekildi", { exact: true }).fill("2026-03-07T04:00");
   await player.getByLabel("Dosyada ne görünüyor", { exact: true }).fill("Turuncu sahne");
   await player.getByLabel("Açıklama").fill("Açılıştan bir kare");
   await player.getByLabel("Kim görsün").selectOption("public");
@@ -66,6 +73,13 @@ test("duyuru, medya, sertifika, sponsor, bütçe ve envanter birlikte çalışı
   await expect(visitor.getByText("Çok güzel")).toHaveCount(0);
   await visitor.goto(`/galeri?etkinlik=${event.slug}`);
   await expect(visitor.getByRole("img", { name: "Turuncu sahne" })).toBeVisible();
+  await expect(visitor.getByRole("heading", { name: "Cumartesi 04.00" })).toBeVisible();
+  await visitor.getByRole("button", { name: "Büyüt: Açılıştan bir kare" }).click();
+  const viewer = visitor.getByRole("dialog", { name: "Açılıştan bir kare" });
+  await expect(viewer.getByRole("img", { name: "Turuncu sahne" })).toBeVisible();
+  await visitor.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expectNoOverflow(visitor);
   await desk.goto(`/duvar/${event.id}`);
   await expect(desk.getByRole("img", { name: "Turuncu sahne" })).toBeVisible();
   await desk.screenshot({ path: info.outputPath("duvar.png") });

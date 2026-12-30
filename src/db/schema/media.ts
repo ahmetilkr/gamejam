@@ -50,6 +50,8 @@ export const mediaItems = pgTable("media_items", {
   postId: uuid("post_id").notNull().references(() => mediaPosts.id),
   fileId: uuid("file_id").notNull().references(() => files.id),
   altText: text("alt_text"),
+  /** Paylaşanın yazdığı çekim zamanı; bu alandan önceki kayıtlarda boştur, yerine paylaşım zamanı geçer. */
+  takenAt: timestamptz("taken_at"),
   position: integer("position").notNull().default(0),
   createdAt: createdAt(),
 }, (t) => [

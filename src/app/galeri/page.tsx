@@ -1,34 +1,67 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Field, SelectField } from "@/components/form";
-import { MediaCard } from "@/components/media-card";
+import styles from "@/components/gallery/gallery.module.css";
+import { PhotoTimeline, type Photo } from "@/components/gallery/photo-timeline";
 import { Pagination } from "@/components/pagination";
-import { PublicHeader } from "@/components/public-header";
+import { SiteHeader } from "@/components/site-header";
 import { getDb } from "@/db/client";
 import { dayRange } from "@/lib/day-range";
+import { formatDateTime } from "@/lib/labels";
 import { readParams } from "@/lib/search-params";
-import { listGalleryEvents, listPosts } from "@/modules/media/media";
+import { getJamPeriod, listGalleryEvents, listPosts, type MediaPost } from "@/modules/media/media";
+import { buildTimeline } from "@/modules/media/timeline";
 
 export const metadata: Metadata = { title: "Galeri" };
+const POSTS_PER_TIMELINE = 60;
 
-/** Bütün etkinliklerin herkese açık paylaşımları; etkinlik ve tarihe göre süzülür (15.9). */
+/** Paylaşımın açıklaması ve beğenisi ilk dosyasında, sonrakilerde kendi metni görünür. */
+const toPhotos = (post: MediaPost): Photo[] => post.items.map((item, i) => ({
+  fileId: item.fileId, mimeType: item.mimeType, alt: item.altText ?? post.caption ?? "Etkinlikten bir kare", caption: i === 0 ? post.caption : item.altText,
+  details: [post.album, formatDateTime(item.takenAt ?? post.createdAt), post.tags.length > 0 && `Etiketlenenler: ${post.tags.join(", ")}`].filter(Boolean).join(", "), likes: i === 0 ? post.likes : 0, time: +(item.takenAt ?? post.createdAt),
+}));
+
+/** Bir etkinliğin herkese açık paylaşımları, çekildikleri saate göre; etkinlik ve tarihe göre süzülür (15.9). */
 export default async function GalleryPage({ searchParams }: PageProps<"/galeri">) {
   const read = readParams(await searchParams);
   const events = await listGalleryEvents(getDb());
   const slug = read.oneOf("etkinlik", events.map((e) => e.slug));
-  const { posts, page, pageCount } = await listPosts(getDb(), null, { eventId: events.find((e) => e.slug === slug)?.id, ...dayRange(read.text("ilk"), read.text("son")), page: read.page(), listedOnly: true });
+  const event = events.find((e) => e.slug === slug) ?? events[0];
+  const [first, last] = [read.text("ilk"), read.text("son")];
+  const range = dayRange(first, last);
+  const [{ posts, page, pageCount }, jam] = event
+    ? await Promise.all([listPosts(getDb(), null, { eventId: event.id, ...range, page: read.page(), listedOnly: true, perPage: POSTS_PER_TIMELINE }), getJamPeriod(getDb(), event.id)])
+    : [{ posts: [], page: 1, pageCount: 1 }, null];
+  // Paylaşımdaki dosyalar ayrı günlerde çekilmiş olabilir; seçilen günlerin dışındakiler çizgiye girmez.
+  const timeline = buildTimeline(posts.flatMap(toPhotos).filter((p) => (!range.from || p.time >= +range.from) && (!range.to || p.time < +range.to)));
+  const jamHours = jam && Math.round((jam.end - jam.start) / 3600_000);
   return (
     <>
-      <PublicHeader />
-      <main className="mx-auto w-full max-w-5xl px-5 py-14">
-        <h1 className="mb-8 text-4xl font-bold tracking-tight">Galeri</h1>
-        <form className="mb-8 flex flex-wrap items-end gap-4">
-          <SelectField label="Etkinlik" name="etkinlik" placeholder="Hepsi" defaultValue={slug} options={events.map((e) => ({ value: e.slug, label: `${e.name}, ${e.year}` }))} />
-          <Field label="İlk gün" name="ilk" type="date" defaultValue={read.text("ilk")} />
-          <Field label="Son gün" name="son" type="date" defaultValue={read.text("son")} />
-          <button className="button button-quiet">Süz</button>
-        </form>
-        {posts.length === 0 ? <p className="panel">Bu seçimde paylaşım yok.</p> : <ul className="grid items-start gap-6 md:grid-cols-2">{posts.map((p) => <MediaCard key={p.id} post={p} showEvent />)}</ul>}
-        <Pagination path="/galeri" query={{ etkinlik: slug, ilk: read.text("ilk"), son: read.text("son") }} page={page} pageCount={pageCount} />
+      <SiteHeader />
+      <main className={styles.page}>
+        <div className={styles.head}>
+          <div>
+            <div>
+              <h1>Galeri</h1>
+              {event && <p>{event.name}{jamHours ? `, ${jamHours > 72 ? `${Math.round(jamHours / 24)} gün` : `${jamHours} saat`}` : ""}</p>}
+            </div>
+            {event && (
+              <form>
+                <SelectField label="Etkinlik" name="etkinlik" defaultValue={event.slug} options={events.map((e) => ({ value: e.slug, label: e.name.includes(String(e.year)) ? e.name : `${e.name}, ${e.year}` }))} />
+                <Field label="İlk gün" name="ilk" type="date" defaultValue={first} />
+                <Field label="Son gün" name="son" type="date" defaultValue={last} />
+                <button className="button button-quiet">Göster</button>
+              </form>
+            )}
+          </div>
+        </div>
+        {/* Etkinlik veya sayfa değişince çizgi baştan başlar. */}
+        {timeline.stops.length > 0 && <PhotoTimeline key={timeline.stops.map((s) => s.time).join()} timeline={timeline} jam={jam} />}
+        <div className={styles.foot}>
+          {timeline.stops.length === 0 && <p className="panel">{event ? "Bu seçimde paylaşım yok." : "Henüz paylaşım yok."}</p>}
+          {event && <p><Link href={`/etkinlik/${event.slug}/medya`} className="link">Bu etkinliğin fotoğraflarını liste olarak gör</Link></p>}
+          <Pagination path="/galeri" query={{ etkinlik: event?.slug, ilk: first, son: last }} page={page} pageCount={pageCount} />
+        </div>
       </main>
     </>
   );

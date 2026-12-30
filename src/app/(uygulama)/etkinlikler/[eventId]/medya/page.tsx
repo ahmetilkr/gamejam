@@ -40,10 +40,11 @@ export default async function MediaPage({ params, searchParams }: PageProps<"/et
         <ActionForm action={createPostAction} clearOnSuccess className="mt-4 grid max-w-2xl gap-5">
           <input type="hidden" name="eventId" value={eventId} />
           <FileField label="Dosya" name="file1Token" purpose="media" eventId={eventId} accept={ACCEPT} required hint="Fotoğraf en fazla 40 megapiksel, video MP4 veya WebM. Dosya sınırı 200 MB." />
+          <Field label="Ne zaman çekildi" name="taken1" type="datetime-local" required hint="Galeride bu saatte görünür. Tam hatırlamıyorsan yaklaşık yaz." />
           <Field label="Dosyada ne görünüyor" name="alt1" maxLength={200} hint="Görmeyenler için kısa anlatım." />
           <details>
             <summary className="min-h-11 cursor-pointer py-2">Başka dosya ekle</summary>
-            <div className="grid gap-5">{Array.from({ length: MAX_ITEMS - 1 }, (_, i) => i + 2).map((n) => <div key={n} className="grid gap-3"><FileField label={`${n}. dosya`} name={`file${n}Token`} purpose="media" eventId={eventId} accept={ACCEPT} /><Field label={`${n}. dosyada ne görünüyor`} name={`alt${n}`} maxLength={200} /></div>)}</div>
+            <div className="grid gap-5">{Array.from({ length: MAX_ITEMS - 1 }, (_, i) => i + 2).map((n) => <div key={n} className="grid gap-3"><FileField label={`${n}. dosya`} name={`file${n}Token`} purpose="media" eventId={eventId} accept={ACCEPT} /><Field label={`${n}. dosya ne zaman çekildi`} name={`taken${n}`} type="datetime-local" hint="Boş bırakırsan ilk dosyayla aynı sayılır." /><Field label={`${n}. dosyada ne görünüyor`} name={`alt${n}`} maxLength={200} /></div>)}</div>
           </details>
           <TextAreaField label="Açıklama" name="caption" rows={3} maxLength={1000} />
           {albums.length > 0 && <SelectField label="Albüm" name="albumId" placeholder="Albümsüz" options={albumOptions} />}

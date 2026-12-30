@@ -92,6 +92,13 @@
       "when": 1798499321300,
       "tag": "0012_real_email_since",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798556835760,
+      "tag": "0013_media_taken_at",
+      "breakpoints": true
     }
   ]
 }

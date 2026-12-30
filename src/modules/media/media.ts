@@ -1,7 +1,7 @@
-import { and, asc, count, desc, eq, gte, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import {
-  albums, eventRoles, events, eventSettings, files, mediaComments, mediaItems, mediaLikes, mediaPosts, mediaReports, mediaTags, teams, users,
+  albums, eventPhases, eventRoles, events, eventSettings, files, mediaComments, mediaItems, mediaLikes, mediaPosts, mediaReports, mediaTags, teams, users,
 } from "@/db/schema";
 import { AppError } from "@/lib/errors";
 import { writeAudit } from "../audit/audit-log";
@@ -45,7 +45,7 @@ async function requireMemberPost(db: Database, actor: Actor, postId: string) {
 }
 
 export async function createPost(db: Database, actor: Actor, eventId: string, input: {
-  caption: string | null; albumId: string | null; visibility: MediaVisibility; items: { token: string; altText: string | null }[]; userIds: string[]; teamIds: string[];
+  caption: string | null; albumId: string | null; visibility: MediaVisibility; items: { token: string; altText: string | null; takenAt: Date }[]; userIds: string[]; teamIds: string[];
 }) {
   authorize(actor, "event.view", { eventId });
   if (!input.items.length) throw new AppError("INVALID_INPUT", "En az bir fotoğraf veya video ekle.");
@@ -60,7 +60,7 @@ export async function createPost(db: Database, actor: Actor, eventId: string, in
     }).returning();
     for (const [position, item] of input.items.entries()) {
       const file = await claimUpload(tx, actor, { token: item.token, purpose: "media", eventId });
-      await tx.insert(mediaItems).values({ postId: post.id, fileId: file.id, altText: item.altText, position });
+      await tx.insert(mediaItems).values({ postId: post.id, fileId: file.id, altText: item.altText, takenAt: item.takenAt, position });
     }
     const [userIds, teamIds] = [[...new Set(input.userIds)], [...new Set(input.teamIds)]];
     if (userIds.length) {
@@ -85,6 +85,11 @@ async function notifyTagged(tx: Parameters<Parameters<Database["transaction"]>[0
   });
 }
 
+/** İlk ve son gün çekim zamanına bakar; paylaşımdaki dosyalardan birinin o arada çekilmiş olması yeter. */
+const takenBetween = (from?: Date, to?: Date) => (from || to ? sql`exists (select 1 from media_items i where i.post_id = ${mediaPosts.id} and ${and(
+  from ? sql`coalesce(i.taken_at, ${mediaPosts.createdAt}) >= ${from.toISOString()}::timestamptz` : undefined, to ? sql`coalesce(i.taken_at, ${mediaPosts.createdAt}) < ${to.toISOString()}::timestamptz` : undefined,
+)})` : undefined);
+
 export type MediaFilter = { eventId?: string; albumId?: string; from?: Date; to?: Date; status?: "pending" | "rejected"; page: number; listedOnly?: boolean; forWall?: boolean; perPage?: number };
 
 /** Ziyaretçiye paylaşan kişinin adı, etiketlenen kişiler ve yorumlar dönmez; takımlar görünür. */
@@ -92,7 +97,7 @@ export async function listPosts(db: Database, actor: Actor | null, filter: Media
   const perPage = filter.perPage ?? POSTS_PER_PAGE;
   const where = and(
     visibleTo(actor), filter.eventId ? eq(mediaPosts.eventId, filter.eventId) : undefined, filter.albumId ? eq(mediaPosts.albumId, filter.albumId) : undefined,
-    filter.from ? gte(mediaPosts.createdAt, filter.from) : undefined, filter.to ? lt(mediaPosts.createdAt, filter.to) : undefined,
+    takenBetween(filter.from, filter.to),
     filter.status ? eq(mediaPosts.moderationStatus, filter.status) : undefined,
     // Genel galeride yalnızca listelenen etkinlikler ve onaylı paylaşımlar bulunur.
     filter.forWall ? and(eq(mediaPosts.moderationStatus, "approved"), sql`${mediaPosts.visibility} <> 'private'`, sql`(${mediaPosts.albumId} is null or ${albums.visibility} <> 'private')`) : undefined,
@@ -107,7 +112,7 @@ export async function listPosts(db: Database, actor: Actor | null, filter: Media
   const ids = rows.map((r) => r.post.id);
   if (!ids.length) return { posts: [], total, page, pageCount };
   const [items, tags, likes, comments] = await Promise.all([
-    db.select({ postId: mediaItems.postId, fileId: mediaItems.fileId, altText: mediaItems.altText, mimeType: files.mimeType }).from(mediaItems).innerJoin(files, eq(files.id, mediaItems.fileId)).where(inArray(mediaItems.postId, ids)).orderBy(asc(mediaItems.position)),
+    db.select({ postId: mediaItems.postId, fileId: mediaItems.fileId, altText: mediaItems.altText, takenAt: mediaItems.takenAt, mimeType: files.mimeType }).from(mediaItems).innerJoin(files, eq(files.id, mediaItems.fileId)).where(inArray(mediaItems.postId, ids)).orderBy(asc(mediaItems.position)),
     db.select({ postId: mediaTags.postId, person: users.fullName, team: teams.name }).from(mediaTags).leftJoin(users, eq(users.id, mediaTags.userId)).leftJoin(teams, eq(teams.id, mediaTags.teamId)).where(inArray(mediaTags.postId, ids)),
     db.select({ postId: mediaLikes.postId, total: sql<number>`count(*)::int`, isLiked: sql<boolean>`coalesce(bool_or(${mediaLikes.userId} = ${actor?.userId ?? null}::uuid), false)` }).from(mediaLikes).where(inArray(mediaLikes.postId, ids)).groupBy(mediaLikes.postId),
     db.select({ id: mediaComments.id, postId: mediaComments.postId, authorId: mediaComments.authorId, author: users.fullName, body: mediaComments.body, createdAt: mediaComments.createdAt }).from(mediaComments)
@@ -232,3 +237,8 @@ export async function listReports(db: Database, actor: Actor, eventId: string) {
 export const listGalleryEvents = (db: Database) => db.selectDistinct({ id: events.id, slug: events.slug, name: events.name, year: events.year }).from(events)
   .innerJoin(mediaPosts, and(eq(mediaPosts.eventId, events.id), eq(mediaPosts.visibility, "public"), eq(mediaPosts.moderationStatus, "approved")))
   .where(and(eq(events.visibility, "public"), inArray(events.status, ["published", "archived"]))).orderBy(desc(events.year), asc(events.name));
+/** Yarışma aşamasının başı ve sonu; galerideki sayaç bunu kullanır. */
+export async function getJamPeriod(db: Database, eventId: string) {
+  const [jam] = await db.select({ startsAt: eventPhases.startsAt, endsAt: eventPhases.endsAt }).from(eventPhases).where(and(eq(eventPhases.eventId, eventId), eq(eventPhases.type, "jam")));
+  return jam ? { start: +jam.startsAt, end: +jam.endsAt } : null;
+}
