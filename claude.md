@@ -13,7 +13,7 @@ Bu dosya projenin haritasıdır. Bir görev veya düzeltme için önce buraya ba
 
 ## Şu anki durum
 
-Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.1.0 yayın adayı. İnternete açılmadı, GitHub deposu yok. E-posta Gmail ile gerçekten gidiyor (hesap `.env` içinde); dosyalar yerel diskte. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
+Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.2.0 yayın adayı. İnternete açılmadı, GitHub deposu yok. E-posta Gmail ile gerçekten gidiyor (hesap `.env` içinde); dosyalar yerel diskte. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
 
 ## Dosya haritası
 
@@ -30,21 +30,30 @@ Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.1.0 yayın aday�
 | `.env` | Yerel bağlantı bilgileri ve şifreler (`DATABASE_URL`, `TEST_DATABASE_URL`, `POSTGRES_ADMIN_PASSWORD`); repoya girmez, içeriği hiçbir yere kopyalanmaz | Bağlantı sorunu olursa |
 | `.env.example` | `.env` için gerçek değer içermeyen şablon | Yeni bir ayar değişkeni eklenince |
 | `.gitignore` | Git'e girmeyecek dosyalar (`.env`, `.env.*`, `node_modules`, derleme çıktıları) | Yeni bir gizli veya üretilen dosya türü çıkınca |
-| `src/app/(hesap)/` | Giriş, şifremi unuttum, şifre belirle sayfaları ve işlemleri | Giriş ekranı işlerinde |
+| `src/app/(hesap)/`, `src/components/login/` | Giriş, doğrulama kodu, hesap aç, şifremi unuttum, şifre belirle sayfaları ve işlemleri; hepsi atari makinesinin ekranında açılır. `login-cabinet` yerleşim ve olaylar, `login-scene` çizim, tabela ve gövde `arcade/cabinet` ile ortak. Test `tests/e2e/login.spec.ts` | Giriş ekranı işlerinde |
 | `src/app/(uygulama)/` | Giriş isteyen sayfalar (panel, profil, kullanıcılar, ekip) ve `actions.ts` işlemleri | Ekran işlerinde |
 | `src/app/gelistirme/e-postalar/` | Kuyruktaki e-postaları gösterir; yalnızca `npm run dev` altında açılır | Yerelde bağlantı görmek için |
 | `src/app/globals.css`, `src/components/` | Renkler, ortak form alanı, düğme, onay ve sayfa başlığı | Görünüm ve ortak bileşen işlerinde |
+| `src/app/page.tsx`, `src/components/home/` | Ana sayfa: etkinlik kartları, mevsim çizimi, süreç çizgisi, görünüm ve durdur düğmeleri; verisi `src/modules/events/home-page.ts` | Ana sayfa işlerinde |
+| `src/components/arcade/` | Atari makinesi ve oyunu: `characters` on karakterin özellikleri, `fight` kurallar, `fight-view` dövüşçü çizimi, `street` arka plan, `cabinet` makine, `arcade-game` saat ve klavye, `arcade-hero` ve `character-select` React bileşenleri; testler `tests/unit/arcade-fight.test.ts`, `tests/e2e/home.spec.ts` | Ana sayfadaki oyun değişince |
+| `src/components/event-home/` | Etkinliğin genel sayfası ile arşiv sayfasının renkli kutuları; satırları `tile-spans.ts` doldurur, renkler temadan ve mevsimden gelir | Etkinlik sayfası işlerinde |
+| `src/components/street/`, `src/app/(uygulama)/uygulama.module.css` | Giriş yapılan ekranlar: `street-map` duraklar ve yürüyen karakter, `stop-panel` seçili durağın sayfaları, `street-greeting` panelin üstü, `event-list` paneldeki ağaçlı etkinlik listesi, `inbox` bildirimler, `certificate-shelf` belgeler (ikisinin düzeni `menu.module.css`, mevsim renkleri ve sahnesi `seasons.module.css`), `walker-row` profilde karakter seçimi, `walker*` karakter seçimi (çerezde durur); durak hesabı `src/modules/events/street.ts`, verisi `etkinlikler/[eventId]/event-street.ts`; ortak tablo, form ve düğme görünümü `uygulama.module.css`, puan düğmeleri `score-field`. Testler `tests/unit/street.test.ts`, `tests/e2e/street.spec.ts`, `tests/e2e/own-pages.spec.ts` | Panel, etkinlik menüsü veya yönetim ekranlarının görünümü değişince |
+| `src/components/archive/`, `application/`, `gallery/` | Arşivdeki kartuş rafı ve televizyon; başvurudaki mevsim bahçesi, rol alanı, karakter seçimi ve oyuncu kartı (karakter formla gönderilmez); galerideki zaman çizgisi (yerleşim `src/modules/media/timeline.ts`, test `tests/unit/timeline.test.ts`) | Bu üç ekran değişince |
+| `docs/gorsel-kaynaklari.md` | Hazır çizimlerin ve yazı tiplerinin kaynağı ve lisansı | Yeni görsel eklenince |
+| `src/lib/motion.ts`, `use-color-scheme.ts` | "Durdur" seçimi ve açık/koyu görünüm (seçim yapılmamışsa koyu) | Yeni animasyon yazarken |
 | `src/server/request.ts` | Çerez, oturumdaki kişi, sayfa yetkisi, IP ve CSRF denetimi | Yeni sayfa yazarken |
 | `src/server/action.ts` | Bütün yazma işlemlerinin geçtiği yer: `memberAction`, `publicAction` | Yeni işlem yazarken |
 | `src/modules/auth/authorization.ts` | Yetki kuralları; yazılmayan yetki reddedilir | Yeni yetki gerekince |
 | `src/proxy.ts`, `src/server/content-security-policy.ts`, `request-limit.ts` | İçerik güvenliği başlığı ve dakikalık istek sınırı | Yeni dış kaynak veya sınır gerekince |
 | `scripts/backup.mts`, `restore.mts`, `pg-tools.mts` | Yedek alma ve geri yükleme | Yedekleme işlerinde |
+| `scripts/dev.mts`, `warm-routes.mts` | `npm run dev` ve `npm run hizli`; `warm-routes` geliştirmede sayfaları açılıştan sonra arka planda hazırlar. Test `tests/unit/warm-routes.test.ts` | Açılış veya geliştirme hızı değişince |
 | `scripts/measure.mts` | Performans ölçümü (test veritabanı) | Yavaşlık şüphesinde |
-| `scripts/seed.mts`, `demo-events.mts`, `demo-media.mts` | Demo hesaplar ve üç örnek etkinlik (yalnızca yerel `_dev`) | Örnek veri işlerinde |
+| `scripts/seed.mts`, `demo-accounts.mts` (hesaplar ve şifre satırları), `demo-events.mts`, `demo-media.mts` | Demo hesaplar ve üç örnek etkinlik (yalnızca yerel `_dev`) | Örnek veri işlerinde |
 | `src/modules/<modül>/` | İş mantığı; arayüzden ve tablolardan ayrı | İş kuralı işlerinde |
 | `src/db/schema/` | Tablo tanımları, modül başına bir dosya; `_shared.ts` ortak sütunlar, `index.ts` hepsini toplar | Tablo veya kısıt değişince |
 | `src/db/client.ts` | Veritabanı bağlantısı (`getDb`) ve transaction tipi | Sorgu yazarken |
 | `src/env.ts`, `src/instrumentation.ts` | Ortam değişkeni doğrulaması; sunucu açılırken çalışır | Yeni bir ayar değişkeni eklenince |
+| `src/lib/name-search.ts` | Kullanıcı ve başvuru listelerinde Türkçe harf duyarsız arama | Kişi adıyla arama yazarken |
 | `src/lib/` | İş kuralı hataları, form şemaları, etiketler, güvenli hata kaydı | Ortak yardımcı gerekince |
 | `drizzle/` | Üretilen SQL migrasyonları; uygulanmış dosya değiştirilmez, yenisi eklenir | Migrasyon işlerinde |
 | `drizzle.config.ts`, `scripts/migrate.mts` | Migrasyon üretme ayarı ve uygulama betiği | Migrasyon akışı değişince |
@@ -77,7 +86,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Jüri değerlendirmesi | 13 | `src/modules/jury/` (`jury-criteria`, `evaluations`, `results`), `src/modules/voting/`, `src/modules/users/registration.ts` izleyici hesabı; ekranlar `juri`, `degerlendirme`, `src/app/etkinlik/[slug]/sonuclar`, `src/app/(hesap)/kayit`; test `tests/db/jury.test.ts`, `tests/unit/ranking.test.ts` |
 | Duyuru, bildirim ve e-posta | 14 | `src/modules/announcements/`, ekran `duyurular`; `src/modules/email/` (`templates` metinler, `outbox` kuyruk, `delivery` gönderim ve yeniden deneme, `sender` klasör veya SMTP ve örnek adres koruması, `delivery-mode` gerçek gönderimin açıldığı an), `scripts/email-test.mts`, `src/modules/jobs/`, `src/modules/notifications/notify.ts` uygulama içi bildirim, `src/app/(uygulama)/bildirimler/`, `scripts/worker.mts` |
 | Medya ve sosyal paylaşım | 15 | `src/modules/media/media.ts` (görünürlük kuralı `visibleTo` içinde tek yerde), `src/components/media-card.tsx`; ekranlar `medya`, `medya/denetim`, `src/app/duvar`, `src/app/galeri`, `src/app/etkinlik/[slug]/medya`; test `tests/db/announcements-media.test.ts` |
-| Sertifika ve belgeler | 16 | `src/modules/certificates/` (`certificates` koşul, düzenleme, iptal, doğrulama; `certificate-pdf` çizim), `src/lib/pdf.ts`; ekranlar `sertifikalar`, `src/app/(uygulama)/belgelerim`, `src/app/belge`; test `tests/db/certificates.test.ts` |
+| Sertifika ve belgeler | 16 | `src/modules/certificates/` (`certificates` koşul, düzenleme, iptal, doğrulama; `certificate-pdf` çizim), `src/lib/pdf.ts`; ekranlar `sertifikalar`, `src/app/(uygulama)/belgelerim`, `src/app/belge`; test `tests/db/certificates.test.ts`, `tests/unit/certificate-color.test.ts` |
 | Sponsor, kaynak ve bütçe | 17 | `src/modules/resources/` (`sponsors`, `budget` maliyet raporu ve ikram, `inventory` ekipman, alan, ayırma, organizatör görevleri); ekranlar `sponsorlar`, `butce`, `envanter`, `gorevler`; test `tests/db/resources.test.ts`, `tests/e2e/resources.spec.ts` |
 | Etkinlik arşivi | 18 | `src/modules/archive/archive.ts` (arşivlenirken özet ve tema kaydı, arama); ekranlar `src/app/arsiv`, `src/app/etkinlik/[slug]/archive-page.tsx`; test `tests/db/archive-reports.test.ts`, `tests/e2e/archive-reports.spec.ts` |
 | Yönetim paneli ve raporlar | 19 | `src/modules/reports/` (`reports` sorgular ve karşılaştırma, `export` CSV/Excel/PDF, `format` hücre yazımı), `src/components/report-table.tsx` çubuklu tablo, `src/server/report-response.ts`; ekranlar `raporlar`, `src/app/(uygulama)/karsilastirma` |
@@ -96,7 +105,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | İş | Komut |
 |---|---|
 | Paketleri kur | `npm install` |
-| Geliştirme sunucusu (http://localhost:3000), arka plan süreci ve oyun sunucusu (http://127.0.0.1:3001) | `npm run dev` |
+| Geliştirme sunucusu (http://localhost:3000), arka plan süreci ve oyun sunucusu (http://127.0.0.1:3001); "Sayfalar hazır" yazınca bütün sayfalar hızlı açılır | `npm run dev` |
 | Siteyi hızlı modda aç: derler, sonra aynı üç süreci üretim ayarıyla başlatır (kod değişince yeniden başlatılır, `/gelistirme` sayfaları kapalıdır) | `npm run hizli` |
 | Yazılan tek adrese deneme e-postası gönder | `npm run email:test -- adres` |
 | Firefox ve WebKit'i proje içine indir | `npm run browsers` |
@@ -115,7 +124,7 @@ Bir modül yazıldıkça "Dosyalar" sütunu gerçek yollarla doldurulur. `-` hen
 | Üretim derlemesi ve çalıştırma | `npm run build`, sonra `npm start` |
 | Şema değişince migrasyon üret | `npm run db:generate -- --name=<ad>` |
 | Migrasyonları `gamejam_dev`'e uygula | `npm run db:migrate` |
-| Demo hesapları kur veya sıfırla (şifre `.env` içindeki `DEMO_PASSWORD`) | `npm run db:seed` |
+| Demo hesapları kur veya sıfırla (her hesabın şifresi `.env` içinde kendi `DEMO_PASSWORD_…` satırında) | `npm run db:seed`; eksik satırları üret: `npm run db:seed -- --sifre-uret`; yalnızca şifreleri uygula: `npm run db:seed -- --yalnizca-sifreler` |
 | Migrasyonları `gamejam_test`'e uygula | `npm run db:migrate:test` |
 
 `drizzle-kit push` kullanılmaz; her değişiklik SQL dosyası olarak üretilip okunur.
@@ -195,4 +204,6 @@ Servis Windows açılınca kendiliğinden başlar.
 | Antivirüs isteğe bağlı; bu bilgisayarda Defender. Tarayıcı çalışmazsa dosya reddedilir | Taranmamış dosya temiz sayılmaz |
 | Kişisel veri arşivden 24 ay sonra, güvenlik kaydı 30, e-posta metni 180 gün sonra silinir | Süre etkinlik ayarlarından değişir (24.13) |
 | Klasik tema yazı tipi Fraunces yerine Literata | Fraunces dosyasında "ş" bozuk |
+| Ana sayfadaki oyun hazır oyun motoru olmadan, tuvale çizilir | İndirilen kod küçük kalır; kurallar çizimden ayrı olduğu için test edilir |
+| Kapağı olmayan etkinlikte mevsim çizimi görünür; mevsim addan, yoksa yarışmanın ayından bulunur | Kart boş kalmaz; düzenleyici kapak yükleyince o görünür |
 | Next.js `cacheComponents` kapalı | Açıkken yetkisiz sayfalar 404 yerine 200 dönüyor |

@@ -15,7 +15,7 @@ npm run db:seed
 npm run dev
 ```
 
-Yalnızca gezmek için `npm run hizli` yaz: site önce derlenir (yarım dakika), sonra yayındaki gibi hızlı açılır. `npm run dev` kod yazarken kullanılır; her sayfayı ilk açılışta derlediği için yavaştır.
+Yalnızca gezmek için `npm run hizli` yaz: site önce derlenir (yarım dakika), sonra yayındaki gibi hızlı açılır. `npm run dev` kod yazarken kullanılır; açıldıktan sonra yarım dakika kadar sayfaları arka planda hazırlar, "Sayfalar hazır" yazınca ilk açılışlar da hızlıdır.
 
 Uygulama http://localhost:3000 adresinde açılır. `npm run dev` arka plan sürecini ve HTML5 oyun sunucusunu da başlatır.
 
@@ -44,15 +44,6 @@ Listelerde görünen `demo-aday-…` kişilerinin şifresi yoktur, onlarla giri�
 | Demo Bahar Jam | Başvurular açık |
 | Demo Kış Jam | Game jam sürüyor |
 | Demo Güz Jam 2025 | Tamamlandı ve arşivlendi |
-
-| Rol | Hesap |
-|---|---|
-| Sistem yöneticisi | `yonetici@example.test` |
-| Organizatör | `organizator@example.test` |
-| Eğitmen | `egitmen@example.test` |
-| Yardımcı eğitmen | `yardimci@example.test` |
-| Jüri | `juri@example.test` |
-| Katılımcı | `katilimci@example.test` |
 
 Komut yalnızca adı `_dev` ile biten yerel veritabanında çalışır ve yalnızca demo kayıtlarına dokunur.
 
