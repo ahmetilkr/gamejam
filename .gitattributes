@@ -1,0 +1,2 @@
+# Sunucuda çalışan betikler Windows satır sonuyla bozulur.
+deploy/** text eol=lf

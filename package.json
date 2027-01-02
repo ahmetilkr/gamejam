@@ -9,6 +9,8 @@
     "games": "tsx --env-file=.env scripts/games-server.mts",
     "build": "next build",
     "start": "next start",
+    "canli": "tsx --env-file=.env scripts/server.mts",
+    "yayinla": "tsx scripts/deploy.mts",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

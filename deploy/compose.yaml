@@ -1,0 +1,63 @@
+# Sunucudaki düzen: ~/projects/gamejam/{kod,ayarlar,yedekler}. Dışarıya yalnızca 127.0.0.1:18082 açılır.
+name: gamejam
+
+x-app: &app
+  image: gamejam-site
+  restart: unless-stopped
+  init: true
+  env_file: [../../ayarlar/site.env]
+  volumes: [dosyalar:/veri]
+  networks: [ic, dis]
+  depends_on:
+    db: { condition: service_healthy }
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    env_file: [../../ayarlar/db.env]
+    environment: { TZ: Europe/Istanbul }
+    volumes:
+      - veritabani:/var/lib/postgresql
+      - ./db-init.sh:/docker-entrypoint-initdb.d/10-uygulama-rolu.sh:ro
+    networks: [ic]
+    healthcheck:
+      # Ağ üzerinden sorulur: ilk kurulum sırasındaki geçici sunucu yalnızca soketi dinler, hazır sayılmaz.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gamejam_app", "-d", "gamejam_prod"]
+      interval: 5s
+      retries: 20
+    mem_limit: 2g
+
+  site:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    ports: ["127.0.0.1:18082:8080"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get({port:8080,path:'/giris',headers:{host:new URL(process.env.APP_URL).host}},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+    mem_limit: 2g
+
+  calisan:
+    <<: *app
+    command: ["node", "--import", "tsx", "scripts/worker.mts"]
+    mem_limit: 768m
+
+  # Yalnızca elle çağrılan işler: migrasyon ve örnek veri.
+  kurulum:
+    <<: *app
+    profiles: [kurulum]
+    restart: "no"
+    env_file: [../../ayarlar/site.env, ../../ayarlar/demo.env]
+    command: ["node", "--import", "tsx", "scripts/migrate.mts", "dev"]
+
+networks:
+  ic: { internal: true }
+  dis: {}
+
+volumes:
+  veritabani: {}
+  dosyalar: {}

@@ -10,15 +10,16 @@ import { createLocalStorage } from "../src/modules/files/storage";
 import { appendMissingPasswords, DEMO_ACCOUNTS, demoEmail, passwordVariable, readDemoPasswords } from "./demo-accounts.mjs";
 import { createDemoEvents } from "./demo-events.mjs";
 
-// Sentetik demo veri. Yalnızca bu bilgisayardaki geliştirme veritabanında çalışır.
+// Sentetik demo veri. Bu bilgisayardaki geliştirme veritabanında, `--canli` yazılırsa yayındaki gamejam_prod üzerinde çalışır.
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL tanımlı değil.");
 const { hostname, pathname } = new URL(url);
-if (process.env.NODE_ENV === "production" || !["localhost", "127.0.0.1", "[::1]"].includes(hostname) || !pathname.endsWith("_dev")) {
-  throw new Error("Örnek veri yalnızca yerel ve adı _dev ile biten veritabanında çalışır.");
+const isLocalDev = process.env.NODE_ENV !== "production" && ["localhost", "127.0.0.1", "[::1]"].includes(hostname) && pathname.endsWith("_dev");
+if (process.argv.includes("--canli") ? pathname !== "/gamejam_prod" : !isLocalDev) {
+  throw new Error("Örnek veri yalnızca yerel ve adı _dev ile biten veritabanında çalışır; yayında --canli yazılır ve ad gamejam_prod olmalıdır.");
 }
 
-const option = process.argv[2];
+const option = process.argv.slice(2).find((arg) => arg !== "--canli");
 if (option && !["--sifre-uret", "--yalnizca-sifreler"].includes(option)) throw new Error(`Bilinmeyen seçenek: ${option}`);
 
 /** Eksik şifre satırlarını .env dosyasına ekler; veritabanına dokunmaz, değerleri ekrana yazmaz. */
