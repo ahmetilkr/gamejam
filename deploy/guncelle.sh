@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 compose() { docker --context rootless compose "$@"; }
-compose build --quiet site
+compose --progress plain build site
 if [ -n "$(compose ps -q db)" ]; then ./yedek.sh; fi
 compose run --rm kurulum
 compose up -d --wait --remove-orphans
