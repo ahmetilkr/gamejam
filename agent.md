@@ -33,7 +33,7 @@ PDF bunları belirtmiyor; öğretim elemanına sorulmalı veya birlikte karar ve
 - [x] 00.2 Bireysel mi, takım mı olduğu (PDF "bireysel savunma" diyor, takım büyüklüğü yazmıyor) (ahmet biliyor, sorun değil)
 - [x] 00.3 Teslimin nereye yapılacağı (ahmet biliyor, sorun değil)
 - [x] 00.4 Teknoloji seçimi: PDF'te TypeScript ve ilişkisel veritabanı var; çatı, veritabanı ürünü ve barındırma serbest (Next.js + PostgreSQL + Drizzle; barındırma sonraya bırakıldı)
-- [ ] 00.5 E-posta gönderim servisi ve dosya depolama servisi (e-posta: Gmail, çalışıyor; dosyalar: şimdilik yerel disk, yayında yeniden seçilecek)
+- [ ] 00.5 E-posta gönderim servisi ve dosya depolama servisi (e-posta: Gmail, çalışıyor; yayında hesap henüz yazılmadı; dosyalar: yayında sunucunun diski, Docker birimi)
 
 ## Önerilen yapım sırası (öneri)
 
@@ -587,7 +587,7 @@ Git:
 
 Belgeler:
 - [x] 27.7 README
-- [ ] 27.8 Kurulum/deploy
+- [x] 27.8 Kurulum/deploy
 - [x] 27.9 Teknoloji gerekçeleri
 - [x] 27.10 Mimari diyagramı
 - [x] 27.11 ER diyagramı (21.12 ile aynı çıktı)
@@ -600,9 +600,9 @@ Belgeler:
 
 Canlıya alma:
 - [ ] 27.18 İnternetten HTTPS ile erişilebilen uygulama
-- [ ] 27.19 Üretim veritabanı
-- [ ] 27.20 Ortam ayarları
-- [ ] 27.21 Demo rol hesapları
+- [x] 27.19 Üretim veritabanı
+- [x] 27.20 Ortam ayarları
+- [x] 27.21 Demo rol hesapları (sunucuda kuruldu; şifreler orada `ayarlar/demo.env` içinde)
 - [x] 27.22 Örnek veri, migrasyon ve test kodları
 
 En az üç örnek etkinlik:

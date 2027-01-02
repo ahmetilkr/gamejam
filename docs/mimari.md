@@ -30,6 +30,8 @@ flowchart LR
     calisan --> github
 ```
 
+Yayında uygulama ve oyun sunucusu tek süreçte ve tek kapıda çalışır (`scripts/server.mts`); istek, alan adına göre ayrılır. Önünde HTTPS'i sağlayan nginx vardır. Ayrıntı: [kurulum.md](kurulum.md).
+
 ## Bir yazma isteğinin yolu
 
 1. `src/proxy.ts` istek sınırını sayar ve içerik güvenliği başlığını ekler. Yetki burada denetlenmez.

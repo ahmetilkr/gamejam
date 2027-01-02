@@ -2,7 +2,9 @@
 
 | Konu | Durum | Etkisi veya çözümü |
 |---|---|---|
-| Yayın | Uygulama internette değil; HTTPS ve üretim veritabanı yok | Barındırma seçilince [kurulum](kurulum.md) adımları denenmeli |
+| Yayın | Site VPS'te çalışıyor, ama alan adı ve HTTPS olmadığı için yalnızca SSH tüneliyle açılıyor | Alan adı gelince [kurulum](kurulum.md) belgesindeki "Alan adı ve HTTPS" adımları uygulanır |
+| Yayındaki dosya taraması | Sunucuda antivirüs yok, `MALWARE_SCANNER=off` | Dosya türü ve yapısı yine denetlenir |
+| Yedeklerin yeri | Gece yedekleri sitenin çalıştığı sunucuda durur | Sunucu kaybolursa yedek de kaybolur; ara sıra başka yere kopyalanmalı |
 | E-posta | Gmail üzerinden gönderim açık; tek kişiye deneme iletisi ulaştı. Şifre sıfırlama gerçek e-postayla uçtan uca henüz denenmedi | Gmail günlük gönderimi sınırlar (yaklaşık 500 alıcı). Site yalnızca bu bilgisayarda çalıştığı için iletilerdeki bağlantılar başka cihazda açılmaz |
 | OBS | Öğrenci bilgi sistemiyle bağlantı yok | Öğrenci durumunu organizatör transkripte bakarak onaylar |
 | Zararlı dosya taraması | Dosya türü, yapısı ve PDF'teki etkin içerik her zaman denetlenir. Antivirüs yalnızca `MALWARE_SCANNER` ayarlıysa çalışır. Temiz dosya gerçek Defender ile, zararlı bulunan durum taklit programla sınandı | Oyun arşivinin içindeki programın güvenli olduğu garanti edilemez; indiren kişi kendi sorumluluğuyla açar |

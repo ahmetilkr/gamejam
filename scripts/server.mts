@@ -15,6 +15,10 @@ const port = Number(process.env.PORT ?? 3000);
 const host = process.env.HOST ?? "127.0.0.1";
 const pickTarget = createHostRouter(env.APP_URL, env.GAMES_URL);
 
+// Next.js, yönlendirmeyle biten işlemlerde gidilecek sayfayı sunucunun kendisinden ister. Adres yazılmazsa bunu HTTPS ile dener ve başaramaz; "next start" da aynı değişkeni doldurur.
+const internalHost = `127.0.0.1:${port}`;
+process.env.__NEXT_PRIVATE_ORIGIN = `http://${internalHost}`;
+
 const app = next({ dev: false, hostname: host, port });
 await app.prepare();
 const handleApp = app.getRequestHandler();
@@ -23,7 +27,8 @@ const { db, close } = createDatabase(env.DATABASE_URL);
 const games = createGameServer({ db, storage: createLocalStorage(env.STORAGE_DIR), secret: env.GAMES_SECRET, appUrl: env.APP_URL });
 
 const server = createServer((request, response) => {
-  const target = pickTarget(request.headers.host);
+  const isInternal = request.headers.host === internalHost && request.socket.remoteAddress === "127.0.0.1";
+  const target = pickTarget(request.headers.host) ?? (isInternal ? "app" : null);
   if (target === "games") return void games.emit("request", request, response);
   if (target === null) {
     response.writeHead(421, { "Content-Type": "text/plain; charset=utf-8" });
