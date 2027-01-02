@@ -2,10 +2,10 @@
 
 | Konu | Durum | Etkisi veya çözümü |
 |---|---|---|
-| Yayın | Site VPS'te HTTPS ile açık, ama e-posta hesabı yazılmadığı için hesap açma ve şifre sıfırlama iletileri gitmiyor. Adres ücretsiz bir ad hizmetine (sslip.io) bağlı | E-posta hesabı sunucudaki `ayarlar/site.env` dosyasına yazılır; kendi alan adı alınırsa aynı dosyada değiştirilir |
+| Yayın | Site VPS'te HTTPS ile açık. Adres ücretsiz bir ad hizmetine (sslip.io) bağlı | Kendi alan adı alınırsa nginx ayarı ve sunucudaki `ayarlar/site.env` değiştirilir |
 | Yayındaki dosya taraması | Sunucuda antivirüs yok, `MALWARE_SCANNER=off` | Dosya türü ve yapısı yine denetlenir |
 | Yedeklerin yeri | Gece yedekleri sitenin çalıştığı sunucuda durur | Sunucu kaybolursa yedek de kaybolur; ara sıra başka yere kopyalanmalı |
-| E-posta | Gmail üzerinden gönderim açık; tek kişiye deneme iletisi ulaştı. Şifre sıfırlama gerçek e-postayla uçtan uca henüz denenmedi | Gmail günlük gönderimi sınırlar (yaklaşık 500 alıcı). Site yalnızca bu bilgisayarda çalıştığı için iletilerdeki bağlantılar başka cihazda açılmaz |
+| E-posta | Gmail üzerinden gönderim açık; canlı sitede hesap açma ve şifre sıfırlama iletileri gerçek adrese ulaştı | Gmail günlük gönderimi sınırlar (yaklaşık 500 alıcı). Yereldeki siteden giden iletilerin bağlantıları başka cihazda açılmaz |
 | OBS | Öğrenci bilgi sistemiyle bağlantı yok | Öğrenci durumunu organizatör transkripte bakarak onaylar |
 | Zararlı dosya taraması | Dosya türü, yapısı ve PDF'teki etkin içerik her zaman denetlenir. Antivirüs yalnızca `MALWARE_SCANNER` ayarlıysa çalışır. Temiz dosya gerçek Defender ile, zararlı bulunan durum taklit programla sınandı | Oyun arşivinin içindeki programın güvenli olduğu garanti edilemez; indiren kişi kendi sorumluluğuyla açar |
 | İstek sınırı | Bellekte ve süreç başına sayılır; IP bilgisi ters vekil sunucunun başlığından gelir | Birden çok kopya çalışırsa ortak sayaç gerekir. Giriş, şifre ve oy sınırları veritabanındadır, etkilenmez |

@@ -33,7 +33,7 @@ PDF bunları belirtmiyor; öğretim elemanına sorulmalı veya birlikte karar ve
 - [x] 00.2 Bireysel mi, takım mı olduğu (PDF "bireysel savunma" diyor, takım büyüklüğü yazmıyor) (ahmet biliyor, sorun değil)
 - [x] 00.3 Teslimin nereye yapılacağı (ahmet biliyor, sorun değil)
 - [x] 00.4 Teknoloji seçimi: PDF'te TypeScript ve ilişkisel veritabanı var; çatı, veritabanı ürünü ve barındırma serbest (Next.js + PostgreSQL + Drizzle; barındırma sonraya bırakıldı)
-- [ ] 00.5 E-posta gönderim servisi ve dosya depolama servisi (e-posta: Gmail, çalışıyor; yayında hesap henüz yazılmadı; dosyalar: yayında sunucunun diski, Docker birimi)
+- [x] 00.5 E-posta gönderim servisi ve dosya depolama servisi (e-posta: Gmail, yayında da çalışıyor; dosyalar: yayında sunucunun diski, Docker birimi)
 
 ## Önerilen yapım sırası (öneri)
 
@@ -73,7 +73,7 @@ Yetki ve hesap:
 - [x] 01.12 Profil düzenleme
 - [x] 01.13 Hesap etkinleştirme ve pasifleştirme
 - [x] 01.14 Şifre değiştirme
-- [ ] 01.15 Şifre sıfırlama (çalışıyor ve testli; gerçek e-postayla uçtan uca deneme bekliyor)
+- [x] 01.15 Şifre sıfırlama (canlı sitede gerçek e-postayla baştan sona denendi)
 
 ## 02 Etkinlik ve görsel tema
 
@@ -578,7 +578,7 @@ PDF 24 testi beş grup halinde veriyor; tek tek numaralar, cümlelerin sırasın
 ## 27 Git, dokümantasyon ve canlıya alma
 
 Git:
-- [ ] 27.1 GitHub deposu
+- [x] 27.1 GitHub deposu
 - [x] 27.2 Anlamlı commit geçmişi
 - [x] 27.3 Branch/merge kullanımı
 - [x] 27.4 `.gitignore`
@@ -602,7 +602,7 @@ Canlıya alma:
 - [x] 27.18 İnternetten HTTPS ile erişilebilen uygulama
 - [x] 27.19 Üretim veritabanı
 - [x] 27.20 Ortam ayarları
-- [x] 27.21 Demo rol hesapları (sunucuda kuruldu; şifreler orada `ayarlar/demo.env` içinde)
+- [ ] 27.21 Demo rol hesapları (sunucuda kuruldu, şifreleri `ayarlar/demo.env` içinde; canlı sitede girişleri henüz denenmedi)
 - [x] 27.22 Örnek veri, migrasyon ve test kodları
 
 En az üç örnek etkinlik:
@@ -611,8 +611,8 @@ En az üç örnek etkinlik:
 - [x] 27.25 Tamamlanmış ve arşivlenmiş etkinlik
 
 Teslim paketi:
-- [ ] 27.26 Canlı URL
-- [ ] 27.27 GitHub URL
+- [x] 27.26 Canlı URL
+- [x] 27.27 GitHub URL
 - [x] 27.28 Teknik belgeler
 - [x] 27.29 Test raporu
 - [x] 27.30 Güvenlik raporu

@@ -13,7 +13,7 @@ Bu dosya projenin haritasıdır. Bir görev veya düzeltme için önce buraya ba
 
 ## Şu anki durum
 
-Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.2.0 yayın adayı. VPS'te Docker ile çalışıyor ve HTTPS ile herkese açık (`docs/kurulum.md`); orada e-posta hesabı henüz yazılmadı. GitHub deposu herkese açık; sunucu parolası ve canlı ayarlar yazılmaz. Yerelde e-posta Gmail ile gerçekten gidiyor (hesap `.env` içinde); dosyalar yerel diskte. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
+Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.2.0 yayın adayı. VPS'te Docker ile çalışıyor ve HTTPS ile herkese açık (`docs/kurulum.md`); orada da e-posta Gmail ile gidiyor. GitHub deposu herkese açık; sunucu parolası ve canlı ayarlar yazılmaz. Yerelde e-posta Gmail ile gerçekten gidiyor (hesap `.env` içinde); dosyalar yerel diskte. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
 
 ## Dosya haritası
 
