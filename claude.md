@@ -13,7 +13,7 @@ Bu dosya projenin haritasıdır. Bir görev veya düzeltme için önce buraya ba
 
 ## Şu anki durum
 
-Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.2.0 yayın adayı. VPS'te Docker ile çalışıyor ama alan adı ve HTTPS olmadığı için henüz herkese açık değil (`docs/kurulum.md`). GitHub deposu herkese açık; sunucu parolası ve canlı ayarlar yazılmaz. Yerelde e-posta Gmail ile gerçekten gidiyor (hesap `.env` içinde); dosyalar yerel diskte. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
+Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.2.0 yayın adayı. VPS'te Docker ile çalışıyor ve HTTPS ile herkese açık (`docs/kurulum.md`); orada e-posta hesabı henüz yazılmadı. GitHub deposu herkese açık; sunucu parolası ve canlı ayarlar yazılmaz. Yerelde e-posta Gmail ile gerçekten gidiyor (hesap `.env` içinde); dosyalar yerel diskte. Açık kalan maddeler `agent.md` içinde `[ ]` olarak durur. Eksikler: `docs/sinirliliklar.md`.
 
 ## Dosya haritası
 
@@ -46,7 +46,7 @@ Bütün modüller (01–20) çalışıyor ve denendi; sürüm 1.2.0 yayın aday�
 | `src/modules/auth/authorization.ts` | Yetki kuralları; yazılmayan yetki reddedilir | Yeni yetki gerekince |
 | `src/proxy.ts`, `src/server/content-security-policy.ts`, `request-limit.ts` | İçerik güvenliği başlığı ve dakikalık istek sınırı | Yeni dış kaynak veya sınır gerekince |
 | `scripts/backup.mts`, `restore.mts`, `pg-tools.mts` | Yedek alma ve geri yükleme | Yedekleme işlerinde |
-| `deploy/` | Yayındaki kurulum: `Dockerfile`, `compose.yaml` (veritabanı, site, arka plan süreci), `guncelle.sh` derleme ve yenileme, `ayar-uret.sh` gizli ayarlar, `yedek.sh` ve `yedek-zamanla.sh` gece yedeği, `nginx.conf.example` yöneticiye örnek | Yayın işlerinde |
+| `deploy/` | Yayındaki kurulum: `Dockerfile`, `compose.yaml` (veritabanı, site, arka plan süreci), `guncelle.sh` derleme ve yenileme, `ayar-uret.sh` gizli ayarlar, `eposta-ayarla.sh` Gmail hesabı, `yedek.sh` ve `yedek-zamanla.sh` gece yedeği, `nginx.conf.example` yöneticiye örnek | Yayın işlerinde |
 | `scripts/server.mts`, `src/server/host-routing.ts` | Yayındaki sunucu: uygulama ve oyunlar tek kapıda, alan adına göre ayrılır. Test `tests/unit/host-routing.test.ts` | Yayın sunucusu değişince |
 | `scripts/deploy.mts` | Commit edilmiş kodu sunucuya gönderip siteyi yeniler (`npm run yayinla`) | Yayınlama değişince |
 | `scripts/dev.mts`, `warm-routes.mts` | `npm run dev` ve `npm run hizli`; `warm-routes` geliştirmede sayfaları açılıştan sonra arka planda hazırlar. Test `tests/unit/warm-routes.test.ts` | Açılış veya geliştirme hızı değişince |

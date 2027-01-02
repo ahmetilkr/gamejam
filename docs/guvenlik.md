@@ -1,6 +1,6 @@
 # Güvenlik raporu
 
-Son gözden geçirme: 28 Aralık 2026, yerel ortam. Uygulama internete açılmadığı için HTTPS, sunucu ayarları ve ters vekil sunucu bu raporun dışındadır. Dışarıdan bir sızma testi yapılmadı.
+Son gözden geçirme: 28 Aralık 2026, yerel ortam. 2 Ocak 2027'de site yayına açıldı; HTTPS, HTTP'den yönlendirme, güvenlik başlıkları ve gizli dosyaların kapalı olduğu dışarıdan denetlendi. Sunucunun kendisi bu raporun dışındadır. Dışarıdan bir sızma testi yapılmadı.
 
 ## Korunan veriler
 

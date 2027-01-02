@@ -2,7 +2,7 @@
 
 | Konu | Durum | Etkisi veya çözümü |
 |---|---|---|
-| Yayın | Site VPS'te çalışıyor, ama alan adı ve HTTPS olmadığı için yalnızca SSH tüneliyle açılıyor | Alan adı gelince [kurulum](kurulum.md) belgesindeki "Alan adı ve HTTPS" adımları uygulanır |
+| Yayın | Site VPS'te HTTPS ile açık, ama e-posta hesabı yazılmadığı için hesap açma ve şifre sıfırlama iletileri gitmiyor. Adres ücretsiz bir ad hizmetine (sslip.io) bağlı | E-posta hesabı sunucudaki `ayarlar/site.env` dosyasına yazılır; kendi alan adı alınırsa aynı dosyada değiştirilir |
 | Yayındaki dosya taraması | Sunucuda antivirüs yok, `MALWARE_SCANNER=off` | Dosya türü ve yapısı yine denetlenir |
 | Yedeklerin yeri | Gece yedekleri sitenin çalıştığı sunucuda durur | Sunucu kaybolursa yedek de kaybolur; ara sıra başka yere kopyalanmalı |
 | E-posta | Gmail üzerinden gönderim açık; tek kişiye deneme iletisi ulaştı. Şifre sıfırlama gerçek e-postayla uçtan uca henüz denenmedi | Gmail günlük gönderimi sınırlar (yaklaşık 500 alıcı). Site yalnızca bu bilgisayarda çalıştığı için iletilerdeki bağlantılar başka cihazda açılmaz |

@@ -460,7 +460,7 @@ Veritabanı:
 - [x] 23.5 İstemci tarafı veri doğrulaması
 - [x] 23.6 Sunucu tarafı veri doğrulaması
 - [x] 23.7 API hız sınırlaması
-- [ ] 23.8 HTTPS
+- [x] 23.8 HTTPS
 - [x] 23.9 Güvenlik başlıkları
 - [x] 23.10 Gizli anahtarların istemciye veya GitHub'a aktarılmaması
 - [x] 23.11 Ortam değişkenleri
@@ -599,7 +599,7 @@ Belgeler:
 - [x] 27.17 Bilinen sınırlılıklar
 
 Canlıya alma:
-- [ ] 27.18 İnternetten HTTPS ile erişilebilen uygulama
+- [x] 27.18 İnternetten HTTPS ile erişilebilen uygulama
 - [x] 27.19 Üretim veritabanı
 - [x] 27.20 Ortam ayarları
 - [x] 27.21 Demo rol hesapları (sunucuda kuruldu; şifreler orada `ayarlar/demo.env` içinde)

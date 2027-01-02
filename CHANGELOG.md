@@ -2,7 +2,7 @@
 
 ## Yayın kurulumu, 2 Ocak 2027
 
-- **Sunucu:** site, veritabanı ve arka plan süreci VPS'te Docker ile çalışır (`deploy/`). Uygulama ve oyunlar tek kapıda, iki ayrı alan adında durur. Alan adı ve HTTPS bekleniyor.
+- **Sunucu:** site, veritabanı ve arka plan süreci VPS'te Docker ile çalışır (`deploy/`). Uygulama ve oyunlar tek kapıda, iki ayrı alan adında durur. HTTPS ile herkese açıktır.
 - **Yayınlama:** `npm run yayinla` son commit'i gönderir, yedek alır, migrasyonları uygular ve siteyi yeniler.
 - **Gece yedeği:** veritabanı ve dosyalar her gece yedeklenir, 30 gün saklanır. Geri yükleme denendi.
 

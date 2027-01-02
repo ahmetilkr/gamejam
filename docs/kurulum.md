@@ -86,4 +86,4 @@ Alan adı gelene kadar site yalnızca SSH tüneliyle açılır; adres http://loc
 ssh -i "$env:USERPROFILE\.ssh\gamejam_vps" -N -L 18082:127.0.0.1:18082 kullanıcı@sunucu
 ```
 
-E-posta için Gmail adresi ve uygulama şifresi `ayarlar/site.env` içindeki `SMTP_USER` ve `SMTP_PASSWORD` satırlarına yazılır. Boşken iletiler gitmez, dosya deposuna yazılır. Bu dosyayı sunucunun root yetkilisi okuyabilir.
+E-posta için Gmail adresi ve uygulama şifresi `ayarlar/site.env` içindeki `SMTP_USER` ve `SMTP_PASSWORD` satırlarına yazılır; bunu `deploy/eposta-ayarla.sh` sorarak yapar. Boşken iletiler gitmez, dosya deposuna yazılır. Bu dosyayı sunucunun root yetkilisi okuyabilir.
